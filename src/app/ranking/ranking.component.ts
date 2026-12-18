@@ -238,7 +238,10 @@ export class RankingComponent implements OnInit {
       .getAllPlayers()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (players) => {
+        next: (allPlayers) => {
+          // Le compte admin anime le site sans y jouer : il n'apparait pas
+          // parmi les joueurs.
+          const players = allPlayers.filter((player) => !player.isAdmin);
           this.players.set(players);
 
           // Premiere visite : les gains se comptent a partir de maintenant.

@@ -57,7 +57,7 @@ const PRODUCT_EVENTS = [
   selector: 'app-admin-analytics',
   imports: [MatProgressSpinnerModule, NgTemplateOutlet],
   templateUrl: './admin-analytics.component.html',
-  styleUrls: ['../admin-shared.css'],
+  styleUrls: ['../admin-shared.css', './admin-analytics.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminAnalyticsComponent implements OnInit {

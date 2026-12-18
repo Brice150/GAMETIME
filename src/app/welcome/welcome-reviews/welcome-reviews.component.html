@@ -5,9 +5,10 @@
       <i class="bx bxs-star" aria-hidden="true"></i>
       {{ average() }} / 5 · {{ reviews().length }} avis
     </p>
-    <div class="grid">
+    <div class="grid" [class.single]="shown().length === 1">
       @for (review of shown(); track review.userId) {
         <figure class="card">
+          <i class="bx bxs-quote-left quote" aria-hidden="true"></i>
           <div class="stars" [attr.aria-label]="review.rating + ' sur 5'">
             @for (value of scale; track value) {
               <i
@@ -18,8 +19,26 @@
               ></i>
             }
           </div>
-          <blockquote>{{ review.comment }}</blockquote>
-          <figcaption>{{ review.animal }} {{ review.username }}</figcaption>
+          <blockquote>{{ text(review) }}</blockquote>
+          @if (isTruncated(review)) {
+            <button
+              type="button"
+              class="more"
+              [attr.aria-expanded]="isExpanded(review)"
+              (click)="toggle(review)"
+            >
+              {{ isExpanded(review) ? 'Réduire' : 'Lire la suite' }}
+            </button>
+          }
+          <figcaption>
+            <span class="avatar" aria-hidden="true">{{ review.animal }}</span>
+            <span class="author">
+              <span class="name">{{ review.username }}</span>
+              <span class="date">{{
+                review.publishedAt ?? review.createdAt | date: 'longDate'
+              }}</span>
+            </span>
+          </figcaption>
         </figure>
       }
     </div>
