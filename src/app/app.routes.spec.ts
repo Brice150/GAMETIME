@@ -15,7 +15,13 @@ describe('routes', () => {
   });
 
   it('demande un compte pour les pages de jeu', () => {
-    for (const path of ['accueil', 'parametres', 'classement', 'room/:id']) {
+    for (const path of [
+      'accueil',
+      'parametres',
+      'classement',
+      'room/:id',
+      'suggestions',
+    ]) {
       expect(routeFor(path).canActivate, path).toEqual([userGuard]);
     }
   });
@@ -40,10 +46,28 @@ describe('routes', () => {
       .map((route) => route.loadComponent)
       .filter((load): load is () => Promise<Type<unknown>> => !!load);
 
-    expect(loaders.length).toBe(7);
+    expect(loaders.length).toBe(8);
 
     for (const load of loaders) {
       expect(await load()).toBeTruthy();
     }
-  });
+  }, 30000);
+
+  it('charge chaque page de l administration', async () => {
+    const children = (await (
+      routeFor('admin').loadChildren as () => Promise<Route[]>
+    )()) as Route[];
+    const flat = children.flatMap((route) => [
+      route,
+      ...(route.children ?? []),
+    ]);
+    const loaders = flat
+      .map((route) => route.loadComponent)
+      .filter((load): load is () => Promise<Type<unknown>> => !!load);
+
+    expect(loaders.length).toBe(11);
+    for (const load of loaders) {
+      expect(await load()).toBeTruthy();
+    }
+  }, 30000);
 });

@@ -5,10 +5,10 @@ import {
   input,
   output,
 } from '@angular/core';
-import { gameMap } from '../../../assets/data/games';
-import { Player } from '../../core/interfaces/player';
-import { Room } from '../../core/interfaces/room';
-import { TotalMedalsNumberPipe } from '../../shared/pipes/total-medals-number.pipe';
+import { gameMap } from '../../../../assets/data/games';
+import { Player } from '../../../core/interfaces/player';
+import { Room } from '../../../core/interfaces/room';
+import { TotalMedalsNumberPipe } from '../../../shared/pipes/total-medals-number.pipe';
 
 // Vue de supervision : qui est dans quelle room. Les resultats de partie
 // n'y figurent pas, ils appartiennent aux joueurs.

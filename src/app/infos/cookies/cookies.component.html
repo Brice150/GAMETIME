@@ -28,6 +28,10 @@
     d’invitation.
   </li>
   <li>
+    <code>bannerDismissed</code> : ne plus afficher une annonce que vous avez
+    fermée.
+  </li>
+  <li>
     <code>pwaInstallDismissed</code> : ne plus proposer l’installation de
     l’application.
   </li>
@@ -36,7 +40,7 @@
     <code>roundTimer</code> : reprendre la partie en cours après un
     rechargement.
   </li>
-  @if (consent.required) {
+  @if (consent.required()) {
     <li>
       <code>consent</code> : mémoriser votre choix concernant les cookies
       publicitaires, pendant 6 mois.
@@ -49,10 +53,32 @@
 </p>
 
 <h2>2. Mesure d’audience</h2>
-<p>Game Time ne réalise aucune mesure d’audience.</p>
+<p>
+  Game Time n’utilise aucun outil de mesure d’audience tiers ni aucun cookie de
+  mesure. Nos serveurs tiennent seulement des compteurs anonymes par jour. Deux
+  valeurs sont gardées sur votre appareil pour ne pas compter deux fois la même
+  chose :
+</p>
+<ul>
+  <li>
+    <code>attribution</code> : le canal de votre première visite (accès direct,
+    moteur de recherche, réseau social, campagne), rattaché à votre compte si
+    vous en créez un.
+  </li>
+  <li>
+    <code>analyticsActiveDay</code> : le dernier jour où vous avez été compté
+    comme joueur actif.
+  </li>
+</ul>
+<p>
+  Ces données ne quittent pas Game Time, ne servent à aucune publicité et ne
+  permettent pas de vous suivre sur d’autres sites : elles relèvent de
+  l’exemption de consentement prévue pour la mesure d’audience strictement
+  nécessaire.
+</p>
 
 <h2>3. Publicité</h2>
-@if (consent.required) {
+@if (consent.required()) {
   <p>
     Game Time est financé par la publicité, affichée par Google AdSense. Avec
     votre accord, Google et ses partenaires déposent des cookies (par exemple
@@ -61,7 +87,7 @@
     limiter leur répétition, mesurer leur affichage et détecter la fraude. Leur
     durée de vie n’excède pas 13 mois.
   </p>
-  @if (consent.usesGoogleCmp) {
+  @if (consent.usesGoogleCmp()) {
     <p>
       Votre choix est recueilli par le message de consentement de Google,
       certifié selon le standard européen TCF. Si vous refusez, seules des

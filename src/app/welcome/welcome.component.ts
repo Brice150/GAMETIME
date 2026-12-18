@@ -22,6 +22,7 @@ import { ToastrHelperService } from '../core/services/toastr-helper.service';
 import { UserService } from '../core/services/user.service';
 import { LegalFooterComponent } from '../shared/components/legal-footer/legal-footer.component';
 import { ThemeToggleComponent } from '../shared/components/theme-toggle/theme-toggle.component';
+import { WelcomeReviewsComponent } from './welcome-reviews/welcome-reviews.component';
 import { CountUpDirective } from './motions/count-up.directive';
 import { MotionGridComponent } from './motions/motion-grid/motion-grid.component';
 import { MotionInstallComponent } from './motions/motion-install/motion-install.component';
@@ -33,6 +34,7 @@ import { MotionVoteComponent } from './motions/motion-vote/motion-vote.component
 @Component({
   selector: 'app-welcome',
   imports: [
+    WelcomeReviewsComponent,
     CommonModule,
     MatProgressSpinnerModule,
     RouterLink,

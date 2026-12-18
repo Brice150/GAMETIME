@@ -1,0 +1,27 @@
+@if (shown().length) {
+  <div class="reviews">
+    <h3>Ils jouent déjà</h3>
+    <p class="average">
+      <i class="bx bxs-star" aria-hidden="true"></i>
+      {{ average() }} / 5 · {{ reviews().length }} avis
+    </p>
+    <div class="grid">
+      @for (review of shown(); track review.userId) {
+        <figure class="card">
+          <div class="stars" [attr.aria-label]="review.rating + ' sur 5'">
+            @for (value of scale; track value) {
+              <i
+                class="bx {{
+                  value <= review.rating ? 'bxs-star on' : 'bx-star'
+                }}"
+                aria-hidden="true"
+              ></i>
+            }
+          </div>
+          <blockquote>{{ review.comment }}</blockquote>
+          <figcaption>{{ review.animal }} {{ review.username }}</figcaption>
+        </figure>
+      }
+    </div>
+  </div>
+}

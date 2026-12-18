@@ -1,0 +1,28 @@
+section {
+  width: min(520px, 92vw);
+}
+
+h1 {
+  margin: 0 0 6px;
+}
+
+.intro {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.button-container {
+  margin-top: 8px;
+}

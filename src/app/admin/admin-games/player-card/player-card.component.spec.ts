@@ -1,7 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { appTestProviders, buildPlayer } from '../../../testing/test-providers';
-import { Player } from '../../core/interfaces/player';
+import {
+  appTestProviders,
+  buildPlayer,
+} from '../../../../testing/test-providers';
+import { Player } from '../../../core/interfaces/player';
 import { PlayerCardComponent } from './player-card.component';
 
 describe('PlayerCardComponent', () => {

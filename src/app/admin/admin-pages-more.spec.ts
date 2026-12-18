@@ -1,0 +1,437 @@
+import { Type } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Clipboard } from '@angular/cdk/clipboard';
+import { MatDialog } from '@angular/material/dialog';
+import { Router } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  appTestProviders,
+  overrideProvider as override,
+} from '../../testing/test-providers';
+import { MarketingStats } from '../core/interfaces/admin';
+import { AdminApiService, ErrorLog } from '../core/services/admin-api.service';
+import { AppConfigService } from '../core/services/app-config.service';
+import { ToastrHelperService } from '../core/services/toastr-helper.service';
+import { AdminAnalyticsComponent } from './admin-analytics/admin-analytics.component';
+import { AdminHealthComponent } from './admin-health/admin-health.component';
+import { AdminMarketingComponent } from './admin-marketing/admin-marketing.component';
+import { AdminPlayersComponent } from './admin-players/admin-players.component';
+import { AdminSystemComponent } from './admin-system/admin-system.component';
+
+const toastr = { info: vi.fn(), error: vi.fn(), handleError: vi.fn() };
+
+async function render<T>(
+  component: Type<T>,
+  api: Record<string, unknown> = {},
+  extra: unknown[] = [],
+) {
+  await TestBed.configureTestingModule({
+    imports: [component],
+    providers: appTestProviders([
+      override(ToastrHelperService, toastr),
+      override(AdminApiService, api),
+      ...(extra as never[]),
+    ]),
+  }).compileComponents();
+  const fixture = TestBed.createComponent(component);
+  fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.detectChanges();
+  return fixture;
+}
+
+function answer(dialog: MatDialog, value: unknown) {
+  return vi
+    .spyOn(dialog, 'open')
+    .mockReturnValue({ afterClosed: () => of(value) } as never);
+}
+
+afterEach(() => {
+  vi.clearAllMocks();
+  vi.restoreAllMocks();
+  TestBed.resetTestingModule();
+});
+
+describe('AdminAnalyticsComponent', () => {
+  const today = new Intl.DateTimeFormat('fr-CA', {
+    timeZone: 'Europe/Paris',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+
+  it('totalise la periode et repartit les compteurs', async () => {
+    const fixture = await render(AdminAnalyticsComponent, {
+      analytics: () =>
+        of([
+          {
+            id: today,
+            day: today,
+            pages: { welcome: 8, room_link: 2, autre: 1 },
+            referrers: { google: 6, direct: 4 },
+            events: { active: 30, room_created: 5, invite_sent: 2 },
+            games: { motus: 3, inconnu: 1 },
+            gamesFinished: 4,
+            players: 3,
+            signups: { total: 2 },
+            signupProviders: { google: 2, autre: 1 },
+          },
+        ]),
+    });
+    const page = fixture.componentInstance;
+    expect(page.totals()).toMatchObject({
+      activeAvg: 1,
+      gamesFinished: 4,
+      signups: 2,
+      visits: 11,
+      roomsCreated: 5,
+      players: 3,
+    });
+    expect(page.games()[0]).toMatchObject({
+      key: 'motus',
+      label: 'Motus',
+      width: '100%',
+    });
+    expect(page.pages().map((entry) => entry.label)).toEqual([
+      'Accueil public',
+      'Lien de room',
+      'autre',
+    ]);
+    expect(page.providers().map((entry) => entry.label)).toEqual([
+      'Google',
+      'autre',
+    ]);
+    expect(page.referrers()[0].label).toBe('Google');
+    expect(
+      page.sharing().find((entry) => entry.key === 'invite_sent')?.value,
+    ).toBe(2);
+    expect(
+      page.product().find((entry) => entry.key === 'room_created')?.value,
+    ).toBe(5);
+    expect(page.series().at(-1)?.value).toBe(30);
+    page.metric.set('signups');
+    expect(page.seriesMax()).toBe(2);
+    expect(page.dayLabel('2026-12-18')).toBe('18/12');
+  });
+
+  it('change de periode et signale une lecture impossible', async () => {
+    const analytics = vi.fn(() => of([]));
+    const fixture = await render(AdminAnalyticsComponent, { analytics });
+    fixture.componentInstance.setDays(7);
+    expect(analytics).toHaveBeenLastCalledWith(7);
+    expect(fixture.nativeElement.textContent).toContain('Rien sur la période');
+
+    analytics.mockReturnValueOnce(
+      throwError(() => new Error('refus')) as never,
+    );
+    fixture.componentInstance.load();
+    expect(toastr.handleError).toHaveBeenCalled();
+    expect(fixture.componentInstance.loading()).toBe(false);
+  });
+});
+
+describe('AdminMarketingComponent', () => {
+  const stats: MarketingStats = {
+    total: 5,
+    bySource: [
+      { key: 'google', signups: 4, activated: 2, retained: 1, active: 1 },
+    ],
+    byCampaign: [
+      { key: 'noel', signups: 1, activated: 1, retained: 0, active: 0 },
+    ],
+    byProvider: [
+      { key: 'github', signups: 3, activated: 1, retained: 0, active: 1 },
+      { key: 'zzz', signups: 1, activated: 0, retained: 0, active: 0 },
+    ],
+  };
+
+  it('construit le lien et presente les cohortes', async () => {
+    const fixture = await render(AdminMarketingComponent, {
+      marketingStats: () => of(stats),
+    });
+    const page = fixture.componentInstance;
+
+    page.choosePreset('email');
+    page.campaign.set('Rentrée');
+    expect(page.medium()).toBe('email');
+    expect(page.link()).toContain('utm_source=email');
+    expect(page.link()).toContain('utm_campaign=rentree');
+    expect(page.qrFileName()).toBe('game-time-email-rentree.png');
+    page.campaign.set('');
+    expect(page.qrFileName()).toBe('game-time-email.png');
+    page.choosePreset('inconnu');
+    expect(page.medium()).toBe('email');
+
+    expect(page.cohorts()[0].label).toBe('Google');
+    page.view.set('campaign');
+    expect(page.cohorts()[0].label).toBe('noel');
+    page.view.set('provider');
+    expect(page.cohorts().map((row) => row.label)).toEqual(['GitHub', 'zzz']);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('GitHub');
+  });
+
+  it('copie le lien de campagne', async () => {
+    const fixture = await render(AdminMarketingComponent);
+    const copy = vi
+      .spyOn(TestBed.inject(Clipboard), 'copy')
+      .mockReturnValueOnce(true)
+      .mockReturnValueOnce(false);
+    fixture.componentInstance.copyLink();
+    fixture.componentInstance.copyLink();
+    expect(copy).toHaveBeenCalledTimes(2);
+    expect(toastr.info).toHaveBeenCalledTimes(1);
+  });
+
+  it('signale des statistiques indisponibles', async () => {
+    const fixture = await render(AdminMarketingComponent, {
+      marketingStats: () => throwError(() => new Error('refus')),
+    });
+    expect(fixture.componentInstance.cohorts()).toEqual([]);
+    expect(toastr.error).toHaveBeenCalledWith('refus');
+  });
+});
+
+describe('AdminHealthComponent', () => {
+  const at = (time: number) => ({ toDate: () => new Date(time) });
+  const logs: ErrorLog[] = [
+    {
+      id: 'e1',
+      message: 'Boom',
+      userId: 'u2',
+      stack: 'trace',
+      userAgent: 'Firefox',
+      url: 'https://x/accueil',
+      createdAt: at(Date.now()),
+    },
+    {
+      id: 'e2',
+      message: '',
+      createdAt: at(Date.now() - 3 * 24 * 60 * 60 * 1000),
+    },
+    { id: 'e3', message: 'Vieux', createdAt: null },
+  ];
+
+  it('compte et regroupe les erreurs', async () => {
+    const fixture = await render(AdminHealthComponent, {
+      errors: () => of(logs),
+    });
+    const page = fixture.componentInstance;
+    expect(page.stats()).toEqual({
+      total: 3,
+      last24h: 1,
+      last7d: 2,
+      distinct: 3,
+    });
+
+    page.toggle(page.groups()[0]);
+    fixture.detectChanges();
+    expect(page.expanded()).toBe('Boom');
+    expect(fixture.nativeElement.textContent).toContain('Firefox');
+    page.toggle(page.groups()[0]);
+    expect(page.expanded()).toBeNull();
+  });
+
+  it('efface un groupe puis tout le journal', async () => {
+    const deleteErrors = vi.fn(() => of(undefined));
+    const fixture = await render(AdminHealthComponent, {
+      errors: () => of(logs),
+      deleteErrors,
+    });
+    const page = fixture.componentInstance;
+    answer(page.dialog, true);
+
+    page.resolve(page.groups()[0], new Event('click'));
+    expect(deleteErrors).toHaveBeenCalledWith(['e1']);
+    expect(page.logs()).toHaveLength(2);
+
+    page.clearAll();
+    expect(deleteErrors).toHaveBeenLastCalledWith(['e2', 'e3']);
+    expect(page.logs()).toEqual([]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Aucune erreur');
+  });
+
+  it('signale les refus', async () => {
+    const fixture = await render(AdminHealthComponent, {
+      errors: () => throwError(() => new Error('refus')),
+      deleteErrors: () => throwError(() => new Error('refus')),
+    });
+    const page = fixture.componentInstance;
+    expect(page.loading()).toBe(false);
+    page.logs.set(logs);
+    answer(page.dialog, true);
+    page.clearAll();
+    expect(toastr.handleError).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('AdminPlayersComponent', () => {
+  it('pagine, trie et ouvre une fiche', async () => {
+    const rows = Array.from({ length: 60 }, (_, index) => ({
+      uid: `u${index}`,
+      playerId: null,
+      username: `Joueur ${index}`,
+      animal: '',
+      email: null,
+      provider: index % 2 ? 'github' : 'google',
+      disabled: false,
+      isAdmin: index === 0,
+      createdAt: index,
+      lastSignInAt: null,
+      lastPlayedAt: index === 1 ? Date.now() : null,
+      gamesPlayed: index,
+      medals: 0,
+      friends: 0,
+      source: null,
+    }));
+    const fixture = await render(AdminPlayersComponent, {
+      listPlayers: () => of({ rows, truncated: true }),
+    });
+    const page = fixture.componentInstance;
+    expect(page.visible()).toHaveLength(50);
+    expect(fixture.nativeElement.textContent).toContain('10 000');
+    page.showMore();
+    expect(page.visible()).toHaveLength(60);
+
+    page.setFilter('github');
+    expect(page.filtered()).toHaveLength(30);
+    page.setFilter('inactive');
+    expect(page.filtered()).toHaveLength(59);
+    page.setFilter('all');
+    page.setSearch('u59');
+    expect(page.filtered().map((row) => row.uid)).toEqual(['u59']);
+    page.setSearch('zzz');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Aucun joueur');
+
+    page.setSearch('');
+    page.sort.set('active');
+    expect(page.filtered()[0].uid).toBe('u1');
+    page.sort.set('games');
+    expect(page.filtered()[0].uid).toBe('u59');
+
+    const navigate = vi
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockResolvedValue(true);
+    page.open(rows[3] as never);
+    expect(navigate).toHaveBeenCalledWith(['/admin/joueurs', 'u3']);
+  });
+
+  it('signale une liste indisponible', async () => {
+    const fixture = await render(AdminPlayersComponent, {
+      listPlayers: () => throwError(() => new Error('refus')),
+    });
+    expect(fixture.componentInstance.loading()).toBe(false);
+    expect(toastr.handleError).toHaveBeenCalled();
+  });
+});
+
+describe('AdminSystemComponent', () => {
+  it('reprend la configuration en vigueur', async () => {
+    await TestBed.configureTestingModule({ providers: appTestProviders() });
+    TestBed.inject(AppConfigService).set({
+      mode: 'maintenance',
+      banner: null,
+      maintenanceEndsAt: Date.now() + 3_600_000,
+    });
+    const fixture = TestBed.createComponent(AdminSystemComponent);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.mode()).toBe('maintenance');
+    expect(fixture.componentInstance.endsAt()).not.toBe('');
+  });
+
+  it('demande confirmation avant une maintenance', async () => {
+    const setAppConfig = vi.fn(() => of(undefined));
+    const fixture = await render(AdminSystemComponent, { setAppConfig });
+    const page = fixture.componentInstance;
+    page.mode.set('maintenance');
+    fixture.detectChanges();
+
+    page.endsAt.set('2000-01-01T10:00');
+    expect(page.error()).toContain('futur');
+    page.save();
+    expect(setAppConfig).not.toHaveBeenCalled();
+
+    page.endsAt.set('');
+    answer(page.dialog, false);
+    page.save();
+    expect(setAppConfig).not.toHaveBeenCalled();
+
+    vi.restoreAllMocks();
+    answer(page.dialog, true);
+    page.save();
+    expect(setAppConfig).toHaveBeenCalledWith({
+      mode: 'maintenance',
+      banner: null,
+      maintenanceEndsAt: null,
+    });
+    expect(TestBed.inject(AppConfigService).maintenance()).toBe(true);
+  });
+
+  it('enregistre le mode normal et signale un refus', async () => {
+    const setAppConfig = vi.fn(() => throwError(() => new Error('refus')));
+    const fixture = await render(AdminSystemComponent, { setAppConfig });
+    const page = fixture.componentInstance;
+    page.save();
+    expect(setAppConfig).toHaveBeenCalledWith({
+      mode: 'none',
+      banner: null,
+      maintenanceEndsAt: null,
+    });
+    expect(page.saving()).toBe(false);
+    expect(toastr.error).toHaveBeenCalledWith('refus');
+  });
+
+  it('transfere les droits admin apres confirmation', async () => {
+    const transferAdmin = vi.fn(() => of({ email: 'new@example.com' }));
+    const fixture = await render(AdminSystemComponent, { transferAdmin });
+    const page = fixture.componentInstance;
+    const navigate = vi
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockResolvedValue(true);
+
+    page.transfer();
+    expect(transferAdmin).not.toHaveBeenCalled();
+
+    page.transferEmail = ' new@example.com ';
+    answer(page.dialog, true);
+    page.transfer();
+    expect(transferAdmin).toHaveBeenCalledWith('new@example.com');
+    expect(navigate).toHaveBeenCalledWith(['/accueil']);
+  });
+
+  it('signale un transfert refuse et un journal illisible', async () => {
+    const fixture = await render(AdminSystemComponent, {
+      transferAdmin: () => throwError(() => new Error('Compte introuvable')),
+      audit: () => throwError(() => new Error('refus')),
+    });
+    const page = fixture.componentInstance;
+    expect(toastr.handleError).toHaveBeenCalled();
+    page.transferEmail = 'x@example.com';
+    answer(page.dialog, true);
+    page.transfer();
+    expect(page.transferring()).toBe(false);
+    expect(toastr.error).toHaveBeenCalledWith('Compte introuvable');
+  });
+
+  it('affiche le journal des actions', async () => {
+    const fixture = await render(AdminSystemComponent, {
+      audit: () =>
+        of([
+          {
+            id: 'a',
+            uid: 'u1',
+            action: 'setAdsConfig',
+            target: 'config/ads',
+            createdAt: '2026-01-01T00:00:00.000Z',
+          },
+          { id: 'b', uid: 'u1', action: 'x', target: null },
+        ]),
+    });
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Configuration publicitaire');
+    expect(fixture.componentInstance.iso(undefined)).toBe('—');
+  });
+});

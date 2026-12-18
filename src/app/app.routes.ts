@@ -40,7 +40,17 @@ export const routes: Routes = [
     path: 'admin',
     loadComponent: () =>
       import('./admin/admin.component').then((m) => m.AdminComponent),
+    loadChildren: () =>
+      import('./admin/admin.routes').then((m) => m.ADMIN_ROUTES),
     canActivate: [adminGuard],
+  },
+  {
+    path: 'suggestions',
+    loadComponent: () =>
+      import('./suggestions/suggestions.component').then(
+        (m) => m.SuggestionsComponent,
+      ),
+    canActivate: [userGuard],
   },
   // Sans garde : les documents legaux doivent rester lisibles par tous,
   // connectes ou non.

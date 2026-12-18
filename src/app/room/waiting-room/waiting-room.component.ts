@@ -14,6 +14,7 @@ import { ToastrHelperService } from '../../core/services/toastr-helper.service';
 import { FlipDirective } from '../../shared/directives/flip.directive';
 import { TotalMedalsNumberPipe } from '../../shared/pipes/total-medals-number.pipe';
 import { VotePanelComponent } from '../vote-panel/vote-panel.component';
+import { AnalyticsService } from '../../core/services/analytics.service';
 
 const ARRIVALS: Record<JoinChannel | 'host', { icon: string; label: string }> =
   {
@@ -51,6 +52,7 @@ export class WaitingRoomComponent {
   }
 
   toastrHelper = inject(ToastrHelperService);
+  private readonly analytics = inject(AnalyticsService);
   room = input.required<Room>();
   player = input.required<Player>();
   players = input.required<Player[]>();
@@ -60,6 +62,7 @@ export class WaitingRoomComponent {
 
   copyCode(): void {
     navigator.clipboard.writeText(this.room().roomCode).then(() => {
+      this.analytics.track('code_copied');
       this.toastrHelper.info('Code de la partie copié', 'Code');
     });
   }

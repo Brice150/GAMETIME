@@ -1,0 +1,33 @@
+.support {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  width: 100%;
+}
+
+.gt-tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  color: var(--text-2);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.gt-tabs a i {
+  font-size: 18px;
+}
+
+.gt-tabs a.active {
+  background: var(--accent-gradient);
+  color: var(--on-accent);
+}
+
+router-outlet + * {
+  width: 100%;
+}

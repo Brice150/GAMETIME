@@ -110,6 +110,7 @@ describe('HeaderComponent', () => {
       expect(component.navLinks().map((link) => link.path)).toEqual([
         '/accueil',
         '/classement',
+        '/suggestions',
         '/parametres',
       ]);
     });
@@ -123,6 +124,7 @@ describe('HeaderComponent', () => {
         '/accueil',
         '/classement',
         '/room/r1',
+        '/suggestions',
         '/admin',
         '/parametres',
       ]);

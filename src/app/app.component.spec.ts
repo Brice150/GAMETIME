@@ -11,6 +11,7 @@ import { Subject } from 'rxjs';
 import { NavigationEnd, Router } from '@angular/router';
 import {
   AppComponent,
+  isOpenDuringMaintenance,
   SHELL_FADE_MS,
   SHELL_LOADER_TIMEOUT_MS,
 } from './app.component';
@@ -19,6 +20,8 @@ import { PlayerService } from './core/services/player.service';
 import { PwaInstallService } from './core/services/pwa-install.service';
 import { PwaUpdateService } from './core/services/pwa-update.service';
 import { UserService } from './core/services/user.service';
+import { AppConfigService } from './core/services/app-config.service';
+import { AdminAccessService } from './core/services/admin-access.service';
 
 const signedIn = { email: 'joueur@example.com', isAnonymous: false };
 
@@ -213,6 +216,79 @@ describe('AppComponent', () => {
       component.logout();
 
       expect(handleError).toHaveBeenCalled();
+    });
+  });
+
+  it('laisse la connexion et les documents legaux ouverts en maintenance', () => {
+    expect(isOpenDuringMaintenance('/')).toBe(true);
+    expect(isOpenDuringMaintenance('/?utm_source=x')).toBe(true);
+    expect(isOpenDuringMaintenance('/infos/cgu')).toBe(true);
+    expect(isOpenDuringMaintenance('/accueil')).toBe(false);
+  });
+
+  describe('administration et maintenance', () => {
+    const maintenance = {
+      mode: 'maintenance' as const,
+      banner: null,
+      maintenanceEndsAt: null,
+    };
+
+    async function render(
+      isAdmin: boolean,
+      url: string,
+      extra: (Provider | EnvironmentProviders)[] = [],
+    ) {
+      await TestBed.configureTestingModule({
+        imports: [AppComponent],
+        providers: appTestProviders([
+          override(UserService, { user$: of(signedIn) }),
+          override(PlayerService, {
+            getPlayer: () => of([buildPlayer({ isAdmin })]),
+          }),
+          ...extra,
+        ]),
+      }).compileComponents();
+      TestBed.inject(AppConfigService).set(maintenance);
+      const router = TestBed.inject(Router);
+      router.resetConfig([{ path: '**', children: [] }]);
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+      await router.navigateByUrl(url);
+      fixture.detectChanges();
+      return fixture;
+    }
+
+    it('ferme le jeu aux joueurs pendant la maintenance', async () => {
+      const fixture = await render(false, '/accueil');
+      expect(fixture.componentInstance.maintenanceLocked()).toBe(true);
+      expect(
+        fixture.nativeElement.querySelector('app-maintenance'),
+      ).not.toBeNull();
+    });
+
+    it('laisse passer l admin et la page de connexion', async () => {
+      const admin = await render(true, '/accueil');
+      expect(admin.componentInstance.maintenanceLocked()).toBe(false);
+      TestBed.resetTestingModule();
+
+      const welcome = await render(false, '/');
+      expect(welcome.componentInstance.maintenanceLocked()).toBe(false);
+    });
+
+    it('aligne le droit admin du jeton, sans bruit en cas d echec', async () => {
+      const ensure = vi.fn().mockRejectedValue(new Error('hors ligne'));
+      await render(true, '/', [override(AdminAccessService, { ensure })]);
+      expect(ensure).toHaveBeenCalled();
+    });
+
+    it('ne touche pas au jeton au prerendu', async () => {
+      const ensure = vi.fn().mockResolvedValue(true);
+      await build([
+        { provide: PLATFORM_ID, useValue: 'server' },
+        override(UserService, { user$: of(signedIn) }),
+        override(AdminAccessService, { ensure }),
+      ]);
+      expect(ensure).not.toHaveBeenCalled();
     });
   });
 });

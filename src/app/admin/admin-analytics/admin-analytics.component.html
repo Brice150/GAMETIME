@@ -1,0 +1,160 @@
+<div class="page">
+  <div class="block-head">
+    <h2><i class="bx bx-line-chart"></i>Audience</h2>
+    <div class="gt-tabs" role="tablist" aria-label="Période">
+      @for (period of periods; track period) {
+        <button
+          type="button"
+          role="tab"
+          [class.active]="days() === period"
+          [attr.aria-selected]="days() === period"
+          (click)="setDays(period)"
+        >
+          {{ period }} j
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading"><mat-spinner></mat-spinner></div>
+  } @else {
+    <p class="block-intro">
+      Compteurs anonymes tenus par le serveur, jour par jour (heure de Paris).
+      Aucun cookie ni identifiant n’est utilisé.
+    </p>
+
+    <div class="overview gt-rise">
+      <div class="stat accent">
+        <i class="bx bxs-user-check"></i>
+        <span class="value">{{ count(totals().activeAvg) }}</span>
+        <span class="label">Actifs par jour</span>
+        <span class="hint">moyenne</span>
+      </div>
+      <div class="stat">
+        <i class="bx bxs-joystick"></i>
+        <span class="value">{{ count(totals().gamesFinished) }}</span>
+        <span class="label">Parties terminées</span>
+      </div>
+      <div class="stat">
+        <i class="bx bxs-door-open"></i>
+        <span class="value">{{ count(totals().roomsCreated) }}</span>
+        <span class="label">Rooms créées</span>
+      </div>
+      <div class="stat">
+        <i class="bx bxs-show"></i>
+        <span class="value">{{ count(totals().visits) }}</span>
+        <span class="label">Visites</span>
+      </div>
+      <div class="stat">
+        <i class="bx bxs-user-plus"></i>
+        <span class="value">{{ count(totals().signups) }}</span>
+        <span class="label">Inscriptions</span>
+        <span class="hint">{{ percent(totals().conversion) }} des visites</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="block-head">
+        <h3><i class="bx bx-bar-chart-alt-2"></i>Par jour</h3>
+        <div class="gt-tabs" role="tablist" aria-label="Mesure">
+          @for (item of metrics; track item.value) {
+            <button
+              type="button"
+              role="tab"
+              [class.active]="metric() === item.value"
+              [attr.aria-selected]="metric() === item.value"
+              (click)="metric.set(item.value)"
+            >
+              {{ item.label }}
+            </button>
+          }
+        </div>
+      </div>
+      <div class="columns" role="img" aria-label="Évolution quotidienne">
+        @for (point of series(); track point.day) {
+          <span
+            class="col"
+            [class.empty]="!point.value"
+            [style.height]="barWidth(point.value, seriesMax())"
+            [title]="dayLabel(point.day) + ' : ' + point.value"
+          ></span>
+        }
+      </div>
+      <div class="axis">
+        <span>{{ dayLabel(series()[0].day) }}</span>
+        <span>max {{ count(seriesMax()) }}</span>
+        <span>{{ dayLabel(series()[series().length - 1].day) }}</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3><i class="bx bxs-joystick"></i>Jeux terminés</h3>
+        <ng-container
+          *ngTemplateOutlet="bars; context: { $implicit: games() }"
+        ></ng-container>
+      </div>
+      <div class="panel">
+        <h3><i class="bx bxs-map-pin"></i>Origine des visites</h3>
+        <ng-container
+          *ngTemplateOutlet="bars; context: { $implicit: referrers() }"
+        ></ng-container>
+      </div>
+      <div class="panel">
+        <h3><i class="bx bxs-file"></i>Pages d’arrivée</h3>
+        <ng-container
+          *ngTemplateOutlet="bars; context: { $implicit: pages() }"
+        ></ng-container>
+      </div>
+      <div class="panel">
+        <h3><i class="bx bxs-key"></i>Inscriptions par compte</h3>
+        <ng-container
+          *ngTemplateOutlet="bars; context: { $implicit: providers() }"
+        ></ng-container>
+      </div>
+      <div class="panel">
+        <h3><i class="bx bxs-share-alt"></i>Partage et invitations</h3>
+        <ul class="counts">
+          @for (event of sharing(); track event.key) {
+            <li>
+              <span>{{ event.label }}</span><strong>{{
+                count(event.value)
+              }}</strong>
+            </li>
+          }
+        </ul>
+      </div>
+      <div class="panel">
+        <h3><i class="bx bxs-zap"></i>Engagement</h3>
+        <ul class="counts">
+          @for (event of product(); track event.key) {
+            <li>
+              <span>{{ event.label }}</span><strong>{{
+                count(event.value)
+              }}</strong>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  }
+</div>
+
+<ng-template #bars let-entries>
+  @if (entries.length) {
+    <div class="bars">
+      @for (entry of entries; track entry.key) {
+        <div class="bar-row">
+          <span class="name" [title]="entry.label">{{ entry.label }}</span>
+          <span class="track"
+            ><span class="fill" [style.width]="entry.width"></span
+          ></span>
+          <span class="count">{{ count(entry.value) }}</span>
+        </div>
+      }
+    </div>
+  } @else {
+    <p class="empty">Rien sur la période</p>
+  }
+</ng-template>

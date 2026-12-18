@@ -1,0 +1,60 @@
+.reviews {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 14px;
+}
+
+.reviews .empty {
+  grid-column: 1 / -1;
+}
+
+.review header,
+.review footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.review footer {
+  justify-content: space-between;
+}
+
+.animal {
+  font-size: 24px;
+}
+
+.name {
+  flex: 1;
+  font-weight: 600;
+  color: var(--text-1);
+  text-decoration: none;
+}
+
+.name:hover {
+  text-decoration: underline;
+}
+
+.stars {
+  font-size: 18px;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+
+.comment {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
+  white-space: pre-line;
+}
+
+.actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gt-tabs .chip {
+  padding: 0 7px;
+}

@@ -4,9 +4,9 @@ import {
   appTestProviders,
   buildPlayer,
   buildRoom,
-} from '../../../testing/test-providers';
-import { Player } from '../../core/interfaces/player';
-import { Room } from '../../core/interfaces/room';
+} from '../../../../testing/test-providers';
+import { Player } from '../../../core/interfaces/player';
+import { Room } from '../../../core/interfaces/room';
 import { RoomsCardComponent } from './rooms-card.component';
 
 describe('RoomsCardComponent', () => {

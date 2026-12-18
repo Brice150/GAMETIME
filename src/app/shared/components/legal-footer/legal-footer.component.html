@@ -3,7 +3,7 @@
     @for (document of documents; track document.key) {
       <a [routerLink]="'/infos/' + document.key">{{ document.shortTitle }}</a>
     }
-    @if (consent.required) {
+    @if (consent.required()) {
       <button type="button" (click)="consent.openPreferences()">
         Gérer les cookies
       </button>

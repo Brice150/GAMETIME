@@ -20,8 +20,8 @@ import { ToastrHelperService } from '../core/services/toastr-helper.service';
 import { MedalsNumberPipe } from '../shared/pipes/medals-number.pipe';
 import { JoinRoomComponent } from './join-room/join-room.component';
 
-import { environment } from '../../environments/environment';
 import { AdSlotComponent } from '../shared/components/ad-slot/ad-slot.component';
+import { AnalyticsService } from '../core/services/analytics.service';
 @Component({
   selector: 'app-home',
   imports: [
@@ -37,7 +37,6 @@ import { AdSlotComponent } from '../shared/components/ad-slot/ad-slot.component'
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeComponent {
-  readonly adSlot = environment.ads.slots.home;
   readonly loading = signal(false);
   playerService = inject(PlayerService);
   roomService = inject(RoomService);
@@ -45,6 +44,7 @@ export class HomeComponent {
   localStorageService = inject(LocalStorageService);
   destroyRef = inject(DestroyRef);
   router = inject(Router);
+  private readonly analytics = inject(AnalyticsService);
   gameGroups = gamesByCategory();
 
   play(): void {
@@ -78,6 +78,7 @@ export class HomeComponent {
         next: (roomId) => {
           this.localStorageService.newGame(roomId);
           this.loading.set(false);
+          this.analytics.track('room_created');
           this.router.navigate([`/room/${roomId}`]);
         },
         error: (error: HttpErrorResponse) => {

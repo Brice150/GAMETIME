@@ -32,7 +32,6 @@ import { OrdinalPipe } from '../shared/pipes/ordinal.pipe';
 import { TotalMedalsNumberPipe } from '../shared/pipes/total-medals-number.pipe';
 import { SuccessComponent } from '../success/success.component';
 
-import { environment } from '../../environments/environment';
 import { AdSlotComponent } from '../shared/components/ad-slot/ad-slot.component';
 import { FlipDirective } from '../shared/directives/flip.directive';
 
@@ -59,7 +58,6 @@ export const PAGE_SIZE = 10;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RankingComponent implements OnInit {
-  readonly adSlot = environment.ads.slots.ranking;
   playerService = inject(PlayerService);
   toastrHelper = inject(ToastrHelperService);
   destroyRef = inject(DestroyRef);

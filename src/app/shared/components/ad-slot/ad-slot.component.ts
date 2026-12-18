@@ -6,11 +6,15 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { AdPlacement } from '../../../core/interfaces/app-config';
+import { AdConfigService } from '../../../core/services/ad-config.service';
 import { AdService } from '../../../core/services/ad.service';
+import { AnalyticsService } from '../../../core/services/analytics.service';
 
 /**
- * Bloc publicitaire. Il n'occupe aucune place tant que la publicite est
- * desactivee, que son identifiant manque ou que le joueur a refuse.
+ * Bloc publicitaire d'un emplacement. Il n'occupe aucune place tant que la
+ * publicite est desactivee, que l'emplacement n'a pas de bloc AdSense
+ * (Admin > Publicité) ou que le joueur a refuse.
  */
 @Component({
   selector: 'app-ad-slot',
@@ -20,7 +24,15 @@ import { AdService } from '../../../core/services/ad.service';
 })
 export class AdSlotComponent {
   adService = inject(AdService);
-  readonly slot = input.required<string>();
+  private readonly adConfig = inject(AdConfigService);
+  private readonly analytics = inject(AnalyticsService);
+  readonly placement = input.required<AdPlacement>();
+  private shown = false;
+
+  readonly slot = computed(() => {
+    this.adConfig.config();
+    return this.adConfig.slot(this.placement());
+  });
 
   readonly visible = computed(() => this.adService.ready() && !!this.slot());
 
@@ -30,6 +42,10 @@ export class AdSlotComponent {
       if (this.visible()) {
         this.adService.load();
         this.adService.fill();
+        if (!this.shown) {
+          this.shown = true;
+          this.analytics.track(`ad_shown_${this.placement()}`);
+        }
       }
     });
   }

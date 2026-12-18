@@ -28,11 +28,13 @@ import {
 import { animalsWithEmojis } from '../../../assets/data/animals';
 import { Player } from '../interfaces/player';
 import { UserService } from './user.service';
+import { AnalyticsService } from './analytics.service';
 
 @Injectable({ providedIn: 'root' })
 export class PlayerService {
   firestore = inject(Firestore);
   userService = inject(UserService);
+  private readonly analytics = inject(AnalyticsService);
   playersCollection = collection(this.firestore, 'players');
   currentPlayerSig = signal<Player | null | undefined>(undefined);
   currentPlayersSig = signal<Player[]>([]);
@@ -170,7 +172,14 @@ export class PlayerService {
       shareActivity: true,
     };
 
-    return from(setDoc(playerDoc, { ...player })).pipe(map(() => email));
+    return from(setDoc(playerDoc, { ...player })).pipe(
+      map(() => {
+        // Origine de la visite (lien de room, recherche, campagne) : sert aux
+        // cohortes du marketing, jamais au profil du joueur.
+        this.analytics.recordSignup();
+        return email;
+      }),
+    );
   }
 
   generateRandomUsername(email?: string | null): string {

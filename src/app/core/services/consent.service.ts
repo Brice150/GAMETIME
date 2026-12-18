@@ -7,7 +7,8 @@ import {
   PLATFORM_ID,
   signal,
 } from '@angular/core';
-import { environment } from '../../../environments/environment';
+import { AdConfigService } from './ad-config.service';
+import { AnalyticsService } from './analytics.service';
 
 export interface ConsentChoice {
   ads: boolean;
@@ -32,8 +33,9 @@ const STORAGE_KEY = 'consent';
 /**
  * Recueil du consentement aux traceurs publicitaires.
  *
- * Tant que la publicite est desactivee (`environment.ads.enabled`), rien
- * n'est soumis a consentement : aucun bandeau, aucun signal envoye.
+ * Tant que la publicite est desactivee (`config/ads`, a defaut
+ * `environment.ads`), rien n'est soumis a consentement : aucun bandeau,
+ * aucun signal envoye.
  *
  * Avec la CMP de Google, c'est le message servi par AdSense qui recueille et
  * transmet le choix : ce service ne fait alors que le rouvrir.
@@ -43,9 +45,15 @@ export class ConsentService {
   private readonly document = inject(DOCUMENT);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  // Lu a la creation : la configuration ne change pas en cours de session.
-  readonly required = environment.ads.enabled;
-  readonly usesGoogleCmp = this.required && environment.ads.cmp === 'google';
+  private readonly adConfig = inject(AdConfigService);
+  private readonly analytics = inject(AnalyticsService);
+  private consentModeReady = false;
+
+  // Suit la configuration : l'admin peut activer la publicite a tout moment.
+  readonly required = computed(() => this.adConfig.enabled());
+  readonly usesGoogleCmp = computed(
+    () => this.required() && this.adConfig.config().cmp === 'google',
+  );
 
   readonly choice = signal<ConsentChoice | null>(this.read());
   readonly preferencesOpen = signal(false);
@@ -55,19 +63,33 @@ export class ConsentService {
   readonly bannerVisible = computed(
     () =>
       this.isBrowser &&
-      this.required &&
-      !this.usesGoogleCmp &&
+      this.required() &&
+      !this.usesGoogleCmp() &&
       (this.choice() === null || this.preferencesOpen()),
   );
 
   // Avec la CMP de Google, le script AdSense doit se charger pour afficher
   // le message : c'est lui qui applique ensuite le choix du joueur.
   readonly adsAllowed = computed(
-    () => this.required && (this.usesGoogleCmp || this.choice()?.ads === true),
+    () =>
+      this.required() && (this.usesGoogleCmp() || this.choice()?.ads === true),
   );
 
   constructor() {
-    if (this.isBrowser && this.required && !this.usesGoogleCmp) {
+    this.initIfNeeded();
+    this.adConfig.onChange(() => this.initIfNeeded());
+  }
+
+  // Consent Mode s'initialise une seule fois, des que le bandeau interne est
+  // en jeu : au demarrage, ou quand l'admin active la publicite.
+  private initIfNeeded(): void {
+    if (
+      !this.consentModeReady &&
+      this.isBrowser &&
+      this.required() &&
+      !this.usesGoogleCmp()
+    ) {
+      this.consentModeReady = true;
       this.initConsentMode();
     }
   }
@@ -96,6 +118,7 @@ export class ConsentService {
     }
 
     this.choice.set(choice);
+    this.analytics.track(ads ? 'consent_accepted' : 'consent_refused');
     this.preferencesOpen.set(false);
     this.updateConsentMode(ads);
 
@@ -107,7 +130,7 @@ export class ConsentService {
   }
 
   openPreferences(): void {
-    if (this.usesGoogleCmp) {
+    if (this.usesGoogleCmp()) {
       this.showGoogleRevocationMessage();
       return;
     }
@@ -181,7 +204,7 @@ export class ConsentService {
   }
 
   private updateConsentMode(ads: boolean): void {
-    if (!this.isBrowser || !this.required || this.usesGoogleCmp) {
+    if (!this.isBrowser || !this.required() || this.usesGoogleCmp()) {
       return;
     }
 

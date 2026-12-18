@@ -1,0 +1,66 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(1200px, 95%);
+  margin: 12px auto 0;
+  padding: 10px 10px 10px 16px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--r-lg);
+  background: linear-gradient(150deg, var(--accent-tint), var(--accent-tint-2));
+  color: var(--text-1);
+  animation: gt-drop 0.4s var(--ease) both;
+}
+
+.banner.warning {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.banner.danger {
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
+}
+
+.banner > i {
+  font-size: 22px;
+  color: var(--accent-bright);
+}
+
+.banner.danger > i {
+  color: var(--danger);
+}
+
+.banner p {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.banner button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.banner button:hover {
+  background: var(--surface-3);
+  color: var(--text-1);
+}
+
+.banner button i {
+  font-size: 20px;
+}

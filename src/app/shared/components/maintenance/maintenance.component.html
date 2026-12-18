@@ -1,0 +1,13 @@
+<section class="maintenance gt-rise">
+  <i class="bx bxs-wrench" aria-hidden="true"></i>
+  <h1>Game Time fait une pause</h1>
+  <p>
+    Une maintenance est en cours pour améliorer le jeu.
+    @if (endsAt(); as end) {
+      Retour prévu le {{ end | date: 'EEEE d MMMM à HH:mm' }}.
+    } @else {
+      Revenez dans quelques instants.
+    }
+  </p>
+  <p class="hint">La page se rouvrira d’elle-même à la fin de la pause.</p>
+</section>

@@ -31,7 +31,7 @@
         {{ exporting() ? 'Préparation…' : 'Télécharger mes données' }}
       </span>
     </button>
-    @if (consent.required) {
+    @if (consent.required()) {
       <button
         type="button"
         class="data-button"

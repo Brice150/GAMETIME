@@ -56,7 +56,7 @@ describe('ConsentService', () => {
     it('ne demande rien et n envoie aucun signal', () => {
       const service = build();
 
-      expect(service.required).toBe(false);
+      expect(service.required()).toBe(false);
       expect(service.bannerVisible()).toBe(false);
       expect(service.adsAllowed()).toBe(false);
       expect(gtagCalls()).toEqual([]);
@@ -81,7 +81,7 @@ describe('ConsentService', () => {
     it('laisse le message de Google recueillir le choix', () => {
       const service = build();
 
-      expect(service.usesGoogleCmp).toBe(true);
+      expect(service.usesGoogleCmp()).toBe(true);
       expect(service.bannerVisible()).toBe(false);
       expect(service.adsAllowed()).toBe(true);
       expect(gtagCalls()).toEqual([]);

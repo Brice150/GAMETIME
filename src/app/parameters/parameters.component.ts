@@ -22,6 +22,7 @@ import { ConfirmationDialogComponent } from '../shared/components/confirmation-d
 import { FriendsComponent } from './friends/friends.component';
 import { NotificationsCardComponent } from './notifications-card/notifications-card.component';
 import { PrivacyCardComponent } from './privacy-card/privacy-card.component';
+import { ReviewCardComponent } from './review-card/review-card.component';
 import { ThemeCardComponent } from './theme-card/theme-card.component';
 import { UserComponent } from './user/user.component';
 import { UserDialogComponent } from '../shared/components/user-dialog/user-dialog.component';
@@ -30,6 +31,7 @@ import {
   normalizeUsername,
   suggestAvailableUsername,
 } from '../core/utils/username.util';
+import { AnalyticsService } from '../core/services/analytics.service';
 
 @Component({
   selector: 'app-parameters',
@@ -42,6 +44,7 @@ import {
     NotificationsCardComponent,
     PrivacyCardComponent,
     ThemeCardComponent,
+    ReviewCardComponent,
   ],
   templateUrl: './parameters.component.html',
   styleUrl: './parameters.component.css',
@@ -57,6 +60,7 @@ export class ParametersComponent {
   dialog = inject(MatDialog);
   router = inject(Router);
   destroyRef = inject(DestroyRef);
+  private readonly analytics = inject(AnalyticsService);
   readonly loading = signal(false);
   readonly tab = signal<'compte' | 'amis'>('compte');
 
@@ -200,6 +204,7 @@ export class ParametersComponent {
             email: userCredential.user.email ?? 'Compte invité',
             isAnonymous: false,
           });
+          this.analytics.track('guest_linked');
           this.toastrHelper.info('Compte lié avec Google', 'Compte');
         },
         error: (error: HttpErrorResponse) => {
@@ -221,6 +226,7 @@ export class ParametersComponent {
             email: userCredential.user.email ?? 'Compte invité',
             isAnonymous: false,
           });
+          this.analytics.track('guest_linked');
           this.toastrHelper.info('Compte lié avec GitHub', 'Compte');
         },
         error: (error: HttpErrorResponse) => {

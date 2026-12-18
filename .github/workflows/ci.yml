@@ -75,6 +75,14 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # Fonctions : compilation et tests des regles metier (configuration,
+      # attribution, cohortes), sans emulateur.
+      - name: Functions
+        run: |
+          npm ci --prefix functions
+          npm --prefix functions run build
+          npm --prefix functions test
+
       - name: Test
         run: npm run test:ci
 

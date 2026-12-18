@@ -1,0 +1,73 @@
+<div class="review">
+  <h2>Votre avis</h2>
+
+  @if (editing() || !review()) {
+    <div class="stars" role="radiogroup" aria-label="Note sur 5">
+      @for (value of scale; track value) {
+        <button
+          type="button"
+          role="radio"
+          [attr.aria-checked]="rating() === value"
+          [attr.aria-label]="value + ' sur 5'"
+          [class.on]="value <= rating()"
+          (click)="rating.set(value); editing.set(true)"
+        >
+          <i class="bx {{ value <= rating() ? 'bxs-star' : 'bx-star' }}"></i>
+        </button>
+      }
+    </div>
+    @if (editing()) {
+      <mat-form-field>
+        <mat-label>Ce que vous pensez de Game Time</mat-label>
+        <textarea
+          matInput
+          rows="4"
+          [maxlength]="maxLength"
+          [ngModel]="comment()"
+          (ngModelChange)="comment.set($event)"
+        ></textarea>
+        <mat-hint align="end"
+          >{{ comment().trim().length }} / {{ maxLength }} (au moins
+          {{ minLength }})</mat-hint
+        >
+      </mat-form-field>
+      <div class="button-container">
+        <button type="button" class="share" (click)="cancel()">
+          <i class="bx bx-x"></i><span class="text">Annuler</span>
+        </button>
+        <button
+          type="button"
+          [disabled]="!valid() || saving()"
+          (click)="save()"
+        >
+          <i class="bx bxs-send"></i><span class="text">Envoyer</span>
+        </button>
+      </div>
+    } @else {
+      <p class="hint">
+        Choisissez une note : votre avis pourra apparaître sur la page
+        d’accueil.
+      </p>
+    }
+  } @else if (review(); as review) {
+    <div class="stars readonly" [attr.aria-label]="review.rating + ' sur 5'">
+      @for (value of scale; track value) {
+        <i
+          class="bx {{ value <= review.rating ? 'bxs-star on' : 'bx-star' }}"
+        ></i>
+      }
+    </div>
+    <p class="comment">{{ review.comment }}</p>
+    <span class="status {{ review.status }}">{{
+      statusLabels[review.status]
+    }}</span>
+    <div class="button-container">
+      <button type="button" class="share" (click)="edit()">
+        <i class="bx bxs-edit"></i><span class="text">Modifier</span>
+      </button>
+      <button type="button" class="delete" (click)="remove()">
+        <i class="bx bxs-trash"></i><span class="text">Supprimer</span>
+      </button>
+    </div>
+  }
+</div>
