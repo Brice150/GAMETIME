@@ -17,6 +17,7 @@ import {
   Router,
   RouterOutlet,
 } from '@angular/router';
+import { NgxSonnerToaster } from 'ngx-sonner';
 import { filter, of, switchMap, take } from 'rxjs';
 import { ConsentService } from './core/services/consent.service';
 import { PwaInstallService } from './core/services/pwa-install.service';
@@ -28,6 +29,7 @@ import { InvitationsComponent } from './shared/components/invitations/invitation
 import { NotificationService } from './core/services/notification.service';
 import { PlayerService } from './core/services/player.service';
 import { ToastrHelperService } from './core/services/toastr-helper.service';
+import { ToasterLabelsDirective } from './shared/directives/toaster-labels.directive';
 
 // Duree du fondu de l'ecran de chargement, alignee sur index.html.
 export const SHELL_FADE_MS = 320;
@@ -43,6 +45,8 @@ export const SHELL_LOADER_TIMEOUT_MS = 8000;
     HeaderComponent,
     InvitationsComponent,
     ConsentBannerComponent,
+    NgxSonnerToaster,
+    ToasterLabelsDirective,
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',

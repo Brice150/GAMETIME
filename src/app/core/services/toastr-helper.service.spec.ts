@@ -1,35 +1,38 @@
 import { TestBed } from '@angular/core/testing';
-import { ToastrService } from 'ngx-toastr';
-import { Subject } from 'rxjs';
+import { toast } from 'ngx-sonner';
 import type { Mock } from 'vitest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LoggingService } from './logging.service';
 import { ToastrHelperService } from './toastr-helper.service';
 
+vi.mock('ngx-sonner', () => ({
+  toast: { error: vi.fn(), info: vi.fn() },
+}));
+
+interface ToastOptions {
+  description?: string;
+  duration?: number;
+  action?: { label: string; onClick: () => void };
+  cancel?: { label: string; onClick: () => void };
+  onDismiss?: () => void;
+}
+
 describe('ToastrHelperService', () => {
   let service: ToastrHelperService;
-  let toastr: { error: Mock; info: Mock; clear: Mock };
   let logError: Mock;
-  let onHidden: Subject<void>;
 
   /** Le dernier message d'erreur affiche au joueur. */
   function lastError(): string {
-    return toastr.error.mock.lastCall![0] as string;
+    const options = vi.mocked(toast.error).mock.lastCall![1] as ToastOptions;
+    return options.description!;
   }
 
   beforeEach(() => {
-    onHidden = new Subject<void>();
+    vi.mocked(toast.error).mockClear();
+    vi.mocked(toast.info).mockClear();
     logError = vi.fn();
-    toastr = {
-      error: vi.fn(),
-      info: vi.fn(() => ({ toastId: 7, onHidden })),
-      clear: vi.fn(),
-    };
     TestBed.configureTestingModule({
-      providers: [
-        { provide: ToastrService, useValue: toastr },
-        { provide: LoggingService, useValue: { logError } },
-      ],
+      providers: [{ provide: LoggingService, useValue: { logError } }],
     });
     service = TestBed.inject(ToastrHelperService);
   });
@@ -37,21 +40,17 @@ describe('ToastrHelperService', () => {
   it('affiche une erreur sous le titre Erreur', () => {
     service.error('Boum');
 
-    expect(toastr.error).toHaveBeenCalledWith(
-      'Boum',
-      'Erreur',
-      expect.objectContaining({ positionClass: 'toast-bottom-center' }),
-    );
+    expect(toast.error).toHaveBeenCalledWith('Erreur', {
+      description: 'Boum',
+    });
   });
 
   it('affiche une information sous le titre demande', () => {
     service.info('Partie lancee', 'Salle');
 
-    expect(toastr.info).toHaveBeenCalledWith(
-      'Partie lancee',
-      'Salle',
-      expect.objectContaining({ positionClass: 'toast-bottom-center' }),
-    );
+    expect(toast.info).toHaveBeenCalledWith('Salle', {
+      description: 'Partie lancee',
+    });
   });
 
   it('traduit un code Firebase connu', () => {
@@ -80,13 +79,13 @@ describe('ToastrHelperService', () => {
     service.handleError(error);
 
     expect(logError).toHaveBeenCalledWith(error);
-    expect(toastr.error).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
   });
 
   it('tait un refus de droits venu d une ecoute coupee', () => {
     service.handleError({ code: 'permission-denied' });
 
-    expect(toastr.error).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
   });
 
   it('signale un refus de droits quand le joueur a clique pour agir', () => {
@@ -106,16 +105,21 @@ describe('ToastrHelperService', () => {
   });
 
   describe('proposition d installation', () => {
-    /** Rejoue le clic du joueur sur un des deux boutons du toast. */
-    function clickOn(className: string): void {
-      const button = document.createElement('span');
-      button.className = className;
-      document.body.appendChild(button);
-      button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      button.remove();
+    /** Les options du toast d'installation affiche. */
+    function prompt(): ToastOptions {
+      return vi.mocked(toast.info).mock.lastCall![1] as ToastOptions;
     }
 
-    it('rend install quand le joueur accepte, et ferme le toast', () => {
+    it('reste affichee jusqu a ce que le joueur reponde', () => {
+      service.installPrompt().subscribe();
+
+      expect(toast.info).toHaveBeenCalledWith(
+        'Installation',
+        expect.objectContaining({ duration: Infinity }),
+      );
+    });
+
+    it('rend install quand le joueur accepte', () => {
       const seen: string[] = [];
       let done = false;
       service.installPrompt().subscribe({
@@ -123,30 +127,19 @@ describe('ToastrHelperService', () => {
         complete: () => (done = true),
       });
 
-      clickOn('toast-action');
+      prompt().action!.onClick();
 
       expect(seen).toEqual(['install']);
       expect(done).toBe(true);
-      expect(toastr.clear).toHaveBeenCalledWith(7);
     });
 
     it('rend never quand le joueur refuse pour de bon', () => {
       const seen: string[] = [];
       service.installPrompt().subscribe((action) => seen.push(action));
 
-      clickOn('toast-dismiss');
+      prompt().cancel!.onClick();
 
       expect(seen).toEqual(['never']);
-    });
-
-    it('ignore un clic ailleurs dans la page', () => {
-      const seen: string[] = [];
-      service.installPrompt().subscribe((action) => seen.push(action));
-
-      clickOn('autre-chose');
-
-      expect(seen).toEqual([]);
-      expect(toastr.clear).not.toHaveBeenCalled();
     });
 
     it('ne rend rien quand le joueur ferme le toast sans repondre', () => {
@@ -157,20 +150,10 @@ describe('ToastrHelperService', () => {
         complete: () => (done = true),
       });
 
-      onHidden.next();
+      prompt().onDismiss!();
 
       expect(seen).toEqual([]);
       expect(done).toBe(true);
-    });
-
-    it('cesse d ecouter la page une fois le toast ferme', () => {
-      const seen: string[] = [];
-      service.installPrompt().subscribe((action) => seen.push(action));
-
-      onHidden.next();
-      clickOn('toast-action');
-
-      expect(seen).toEqual([]);
     });
   });
 });

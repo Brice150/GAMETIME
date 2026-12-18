@@ -12,3 +12,9 @@
 @defer (when consentService.bannerVisible()) {
   <app-consent-banner></app-consent-banner>
 }
+<ngx-sonner-toaster
+  appToasterLabels
+  position="bottom-center"
+  [visibleToasts]="3"
+  [closeButton]="true"
+/>

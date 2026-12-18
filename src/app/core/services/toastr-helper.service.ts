@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { ToastrService } from 'ngx-toastr';
-import { Observable, Subject, take } from 'rxjs';
+import { toast } from 'ngx-sonner';
+import { Observable, Subject } from 'rxjs';
 import { LoggingService } from './logging.service';
 
 // Rien de ce que renvoie Firebase n'est lisible par un joueur : les codes
@@ -43,65 +43,30 @@ const PERMISSION_DENIED = [
 
 @Injectable({ providedIn: 'root' })
 export class ToastrHelperService {
-  private toastr = inject(ToastrService);
   private logging = inject(LoggingService);
 
-  private readonly BASE_OPTIONS = {
-    positionClass: 'toast-bottom-center',
-  };
-
   error(message: string): void {
-    this.toastr.error(message, 'Erreur', {
-      ...this.BASE_OPTIONS,
-      toastClass: 'ngx-toastr custom error',
-    });
+    toast.error('Erreur', { description: message });
   }
 
   info(message: string, title: string): void {
-    this.toastr.info(message, title, {
-      ...this.BASE_OPTIONS,
-      toastClass: 'ngx-toastr custom info',
-    });
+    toast.info(title, { description: message });
   }
 
   installPrompt(): Observable<'install' | 'never'> {
     const result = new Subject<'install' | 'never'>();
-
-    const body =
-      'Installez Game Time sur votre appareil pour y revenir en un geste. ' +
-      '<span class="toast-action">Installer</span> ' +
-      '<span class="toast-dismiss">Ne plus demander</span>';
-
-    const toast = this.toastr.info(body, 'Installation', {
-      ...this.BASE_OPTIONS,
-      toastClass: 'ngx-toastr custom info',
-      enableHtml: true,
-      tapToDismiss: false,
-      closeButton: true,
-      timeOut: 0,
-      disableTimeOut: true,
-    });
-
-    const onClick = (event: Event): void => {
-      const target = event.target as HTMLElement | null;
-      const install = target?.closest('.toast-action');
-      const never = target?.closest('.toast-dismiss');
-      if (!install && !never) return;
-
-      cleanup();
-      this.toastr.clear(toast.toastId);
-      result.next(never ? 'never' : 'install');
+    const answer = (value: 'install' | 'never'): void => {
+      result.next(value);
       result.complete();
     };
 
-    const cleanup = (): void =>
-      document.removeEventListener('click', onClick, true);
-
-    document.addEventListener('click', onClick, true);
-
-    toast.onHidden.pipe(take(1)).subscribe(() => {
-      cleanup();
-      result.complete();
+    toast.info('Installation', {
+      description:
+        'Installez Game Time sur votre appareil pour y revenir en un geste.',
+      duration: Infinity,
+      action: { label: 'Installer', onClick: () => answer('install') },
+      cancel: { label: 'Ne plus demander', onClick: () => answer('never') },
+      onDismiss: () => result.complete(),
     });
 
     return result.asObservable();
