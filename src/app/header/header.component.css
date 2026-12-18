@@ -184,6 +184,17 @@ header {
   }
 }
 
+/* Huit sections admin : les libelles ne tiennent que sur grand ecran. */
+@media screen and (min-width: 1024px) and (max-width: 1599px) {
+  .nav-desktop.admin .nav-link .label {
+    display: none;
+  }
+
+  .nav-desktop.admin .nav-link {
+    padding: 0 12px;
+  }
+}
+
 @media screen and (max-width: 550px) {
   header {
     padding: 8px 12px;

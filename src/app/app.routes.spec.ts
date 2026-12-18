@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { routes } from './app.routes';
 import { adminGuard } from './core/guards/admin.guard';
 import { noUserGuard } from './core/guards/no-user.guard';
+import { playerAreaGuard } from './core/guards/player-area.guard';
 import { userGuard } from './core/guards/user.guard';
 
 const routeFor = (path: string): Route =>
@@ -15,15 +16,16 @@ describe('routes', () => {
   });
 
   it('demande un compte pour les pages de jeu', () => {
-    for (const path of [
-      'accueil',
-      'parametres',
-      'classement',
-      'room/:id',
-      'suggestions',
-    ]) {
-      expect(routeFor(path).canActivate, path).toEqual([userGuard]);
+    for (const path of ['accueil', 'parametres', 'classement', 'suggestions']) {
+      expect(routeFor(path).canActivate, path).toEqual([
+        userGuard,
+        playerAreaGuard,
+      ]);
     }
+  });
+
+  it('ouvre les rooms au compte admin, qui les rejoint depuis l administration', () => {
+    expect(routeFor('room/:id').canActivate).toEqual([userGuard]);
   });
 
   it('reserve l administration aux administrateurs', () => {

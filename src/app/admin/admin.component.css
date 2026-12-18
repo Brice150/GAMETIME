@@ -2,60 +2,9 @@ section {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
   width: min(1200px, 95%);
   margin: 0 auto;
   padding: 24px 0 40px;
-}
-
-/* Les onglets defilent sur telephone plutot que de passer a la ligne. */
-.admin-nav {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  overflow-x: auto;
-}
-
-.admin-nav .gt-tabs {
-  flex-shrink: 0;
-}
-
-.gt-tabs a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 38px;
-  padding: 0 16px;
-  border-radius: var(--r-pill);
-  color: var(--text-2);
-  font-size: 15px;
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    background var(--speed) var(--ease),
-    color var(--speed) var(--ease);
-}
-
-.gt-tabs a i {
-  font-size: 20px;
-  line-height: 1;
-}
-
-.gt-tabs a:hover {
-  color: var(--text-1);
-}
-
-.gt-tabs a.active {
-  background: var(--accent-gradient);
-  color: var(--on-accent);
-  box-shadow: var(--shadow-1);
-}
-
-@media (max-width: 900px) {
-  .admin-nav {
-    justify-content: flex-start;
-  }
 }
 
 .content {

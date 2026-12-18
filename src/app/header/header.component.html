@@ -4,7 +4,7 @@
       <h1>{{ pageTitle() }}</h1>
     </div>
 
-    <nav class="nav-desktop">
+    <nav class="nav-desktop" [class.admin]="isAdmin()">
       @for (link of navLinks(); track link.path) {
         <a
           class="nav-link"
@@ -42,10 +42,10 @@
       }
       <button mat-button [matMenuTriggerFor]="menu" class="menu" title="Menu">
         <i class="bx bx-menu"></i>
-        @if (pendingRequestsNumber()) {
+        @if (menuBadge()) {
           <!-- Sur mobile le menu est ferme : sans cette pastille, rien ne
-               signale une demande d'ami en attente. -->
-          <span class="badge floating">{{ pendingRequestsNumber() }}</span>
+               signale une demande d'ami ou un ticket en attente. -->
+          <span class="badge floating">{{ menuBadge() }}</span>
         }
       </button>
       <mat-menu #menu="matMenu">
