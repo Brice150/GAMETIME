@@ -152,6 +152,27 @@ describe('RankingComponent', () => {
       ]);
     });
 
+    it('ne classe jamais le compte admin', async () => {
+      const admin = buildPlayer({
+        id: 'p9',
+        userId: 'u9',
+        username: 'Admin',
+        isAdmin: true,
+        stats: stats(500, 500),
+      });
+      const component = await build([
+        withPlayers(me, [me, ami, inconnu, admin]),
+      ]);
+
+      component.scope.set('tous');
+
+      expect(component.sortedPlayers().map((player) => player.id)).toEqual([
+        'p3',
+        'p2',
+        'p1',
+      ]);
+    });
+
     it('signale un echec de chargement', async () => {
       const component = await build([
         override(PlayerService, {

@@ -110,6 +110,20 @@ describe('FriendsComponent', () => {
       expect(component.results().map((player) => player.id)).toEqual(['p2']);
     });
 
+    it('ne propose jamais le compte admin', async () => {
+      const admin = buildPlayer({
+        id: 'p9',
+        userId: 'u9',
+        username: 'Zorro',
+        isAdmin: true,
+      });
+      const component = await build([directory(me, [zoe, alice, admin])]);
+
+      component.searchControl.setValue('zo');
+
+      expect(component.results().map((player) => player.id)).toEqual(['p2']);
+    });
+
     it('accepte une recherche remise a zero', async () => {
       const component = await build([directory(me)]);
 

@@ -106,7 +106,8 @@ export class FriendsComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (players) => {
-          this.allPlayers.set(players);
+          // Le compte admin n'est ni cherchable ni ajoutable en ami.
+          this.allPlayers.set(players.filter((player) => !player.isAdmin));
           this.loading.set(false);
         },
         error: (error: HttpErrorResponse) => {

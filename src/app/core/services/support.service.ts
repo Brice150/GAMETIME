@@ -8,6 +8,7 @@ import {
   doc,
   docData,
   Firestore,
+  getDocs,
   query,
   setDoc,
   updateDoc,
@@ -135,16 +136,23 @@ export class SupportService {
     return from(deleteDoc(doc(this.reviews, uid)));
   }
 
+  /**
+   * Avis publies, pour l'accueil, du plus recent au plus ancien. Lecture
+   * ponctuelle au serveur : une ecoute s'arretant au premier resultat
+   * pouvait rendre celui du cache local (vide ou perime) et masquer un avis
+   * fraichement publie. Hors ligne, `getDocs` se rabat sur le cache.
+   */
   publishedReviews(): Observable<Review[]> {
-    return (
-      collectionData(
-        query(this.reviews, where('status', '==', 'published')),
-      ) as Observable<Review[]>
+    return from(
+      getDocs(query(this.reviews, where('status', '==', 'published'))),
     ).pipe(
-      map((reviews) =>
-        [...reviews].sort(
-          (a, b) => (b.publishedAt ?? 0) - (a.publishedAt ?? 0),
-        ),
+      map((snapshot) =>
+        snapshot.docs
+          .map((document) => document.data() as Review)
+          .sort(
+            (a, b) =>
+              (b.publishedAt ?? b.updatedAt) - (a.publishedAt ?? a.updatedAt),
+          ),
       ),
     );
   }

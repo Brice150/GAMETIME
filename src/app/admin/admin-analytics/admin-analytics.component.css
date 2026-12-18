@@ -1,0 +1,77 @@
+/* Sur telephone, rien ne deborde : la page ne defile qu'a la verticale. */
+.page,
+.panel {
+  min-width: 0;
+}
+
+.panel .block-head {
+  align-items: flex-start;
+}
+
+/* 90 colonnes tiennent dans un ecran de telephone : elles s'affinent au
+   lieu d'imposer leur largeur minimale. */
+.columns {
+  gap: clamp(1px, 0.35vw, 3px);
+}
+
+.columns .col {
+  min-width: 0;
+}
+
+@media (max-width: 700px) {
+  .panel {
+    padding: 14px;
+  }
+
+  /* Les mesures passent en grille de deux, en pleine largeur. */
+  .panel .gt-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    border-radius: var(--r-lg);
+  }
+
+  .panel .gt-tabs button {
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+
+  .columns {
+    height: 120px;
+  }
+
+  .bar-row {
+    grid-template-columns: minmax(0, 40%) 1fr auto;
+    gap: 8px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 400px) {
+  /* Cinq chiffres cles : deux par ligne, le dernier sur toute la largeur. */
+  .overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .overview .stat:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .stat {
+    padding: 12px 8px;
+  }
+
+  .stat .value {
+    font-size: 20px;
+  }
+
+  .block-head h2 {
+    font-size: 18px;
+  }
+
+  .block-head .gt-tabs button {
+    padding: 0 12px;
+  }
+}

@@ -66,7 +66,9 @@ export class MultiplayerDialogComponent implements OnInit {
       .subscribe({
         next: (players) => {
           this.friends.set(
-            [...players].sort((a, b) => a.username.localeCompare(b.username)),
+            players
+              .filter((player) => !player.isAdmin)
+              .sort((a, b) => a.username.localeCompare(b.username)),
           );
           this.loadingFriends.set(false);
         },

@@ -50,6 +50,25 @@ describe('WelcomeReviewsComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('8 avis');
   });
 
+  it('tronque un avis long et le deplie a la demande', async () => {
+    const long = { ...review('u1', 5), comment: 'Super jeu. '.repeat(30) };
+    const fixture = await build([
+      { provide: Firestore, useValue: {} },
+      override(SupportService, { publishedReviews: () => of([long]) }),
+    ]);
+    const component = fixture.componentInstance;
+    expect(component.text(long).endsWith('…')).toBe(true);
+    expect(component.text(long).length).toBeLessThan(long.comment.length);
+
+    const button: HTMLButtonElement =
+      fixture.nativeElement.querySelector('.more');
+    expect(button.textContent).toContain('Lire la suite');
+    button.click();
+    fixture.detectChanges();
+    expect(component.text(long)).toBe(long.comment);
+    expect(button.textContent).toContain('Réduire');
+  });
+
   it('ne montre rien sans avis ou si la lecture echoue', async () => {
     const fixture = await build([
       { provide: Firestore, useValue: {} },
