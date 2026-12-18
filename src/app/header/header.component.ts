@@ -14,8 +14,6 @@ import {
   toObservable,
   toSignal,
 } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
-import { MatMenuModule } from '@angular/material/menu';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { catchError, combineLatest, filter, map, of, switchMap } from 'rxjs';
 import { gameMap } from '../../assets/data/games';
@@ -29,7 +27,8 @@ import { MedalsNumberPipe } from '../shared/pipes/medals-number.pipe';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterModule, MatButtonModule, MatMenuModule, MedalsNumberPipe],
+  imports: [RouterModule, MedalsNumberPipe],
+  host: { '(document:keydown.escape)': 'closeDrawer()' },
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -75,6 +74,14 @@ export class HeaderComponent implements OnInit {
   private readonly storedRoomId = signal(this.localStorageService.getRoomId());
 
   readonly room = computed(() => this.roomService.currentRoomSig());
+
+  /** Tiroir de navigation, sur telephone et tablette. */
+  readonly drawerOpen = signal(false);
+
+  readonly homePath = computed(() => (this.isAdmin() ? '/admin' : '/accueil'));
+  readonly roleLabel = computed(() =>
+    this.isAdmin() ? 'Administrateur' : 'Joueur',
+  );
 
   readonly isRoomPage = computed(
     () => !!this.room() && this.currentUrl().startsWith('/room'),
@@ -182,10 +189,20 @@ export class HeaderComponent implements OnInit {
       .subscribe(() => {
         this.currentUrl.set(this.router.url);
         this.storedRoomId.set(this.localStorageService.getRoomId());
+        this.drawerOpen.set(false);
       });
   }
 
+  toggleDrawer(): void {
+    this.drawerOpen.update((open) => !open);
+  }
+
+  closeDrawer(): void {
+    this.drawerOpen.set(false);
+  }
+
   logout(): void {
+    this.drawerOpen.set(false);
     this.logoutEvent.emit();
   }
 }

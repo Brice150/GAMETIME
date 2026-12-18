@@ -217,6 +217,64 @@ describe('HeaderComponent', () => {
     });
   });
 
+  describe('tiroir mobile', () => {
+    it('s ouvre, se ferme et se referme a la navigation', async () => {
+      const fixture = await buildFixture(buildPlayer(), [
+        provideRouter([{ path: 'accueil', children: [] }]),
+      ]);
+      const component = fixture.componentInstance;
+      const drawer = () =>
+        fixture.nativeElement.querySelector('.drawer') as HTMLElement;
+
+      expect(drawer().classList).not.toContain('open');
+      component.toggleDrawer();
+      fixture.detectChanges();
+      expect(drawer().classList).toContain('open');
+      expect(drawer().hasAttribute('inert')).toBe(false);
+
+      (
+        fixture.nativeElement.querySelector('.drawer-backdrop') as HTMLElement
+      ).click();
+      fixture.detectChanges();
+      expect(component.drawerOpen()).toBe(false);
+
+      component.toggleDrawer();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(component.drawerOpen()).toBe(false);
+
+      component.toggleDrawer();
+      await TestBed.inject(Router).navigateByUrl('/accueil');
+      expect(component.drawerOpen()).toBe(false);
+    });
+
+    it('presente le compte et son role', async () => {
+      const fixture = await buildFixture(
+        buildPlayer({ username: 'Lea', animal: '🦊', isAdmin: true }),
+      );
+      const text = fixture.nativeElement.textContent as string;
+
+      expect(fixture.componentInstance.homePath()).toBe('/admin');
+      expect(text).toContain('Lea');
+      expect(text).toContain('Administrateur');
+      expect(text).toContain('🦊');
+    });
+
+    it('rentre a l accueil pour un joueur sans animal', async () => {
+      const fixture = await buildFixture(buildPlayer({ animal: '' }));
+
+      expect(fixture.componentInstance.homePath()).toBe('/accueil');
+      expect(fixture.componentInstance.roleLabel()).toBe('Joueur');
+      expect(fixture.nativeElement.textContent).toContain('🎮');
+    });
+
+    it('ferme le tiroir en se deconnectant', async () => {
+      const component = await build();
+      component.toggleDrawer();
+      component.logout();
+      expect(component.drawerOpen()).toBe(false);
+    });
+  });
+
   it('remonte la demande de deconnexion', async () => {
     const component = await build();
     const emitted = vi.fn();

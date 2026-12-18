@@ -2,11 +2,8 @@ header {
   position: sticky;
   top: 0;
   z-index: 20;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
   width: 100%;
-  padding: 10px 16px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--border-1);
   background: var(--bg-veil);
   backdrop-filter: blur(18px);
@@ -16,21 +13,34 @@ header {
 .bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   width: 100%;
+  min-height: 44px;
 }
 
-.project-title {
-  flex: 0 1 auto;
+/* Logo et titre de la page, qui ramenent a l'accueil du compte. */
+.brand {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   min-width: 0;
+  color: inherit;
+  text-decoration: none;
 }
 
-.project-title h1 {
+.logo {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.brand h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent-bright);
   white-space: nowrap;
@@ -38,23 +48,12 @@ header {
   text-overflow: ellipsis;
 }
 
-.switch-container {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .nav-desktop {
   display: none;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-width: 0;
 }
 
 .nav-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -62,14 +61,11 @@ header {
   padding: 0 14px;
   border: 1px solid transparent;
   border-radius: var(--r-pill);
-  background: transparent;
   color: var(--text-2);
-  font-family: Roboto, 'Helvetica Neue', sans-serif;
   font-size: 15px;
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  cursor: pointer;
   transition:
     background var(--speed) var(--ease),
     border-color var(--speed) var(--ease),
@@ -93,7 +89,104 @@ header {
   color: var(--accent-bright);
 }
 
-/* Pastille de demandes d'amis en attente. */
+.actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Compte connecte : animal, pseudo et role. */
+.profile {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 14px 4px 4px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-pill);
+  background: var(--surface-1);
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent-tint);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.avatar.large {
+  width: 44px;
+  height: 44px;
+  font-size: 24px;
+}
+
+.profile-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.profile-name {
+  max-width: 140px;
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-role {
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.icon-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text-1);
+  cursor: pointer;
+  transition:
+    background var(--speed) var(--ease),
+    border-color var(--speed) var(--ease),
+    color var(--speed) var(--ease);
+}
+
+.icon-button i {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.icon-button:hover {
+  background: var(--accent-soft);
+  border-color: var(--border-2);
+}
+
+.icon-button.logout {
+  display: none;
+}
+
+.icon-button.logout:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
 .badge {
   display: inline-flex;
   align-items: center;
@@ -109,12 +202,6 @@ header {
   line-height: 1;
 }
 
-.nav-link.logout:hover {
-  background: var(--danger-soft);
-  border-color: var(--danger-border);
-  color: var(--danger);
-}
-
 .badge.floating {
   position: absolute;
   top: -6px;
@@ -122,59 +209,184 @@ header {
   border: 2px solid var(--bg-base);
 }
 
-.menu {
-  position: relative;
-  overflow: visible;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  padding: 0;
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-  color: var(--text-1) !important;
-  cursor: pointer;
+/* Tiroir de navigation : telephone et tablette. */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(0, 0, 0, 0.35);
+  animation: fade-in var(--speed) var(--ease);
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 31;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(320px, 86vw);
+  padding: 16px 12px max(16px, env(safe-area-inset-bottom));
+  border-left: 1px solid var(--border-1);
+  background: var(--bg-base);
+  box-shadow: var(--shadow-2);
+  transform: translateX(105%);
+  visibility: hidden;
   transition:
-    background var(--speed) var(--ease),
-    border-color var(--speed) var(--ease),
-    transform var(--speed) var(--ease);
+    transform 220ms var(--ease),
+    visibility 0s linear 220ms;
 }
 
-.menu:hover {
-  background: var(--accent-soft);
-  border-color: var(--border-2);
-  transform: translateY(-1px);
+.drawer.open {
+  transform: none;
+  visibility: visible;
+  transition: transform 220ms var(--ease);
 }
 
-.menu i {
-  font-size: 26px;
+.drawer-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 4px 16px;
+  border-bottom: 1px solid var(--border-1);
 }
 
-.description {
-  margin-left: 12px;
-  font-size: 15px;
+.drawer-head .profile-text {
+  flex: 1 1 auto;
+}
+
+.drawer-head .profile-name {
+  max-width: none;
+  font-size: 16px;
+}
+
+.drawer-nav {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+  overflow-y: auto;
+}
+
+.drawer-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 16px;
   font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
 }
 
+.drawer-link i {
+  font-size: 22px;
+  color: var(--text-2);
+}
+
+.drawer-link .label {
+  flex: 1 1 auto;
+}
+
+.drawer-link:hover {
+  background: var(--surface-2);
+}
+
+.drawer-link.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-bright);
+}
+
+.drawer-link.active i {
+  color: inherit;
+}
+
+.drawer-link.logout {
+  border-top: 1px solid var(--border-1);
+  border-radius: 0 0 var(--r-sm) var(--r-sm);
+  color: var(--danger);
+}
+
+.drawer-link.logout i {
+  color: inherit;
+}
+
+.drawer-link.logout:hover {
+  background: var(--danger-soft);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer,
+  .drawer.open {
+    transition: none;
+  }
+}
+
+@media screen and (min-width: 551px) {
+  header {
+    padding: 10px 16px;
+  }
+
+  .brand h1 {
+    font-size: 20px;
+    letter-spacing: 0.12em;
+  }
+}
+
+/* Ordinateur : navigation dans la barre, compte a droite, sans tiroir. */
 @media screen and (min-width: 1024px) {
   header {
     padding: 10px 24px;
   }
 
-  .nav-desktop {
-    display: flex;
+  .brand {
+    flex: 0 1 auto;
   }
 
-  .menu {
+  .nav-desktop {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .profile {
+    display: inline-flex;
+  }
+
+  .icon-button.logout {
+    display: inline-flex;
+  }
+
+  .icon-button.menu,
+  .drawer,
+  .drawer-backdrop {
     display: none;
   }
 }
 
-/* Place insuffisante pour les libelles : icones seules. */
-@media screen and (min-width: 1024px) and (max-width: 1279px) {
+/* Place insuffisante pour les libelles : icones seules, nom au survol. */
+@media screen and (min-width: 1024px) and (max-width: 1099px) {
   .nav-link .label {
     display: none;
   }
@@ -184,8 +396,18 @@ header {
   }
 }
 
-/* Huit sections admin : les libelles ne tiennent que sur grand ecran. */
-@media screen and (min-width: 1024px) and (max-width: 1599px) {
+/* Compte reduit a son animal quand la navigation a besoin de place. */
+@media screen and (min-width: 1024px) and (max-width: 1179px) {
+  .profile-text {
+    display: none;
+  }
+
+  .profile {
+    padding: 4px;
+  }
+}
+
+@media screen and (min-width: 1024px) and (max-width: 1399px) {
   .nav-desktop.admin .nav-link .label {
     display: none;
   }
@@ -195,13 +417,46 @@ header {
   }
 }
 
-@media screen and (max-width: 550px) {
-  header {
-    padding: 8px 12px;
+/* Pastille posee sur l'icone quand le libelle est masque. */
+@media screen and (min-width: 1024px) and (max-width: 1099px) {
+  .nav-link .badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+  }
+}
+
+@media screen and (min-width: 1024px) and (max-width: 1399px) {
+  .nav-desktop.admin .nav-link .badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+  }
+}
+
+/* Huit sections admin : libelles compacts. */
+@media screen and (min-width: 1400px) {
+  .nav-desktop.admin {
+    gap: 2px;
   }
 
-  .project-title h1 {
+  .nav-desktop.admin .nav-link {
+    gap: 6px;
+    padding: 0 10px;
+    font-size: 14px;
+  }
+
+  .nav-desktop.admin .nav-link i {
     font-size: 18px;
-    letter-spacing: 0.1em;
+  }
+}
+
+@media screen and (min-width: 1400px) and (max-width: 1599px) {
+  .nav-desktop.admin ~ .actions .profile-text {
+    display: none;
+  }
+
+  .nav-desktop.admin ~ .actions .profile {
+    padding: 4px;
   }
 }
