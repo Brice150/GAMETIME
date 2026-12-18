@@ -1,80 +1,146 @@
 <header>
   <div class="bar">
-    <div class="project-title">
+    <a
+      class="brand"
+      [routerLink]="homePath()"
+      [title]="isAdmin() ? 'Retour à l’administration' : 'Retour à l’accueil'"
+    >
+      <img
+        class="logo"
+        src="assets/images/Logo.webp"
+        alt=""
+        aria-hidden="true"
+        width="34"
+        height="34"
+      />
       <h1>{{ pageTitle() }}</h1>
-    </div>
+    </a>
 
-    <nav class="nav-desktop">
+    <nav
+      class="nav-desktop"
+      [class.admin]="isAdmin()"
+      aria-label="Navigation principale"
+    >
       @for (link of navLinks(); track link.path) {
         <a
           class="nav-link"
           [routerLink]="link.path"
           routerLinkActive="active"
           [routerLinkActiveOptions]="{ exact: link.exact }"
+          ariaCurrentWhenActive="page"
           [title]="link.label"
         >
-          <i class="bx {{ link.icon }}"></i>
+          <i class="bx {{ link.icon }}" aria-hidden="true"></i>
           <span class="label">{{ link.label }}</span>
           @if (link.badge) {
             <span class="badge">{{ link.badge }}</span>
           }
         </a>
       }
-      <button
-        type="button"
-        class="nav-link logout"
-        (click)="logout()"
-        title="Déconnexion"
-      >
-        <i class="bx bxs-log-out"></i>
-        <span class="label">Déconnexion</span>
-      </button>
     </nav>
 
-    <div class="switch-container">
+    <div class="actions">
       @if (isRoomPage() && room()?.isStarted && !room()?.isLoading) {
-        <div class="medals">
+        <div class="medals" title="Médailles dans ce jeu">
           <span class="victory-number">{{
             room()!.gameName | medalsNumber: player()
           }}</span>
-          <i class="bx bxs-medal"></i>
+          <i class="bx bxs-medal" aria-hidden="true"></i>
         </div>
       }
-      <button mat-button [matMenuTriggerFor]="menu" class="menu" title="Menu">
-        <i class="bx bx-menu"></i>
-        @if (pendingRequestsNumber()) {
-          <!-- Sur mobile le menu est ferme : sans cette pastille, rien ne
-               signale une demande d'ami en attente. -->
-          <span class="badge floating">{{ pendingRequestsNumber() }}</span>
+
+      <div class="profile">
+        <span class="avatar" aria-hidden="true">{{
+          player().animal || '🎮'
+        }}</span>
+        <span class="profile-text">
+          <span class="profile-name">{{ player().username }}</span>
+          <span class="profile-role">{{ roleLabel() }}</span>
+        </span>
+      </div>
+      <button
+        type="button"
+        class="icon-button logout"
+        (click)="logout()"
+        title="Déconnexion"
+        aria-label="Déconnexion"
+      >
+        <i class="bx bxs-log-out" aria-hidden="true"></i>
+      </button>
+
+      <button
+        type="button"
+        class="icon-button menu"
+        (click)="toggleDrawer()"
+        title="Menu"
+        aria-label="Ouvrir le menu"
+        aria-controls="nav-drawer"
+        [attr.aria-expanded]="drawerOpen()"
+      >
+        <i class="bx bx-menu" aria-hidden="true"></i>
+        @if (menuBadge()) {
+          <!-- Menu ferme sur telephone : sans cette pastille, rien ne
+               signale une demande d'ami ou un ticket en attente. -->
+          <span class="badge floating">{{ menuBadge() }}</span>
         }
       </button>
-      <mat-menu #menu="matMenu">
-        @for (link of navLinks(); track link.path) {
-          <button
-            type="button"
-            [routerLink]="link.path"
-            routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: link.exact }"
-            [title]="link.label"
-            mat-menu-item
-          >
-            <i class="bx {{ link.icon }}"></i>
-            <span class="description">{{ link.label }}</span>
-            @if (link.badge) {
-              <span class="badge">{{ link.badge }}</span>
-            }
-          </button>
-        }
-        <button
-          type="button"
-          (click)="logout()"
-          title="Déconnexion"
-          mat-menu-item
-        >
-          <i class="bx bxs-log-out"></i>
-          <span class="description">Déconnexion</span>
-        </button>
-      </mat-menu>
     </div>
   </div>
 </header>
+
+@if (drawerOpen()) {
+  <div class="drawer-backdrop" aria-hidden="true" (click)="closeDrawer()"></div>
+}
+<aside
+  id="nav-drawer"
+  class="drawer"
+  [class.open]="drawerOpen()"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Menu"
+  [attr.aria-hidden]="!drawerOpen()"
+  [attr.inert]="drawerOpen() ? null : ''"
+>
+  <div class="drawer-head">
+    <span class="avatar large" aria-hidden="true">{{
+      player().animal || '🎮'
+    }}</span>
+    <span class="profile-text">
+      <span class="profile-name">{{ player().username }}</span>
+      <span class="profile-role">{{ roleLabel() }}</span>
+    </span>
+    <button
+      type="button"
+      class="icon-button close"
+      (click)="closeDrawer()"
+      title="Fermer"
+      aria-label="Fermer le menu"
+    >
+      <i class="bx bx-x" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <nav class="drawer-nav" aria-label="Navigation">
+    @for (link of navLinks(); track link.path) {
+      <a
+        class="drawer-link"
+        [routerLink]="link.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: link.exact }"
+        ariaCurrentWhenActive="page"
+        (click)="closeDrawer()"
+      >
+        <i class="bx {{ link.icon }}" aria-hidden="true"></i>
+        <span class="label">{{ link.label }}</span>
+        @if (link.badge) {
+          <span class="badge">{{ link.badge }}</span>
+        }
+      </a>
+    }
+  </nav>
+
+  <button type="button" class="drawer-link logout" (click)="logout()">
+    <i class="bx bxs-log-out" aria-hidden="true"></i>
+    <span class="label">Déconnexion</span>
+  </button>
+</aside>

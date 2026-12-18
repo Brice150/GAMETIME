@@ -1,6 +1,7 @@
 import { EnvironmentProviders, Provider } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { of, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   appTestProviders,
@@ -9,6 +10,8 @@ import {
   overrideProvider as override,
 } from '../../testing/test-providers';
 import { Player } from '../core/interfaces/player';
+import { Review, Ticket } from '../core/interfaces/support';
+import { SupportService } from '../core/services/support.service';
 import { LocalStorageService } from '../core/services/local-storage.service';
 import { HeaderComponent } from './header.component';
 
@@ -55,8 +58,13 @@ describe('HeaderComponent', () => {
       expect((await build()).pageTitle()).toBe('Paramètres');
     });
 
-    it('nomme la section admin', async () => {
-      atUrl('/admin/joueurs');
+    it('nomme la section admin ouverte', async () => {
+      atUrl('/admin/joueurs/u2');
+      expect((await build()).pageTitle()).toBe('Joueurs');
+    });
+
+    it('retombe sur Admin hors section connue', async () => {
+      atUrl('/admin');
       expect((await build()).pageTitle()).toBe('Admin');
     });
 
@@ -115,8 +123,8 @@ describe('HeaderComponent', () => {
       ]);
     });
 
-    it('ajoute la room memorisee et la section admin', async () => {
-      const component = await build(buildPlayer({ isAdmin: true }), [
+    it('ajoute la room memorisee', async () => {
+      const component = await build(buildPlayer(), [
         override(LocalStorageService, { getRoomId: () => 'r1' }),
       ]);
 
@@ -125,9 +133,56 @@ describe('HeaderComponent', () => {
         '/classement',
         '/room/r1',
         '/suggestions',
-        '/admin',
         '/parametres',
       ]);
+    });
+
+    it('ne propose au compte admin que les sections admin', async () => {
+      const fixture = await buildFixture(buildPlayer({ isAdmin: true }), [
+        override(LocalStorageService, { getRoomId: () => 'r1' }),
+        override(SupportService, {
+          allTickets: () =>
+            of([
+              { status: 'pending' },
+              { status: 'todo' },
+            ] as unknown as Ticket[]),
+          allReviews: () => of([{ status: 'pending' }] as Review[]),
+        }),
+      ]);
+      const component = fixture.componentInstance;
+
+      expect(component.navLinks().map((link) => link.path)).toEqual([
+        '/admin/joueurs',
+        '/admin/parties',
+        '/admin/analytics',
+        '/admin/marketing',
+        '/admin/publicite',
+        '/admin/support',
+        '/admin/sante',
+        '/admin/systeme',
+      ]);
+      expect(component.pendingSupport()).toBe(2);
+      expect(
+        component.navLinks().find((link) => link.path === '/admin/support')
+          ?.badge,
+      ).toBe(2);
+      expect(component.menuBadge()).toBe(2);
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector('.nav-desktop.admin'),
+      ).toBeTruthy();
+    });
+
+    it('garde l entete admin si le support est illisible', async () => {
+      const component = await build(buildPlayer({ isAdmin: true }), [
+        override(SupportService, {
+          allTickets: () => throwError(() => new Error('refus')),
+          allReviews: () => of([]),
+        }),
+      ]);
+
+      expect(component.pendingSupport()).toBe(0);
+      expect(component.menuBadge()).toBe(0);
     });
 
     it('signale les demandes d amis en attente', async () => {
@@ -159,6 +214,64 @@ describe('HeaderComponent', () => {
       expect(component.navLinks().map((link) => link.path)).toContain(
         '/room/r1',
       );
+    });
+  });
+
+  describe('tiroir mobile', () => {
+    it('s ouvre, se ferme et se referme a la navigation', async () => {
+      const fixture = await buildFixture(buildPlayer(), [
+        provideRouter([{ path: 'accueil', children: [] }]),
+      ]);
+      const component = fixture.componentInstance;
+      const drawer = () =>
+        fixture.nativeElement.querySelector('.drawer') as HTMLElement;
+
+      expect(drawer().classList).not.toContain('open');
+      component.toggleDrawer();
+      fixture.detectChanges();
+      expect(drawer().classList).toContain('open');
+      expect(drawer().hasAttribute('inert')).toBe(false);
+
+      (
+        fixture.nativeElement.querySelector('.drawer-backdrop') as HTMLElement
+      ).click();
+      fixture.detectChanges();
+      expect(component.drawerOpen()).toBe(false);
+
+      component.toggleDrawer();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(component.drawerOpen()).toBe(false);
+
+      component.toggleDrawer();
+      await TestBed.inject(Router).navigateByUrl('/accueil');
+      expect(component.drawerOpen()).toBe(false);
+    });
+
+    it('presente le compte et son role', async () => {
+      const fixture = await buildFixture(
+        buildPlayer({ username: 'Lea', animal: '🦊', isAdmin: true }),
+      );
+      const text = fixture.nativeElement.textContent as string;
+
+      expect(fixture.componentInstance.homePath()).toBe('/admin');
+      expect(text).toContain('Lea');
+      expect(text).toContain('Administrateur');
+      expect(text).toContain('🦊');
+    });
+
+    it('rentre a l accueil pour un joueur sans animal', async () => {
+      const fixture = await buildFixture(buildPlayer({ animal: '' }));
+
+      expect(fixture.componentInstance.homePath()).toBe('/accueil');
+      expect(fixture.componentInstance.roleLabel()).toBe('Joueur');
+      expect(fixture.nativeElement.textContent).toContain('🎮');
+    });
+
+    it('ferme le tiroir en se deconnectant', async () => {
+      const component = await build();
+      component.toggleDrawer();
+      component.logout();
+      expect(component.drawerOpen()).toBe(false);
     });
   });
 

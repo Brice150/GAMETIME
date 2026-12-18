@@ -1,21 +1,4 @@
 <section>
-  <nav class="admin-nav" aria-label="Sections de l’administration">
-    <div class="gt-tabs">
-      @for (section of sections; track section.path) {
-        <a
-          [routerLink]="section.path"
-          routerLinkActive="active"
-          [title]="section.label"
-        >
-          <i class="bx {{ section.icon }}" aria-hidden="true"></i>
-          <span>{{ section.label }}</span>
-          @if (section.path === 'support' && pendingSupport()) {
-            <span class="tab-badge">{{ pendingSupport() }}</span>
-          }
-        </a>
-      }
-    </div>
-  </nav>
   <div class="content">
     <router-outlet></router-outlet>
   </div>

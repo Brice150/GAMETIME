@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { adminGuard } from './core/guards/admin.guard';
 import { noUserGuard } from './core/guards/no-user.guard';
+import { playerAreaGuard } from './core/guards/player-area.guard';
 import { userGuard } from './core/guards/user.guard';
 
 export const routes: Routes = [
@@ -14,7 +15,7 @@ export const routes: Routes = [
     path: 'accueil',
     loadComponent: () =>
       import('./home/home.component').then((m) => m.HomeComponent),
-    canActivate: [userGuard],
+    canActivate: [userGuard, playerAreaGuard],
   },
   {
     path: 'parametres',
@@ -22,18 +23,19 @@ export const routes: Routes = [
       import('./parameters/parameters.component').then(
         (m) => m.ParametersComponent,
       ),
-    canActivate: [userGuard],
+    canActivate: [userGuard, playerAreaGuard],
   },
   {
     path: 'classement',
     loadComponent: () =>
       import('./ranking/ranking.component').then((m) => m.RankingComponent),
-    canActivate: [userGuard],
+    canActivate: [userGuard, playerAreaGuard],
   },
   {
     path: 'room/:id',
     loadComponent: () =>
       import('./room/room.component').then((m) => m.RoomComponent),
+    // Ouverte au compte admin : il rejoint une room depuis l'administration.
     canActivate: [userGuard],
   },
   {
@@ -50,7 +52,7 @@ export const routes: Routes = [
       import('./suggestions/suggestions.component').then(
         (m) => m.SuggestionsComponent,
       ),
-    canActivate: [userGuard],
+    canActivate: [userGuard, playerAreaGuard],
   },
   // Sans garde : les documents legaux doivent rester lisibles par tous,
   // connectes ou non.

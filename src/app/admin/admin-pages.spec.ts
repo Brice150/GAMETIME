@@ -1,7 +1,7 @@
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   appTestProviders,
@@ -72,27 +72,6 @@ describe('pages admin', () => {
   ] as Type<unknown>[])('cree %o', async (component) => {
     const fixture = await render(component);
     expect(fixture.componentInstance).toBeTruthy();
-  });
-
-  it('signale dans les onglets ce qui attend une decision', async () => {
-    const fixture = await render(AdminComponent, [
-      override(SupportService, {
-        allTickets: () =>
-          of([ticket({}), ticket({ id: 't2', status: 'todo' })]),
-        allReviews: () => of([{ status: 'pending' }]),
-      }),
-    ]);
-    expect(fixture.componentInstance.pendingSupport()).toBe(2);
-  });
-
-  it('ne bloque pas les onglets quand le support est illisible', async () => {
-    const fixture = await render(AdminComponent, [
-      override(SupportService, {
-        allTickets: () => throwError(() => new Error('refus')),
-        allReviews: () => of([]),
-      }),
-    ]);
-    expect(fixture.componentInstance.pendingSupport()).toBe(0);
   });
 
   it('range les suggestions par statut et publie en un geste', async () => {
