@@ -30,7 +30,6 @@ import {
   withInMemoryScrolling,
   withPreloading,
 } from '@angular/router';
-import { provideToastr } from 'ngx-toastr';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { GlobalErrorHandler } from './core/global-error-handler';
@@ -50,7 +49,6 @@ export const appConfig: ApplicationConfig = {
       }),
       withPreloading(SmartPreloading),
     ),
-    provideToastr(),
     provideAnimationsAsync(),
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     // reCAPTCHA n'existe que dans le navigateur : au prerendu, App Check n'est

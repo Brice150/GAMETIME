@@ -456,26 +456,87 @@ body::before {
 }
 
 /* --------------------------------------------------------------------------
-   Notifications (ngx-toastr)
+   Notifications (ngx-sonner)
    -------------------------------------------------------------------------- */
 
-.toast-container .ngx-toastr.custom {
-  box-shadow: var(--shadow-2);
-  border-radius: var(--r-md);
-  border: 1px solid var(--border-1);
-  margin-top: 8px;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+[data-sonner-toaster] {
+  --ngx-sonner-font-family: inherit;
+  --ngx-sonner-border-radius: var(--r-md);
+  --ngx-sonner-toast-normal-background: var(--surface-solid);
+  --ngx-sonner-toast-normal-border-color: var(--border-1);
+  --ngx-sonner-toast-normal-color: var(--text-1);
+  --ngx-sonner-toast-focus-box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-.toast-container .ngx-toastr.custom.info {
+/* Croix de fermeture : discrete, en haut a droite, sur tous les toasts. */
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
+  padding: 14px 40px 14px 16px;
+  gap: 10px;
+  box-shadow: var(--shadow-2);
+}
+
+[data-sonner-toaster] [data-sonner-toast] [data-close-button] {
+  top: 8px;
+  right: 8px;
+  left: auto;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--text-3);
+  transform: none;
+}
+
+[data-sonner-toaster] [data-sonner-toast] [data-close-button]:hover {
+  background: var(--surface-3);
+  color: var(--text-1);
+}
+
+[data-sonner-toaster] [data-sonner-toast] [data-close-button] svg {
+  width: 14px;
+  height: 14px;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-title] {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+[data-sonner-toaster]
+  [data-sonner-toast][data-styled='true']
+  [data-description] {
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+[data-sonner-toaster] [data-sonner-toast] [data-icon] {
+  color: var(--accent);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-type='success'] [data-icon] {
+  color: var(--success);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-type='error'] [data-icon] {
+  color: var(--danger);
+}
+
+[data-sonner-toaster] [data-sonner-toast] [data-button] {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
   background: var(--accent-gradient);
   color: var(--on-accent);
 }
 
-.toast-container .ngx-toastr.custom.error {
-  background-color: var(--danger);
-  color: #fff;
+[data-sonner-toaster] [data-sonner-toast] [data-button][data-cancel] {
+  background: var(--surface-3);
+  color: var(--text-1);
 }
 
 /* --------------------------------------------------------------------------
@@ -736,28 +797,4 @@ section[mat-dialog-content] > h1 {
   position: fixed !important;
   width: 100%;
   overflow-y: scroll;
-}
-
-/* Actions dans un toast : l'invitation a installer l'application les utilise. */
-.toast-action {
-  display: inline-block;
-  margin-top: 6px;
-  padding: 3px 12px;
-  border-radius: var(--light-radius);
-  background-color: rgba(255, 255, 255, 0.25);
-  font-weight: 700;
-  text-transform: uppercase;
-  font-size: 12px;
-  letter-spacing: 0.5px;
-  cursor: pointer;
-}
-
-.toast-dismiss {
-  display: inline-block;
-  margin-top: 6px;
-  margin-left: 8px;
-  font-size: 12px;
-  text-decoration: underline;
-  opacity: 0.85;
-  cursor: pointer;
 }
