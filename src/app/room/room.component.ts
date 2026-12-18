@@ -47,11 +47,11 @@ import { ConfirmationDialogComponent } from '../shared/components/confirmation-d
 import { MultiplayerDialogComponent } from '../shared/components/multiplayer-dialog/multiplayer-dialog.component';
 
 import { LiveStandingsComponent } from './live-standings/live-standings.component';
-import { environment } from '../../environments/environment';
 import { AdSlotComponent } from '../shared/components/ad-slot/ad-slot.component';
 import { ResultsBoardComponent } from './results-board/results-board.component';
 import { WaitingRoomComponent } from './waiting-room/waiting-room.component';
 import { WordGamesComponent } from './word-games/word-games.component';
+import { AnalyticsService } from '../core/services/analytics.service';
 
 @Component({
   selector: 'app-room',
@@ -68,7 +68,6 @@ import { WordGamesComponent } from './word-games/word-games.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RoomComponent implements OnInit {
-  readonly adSlots = environment.ads.slots;
   roomService = inject(RoomService);
   playerService = inject(PlayerService);
   gameApi = inject(GameApiService);
@@ -79,6 +78,7 @@ export class RoomComponent implements OnInit {
   dialog = inject(MatDialog);
   destroyRef = inject(DestroyRef);
   changeDetectorRef = inject(ChangeDetectorRef);
+  private readonly analytics = inject(AnalyticsService);
   readonly loading = signal(true);
   room: Room = {} as Room;
   players: Player[] = [];
@@ -205,6 +205,7 @@ export class RoomComponent implements OnInit {
         .subscribe({
           next: () => {
             this.loading.set(false);
+            this.analytics.track(`room_joined_${this.joinedVia}`);
           },
           error: (error: HttpErrorResponse) => {
             this.loading.set(false);
@@ -752,6 +753,7 @@ export class RoomComponent implements OnInit {
         switchMap(() => {
           this.room.startAgainNumber += 1;
           this.room.isStarted = true;
+          this.analytics.track('game_restarted', this.room.gameName);
           return this.generateQuestions();
         }),
         switchMap((room) => {

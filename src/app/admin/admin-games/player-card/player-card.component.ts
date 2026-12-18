@@ -5,10 +5,10 @@ import {
   input,
   output,
 } from '@angular/core';
-import { games } from '../../../assets/data/games';
-import { Player } from '../../core/interfaces/player';
-import { MedalsNumberPipe } from '../../shared/pipes/medals-number.pipe';
-import { TotalMedalsNumberPipe } from '../../shared/pipes/total-medals-number.pipe';
+import { games } from '../../../../assets/data/games';
+import { Player } from '../../../core/interfaces/player';
+import { MedalsNumberPipe } from '../../../shared/pipes/medals-number.pipe';
+import { TotalMedalsNumberPipe } from '../../../shared/pipes/total-medals-number.pipe';
 
 @Component({
   selector: 'app-player-card',

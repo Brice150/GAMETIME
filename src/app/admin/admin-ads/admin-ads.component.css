@@ -1,0 +1,13 @@
+.error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--danger);
+}
+
+code {
+  font-size: 13px;
+}
+
+mat-slide-toggle {
+  margin-bottom: 4px;
+}

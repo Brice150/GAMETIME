@@ -23,6 +23,10 @@ import { RoomService } from '../app/core/services/room.service';
 import { ThemeService } from '../app/core/services/theme.service';
 import { ToastrHelperService } from '../app/core/services/toastr-helper.service';
 import { UserService } from '../app/core/services/user.service';
+import { AnalyticsService } from '../app/core/services/analytics.service';
+import { AdminAccessService } from '../app/core/services/admin-access.service';
+import { SupportService } from '../app/core/services/support.service';
+import { AdminApiService } from '../app/core/services/admin-api.service';
 
 export function buildPlayer(overrides: Partial<Player> = {}): Player {
   return {
@@ -227,6 +231,60 @@ export function appTestProviders(
           setMode: (value: string) => mode.set(value),
           toggle: noop,
         };
+      },
+    },
+    {
+      provide: AnalyticsService,
+      useValue: {
+        startVisit: noop,
+        track: noop,
+        trackActiveDay: noop,
+        recordSignup: noop,
+        storedAttribution: () => null,
+      },
+    },
+    {
+      provide: AdminAccessService,
+      useValue: {
+        hasClaim: () => Promise.resolve(false),
+        ensure: () => Promise.resolve(false),
+      },
+    },
+    {
+      provide: SupportService,
+      useValue: {
+        playerTickets: () => of([]),
+        allTickets: () => of([]),
+        createTicket: () => of({ id: 't1' }),
+        toggleVote: () => of(undefined),
+        updateTicket: () => of(undefined),
+        deleteTicket: () => of(undefined),
+        myReview: () => of(undefined),
+        saveReview: () => of(undefined),
+        deleteReview: () => of(undefined),
+        publishedReviews: () => of([]),
+        allReviews: () => of([]),
+        setReviewStatus: () => of(undefined),
+      },
+    },
+    {
+      provide: AdminApiService,
+      useValue: {
+        listPlayers: () => of({ rows: [], truncated: false }),
+        playerDetails: () => EMPTY,
+        setPlayerDisabled: () => of(undefined),
+        deletePlayer: () => of(undefined),
+        setAppConfig: () => of(undefined),
+        setAdsConfig: () => of(undefined),
+        setAdsenseCredentials: () => of({ configured: true }),
+        adsReport: () => of({ configured: false }),
+        marketingStats: () =>
+          of({ total: 0, bySource: [], byCampaign: [], byProvider: [] }),
+        transferAdmin: () => of({ email: 'admin@example.com' }),
+        analytics: () => of([]),
+        errors: () => of([]),
+        deleteErrors: () => of(undefined),
+        audit: () => of([]),
       },
     },
     ...extra,

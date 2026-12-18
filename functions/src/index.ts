@@ -1,16 +1,9 @@
-import { initializeApp } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
 import {
-  DocumentData,
   DocumentReference,
   FieldValue,
-  getFirestore,
-  QueryDocumentSnapshot,
   Timestamp,
   WriteBatch,
 } from 'firebase-admin/firestore';
-import { getMessaging } from 'firebase-admin/messaging';
-import { setGlobalOptions } from 'firebase-functions/v2';
 import {
   onDocumentCreated,
   onDocumentDeleted,
@@ -18,13 +11,22 @@ import {
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import * as logger from 'firebase-functions/logger';
+import {
+  auth,
+  chunkArray,
+  db,
+  findPlayerByUserId,
+  GAME_KEYS,
+  requireUid,
+  sendPushToUser,
+  toDate,
+} from './shared';
+import { deleteUserData, exportDocs, toPlain } from './account-data';
+import { recordGameFinished } from './analytics';
 
-initializeApp();
-
-setGlobalOptions({ region: 'europe-west1' });
-
-const db = getFirestore();
-const auth = getAuth();
+export * from './admin';
+export * from './analytics';
+export * from './support';
 
 // Copie de src/assets/data/goals.ts : la recompense doit etre decidee ici,
 // pas par le client.
@@ -45,18 +47,6 @@ const GOALS: { target: number; reward: number }[] = [
   { target: 8000, reward: 20 },
   { target: 9000, reward: 20 },
   { target: 10000, reward: 100 },
-];
-
-// Doit suivre le catalogue du client (src/assets/data/games.ts) : cette
-// liste ne borne que le jeu passe a `claimGoal`, les medailles etant comptees
-// par jeu.
-const GAME_KEYS = [
-  'drapeaux',
-  'marques',
-  'motus',
-  'anagrammes',
-  'capitales',
-  'elements',
 ];
 
 // Marge de tolerance sur le chrono envoye par le client : le temps mesure
@@ -81,38 +71,6 @@ function normalizeAnswer(value: string): string {
     .replace(/\p{Diacritic}/gu, '')
     .trim()
     .toUpperCase();
-}
-
-function toDate(value: unknown): Date | null {
-  if (value instanceof Timestamp) {
-    return value.toDate();
-  }
-  if (value instanceof Date) {
-    return value;
-  }
-  return null;
-}
-
-function requireUid(authData: { uid?: string } | undefined): string {
-  const uid = authData?.uid;
-
-  if (!uid) {
-    throw new HttpsError('unauthenticated', 'Connexion requise.');
-  }
-
-  return uid;
-}
-
-async function findPlayerByUserId(
-  userId: string,
-): Promise<QueryDocumentSnapshot<DocumentData> | null> {
-  const snapshot = await db
-    .collection('players')
-    .where('userId', '==', userId)
-    .limit(1)
-    .get();
-
-  return snapshot.empty ? null : snapshot.docs[0];
 }
 
 /**
@@ -140,7 +98,7 @@ export const submitRound = onCall(async (request) => {
     throw new HttpsError('invalid-argument', 'Reponse invalide.');
   }
 
-  return db.runTransaction(async (transaction) => {
+  const result = await db.runTransaction(async (transaction) => {
     const roomRef = db.doc(`rooms/${roomId}`);
     const roomSnapshot = await transaction.get(roomRef);
 
@@ -248,8 +206,24 @@ export const submitRound = onCall(async (request) => {
       currentRoomWins: updatedWins,
       finished: updatedWins.length === responses.length,
       medalsNumber: gameStat?.medalsNumber ?? 0,
+      gameName,
     };
   });
+
+  // Hors transaction : une statistique ne doit jamais faire echouer une
+  // manche, ni la rejouer en cas de conflit sur le compteur du jour.
+  if (result.finished) {
+    await recordGameFinished(uid, result.gameName).catch((error) =>
+      logger.error('recordGameFinished', error),
+    );
+  }
+
+  return {
+    won: result.won,
+    currentRoomWins: result.currentRoomWins,
+    finished: result.finished,
+    medalsNumber: result.medalsNumber,
+  };
 });
 
 /**
@@ -532,49 +506,11 @@ export const notifyInvitation = onDocumentCreated(
       return;
     }
 
-    const tokensSnapshot = await db
-      .collection('fcmTokens')
-      .where('userId', '==', toUserId)
-      .get();
-    const tokens = tokensSnapshot.docs.map((tokenDoc) => tokenDoc.id);
-
-    if (!tokens.length) {
-      return;
-    }
-
-    const response = await getMessaging().sendEachForMulticast({
-      tokens,
-      notification: {
-        title: 'Game Time',
-        body: `${invitation['fromUsername']} vous invite dans la room ${invitation['roomCode']}`,
-      },
-      data: {
-        link: `/room/${invitation['roomId']}`,
-      },
-      webpush: {
-        fcmOptions: {
-          link: `/room/${invitation['roomId']}`,
-        },
-      },
-    });
-
-    // On ne supprime que les jetons definitivement morts : un echec reseau
-    // ne doit pas desabonner un appareil valide.
-    const deadTokenCodes = [
-      'messaging/registration-token-not-registered',
-      'messaging/invalid-argument',
-      'messaging/invalid-registration-token',
-    ];
-
-    const deadTokenDocs = response.responses
-      .map((result, index) =>
-        !result.success && deadTokenCodes.includes(result.error?.code ?? '')
-          ? tokensSnapshot.docs[index]
-          : null,
-      )
-      .filter((tokenDoc) => tokenDoc !== null);
-
-    await Promise.all(deadTokenDocs.map((tokenDoc) => tokenDoc.ref.delete()));
+    await sendPushToUser(
+      toUserId,
+      `${invitation['fromUsername']} vous invite dans la room ${invitation['roomCode']}`,
+      `/room/${invitation['roomId']}`,
+    );
   },
 );
 
@@ -648,94 +584,12 @@ export const cleanupStaleRooms = onSchedule('every 24 hours', async () => {
   logger.info(`${staleRooms.length} rooms inactives supprimees.`);
 });
 
-function chunkArray<T>(items: T[], size: number): T[][] {
-  const chunks: T[][] = [];
-
-  for (let index = 0; index < items.length; index += size) {
-    chunks.push(items.slice(index, index + size));
-  }
-
-  return chunks;
-}
-
 // ---------------------------------------------------------------------------
 // Donnees personnelles (RGPD)
 // ---------------------------------------------------------------------------
 
 const ERROR_LOG_MAX_AGE_MS = 182 * 24 * 60 * 60 * 1000;
 const INACTIVE_GUEST_MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
-
-/**
- * Efface tout ce qui se rapporte a un compte, y compris sa trace chez les
- * autres joueurs (listes d'amis, salons rejoints).
- *
- * `BulkWriter` plutot qu'un lot : un joueur ancien peut depasser les 500
- * ecritures d'un lot.
- */
-async function deleteUserData(uid: string): Promise<void> {
-  const [
-    players,
-    friendOf,
-    requestedBy,
-    ownedRooms,
-    joinedRooms,
-    sentInvitations,
-    receivedInvitations,
-    tokens,
-    errors,
-  ] = await Promise.all([
-    db.collection('players').where('userId', '==', uid).get(),
-    db.collection('players').where('friendIds', 'array-contains', uid).get(),
-    db
-      .collection('players')
-      .where('friendRequestIds', 'array-contains', uid)
-      .get(),
-    db.collection('rooms').where('userId', '==', uid).get(),
-    db.collection('rooms').where('playerIds', 'array-contains', uid).get(),
-    db.collection('invitations').where('fromUserId', '==', uid).get(),
-    db.collection('invitations').where('toUserId', '==', uid).get(),
-    db.collection('fcmTokens').where('userId', '==', uid).get(),
-    db.collection('errors').where('userId', '==', uid).get(),
-  ]);
-
-  const writer = db.bulkWriter();
-  const ownedRoomIds = new Set(ownedRooms.docs.map((roomDoc) => roomDoc.id));
-
-  friendOf.docs.forEach((playerDoc) =>
-    writer.update(playerDoc.ref, {
-      friendIds: FieldValue.arrayRemove(uid),
-    }),
-  );
-  requestedBy.docs.forEach((playerDoc) =>
-    writer.update(playerDoc.ref, {
-      friendRequestIds: FieldValue.arrayRemove(uid),
-    }),
-  );
-
-  // Un salon dont il est l'hote disparait (`onRoomDeleted` fait le reste) ;
-  // dans les autres, il est simplement retire des participants.
-  joinedRooms.docs
-    .filter((roomDoc) => !ownedRoomIds.has(roomDoc.id))
-    .forEach((roomDoc) =>
-      writer.update(roomDoc.ref, {
-        playerIds: FieldValue.arrayRemove(uid),
-        startedPlayerIds: FieldValue.arrayRemove(uid),
-      }),
-    );
-
-  [
-    players,
-    ownedRooms,
-    sentInvitations,
-    receivedInvitations,
-    tokens,
-    errors,
-  ].forEach((snapshot) =>
-    snapshot.docs.forEach((document) => writer.delete(document.ref)),
-  );
-
-  await writer.close();
-}
 
 /**
  * Droit a l'effacement. Tout est fait ici avec le SDK Admin : cote client,
@@ -758,34 +612,6 @@ export const deleteAccount = onCall(async (request) => {
   return { ok: true };
 });
 
-/** Dates Firestore en ISO : l'export doit etre lisible sans outil. */
-function toPlain(value: unknown): unknown {
-  const date = toDate(value);
-
-  if (date) {
-    return date.toISOString();
-  }
-  if (Array.isArray(value)) {
-    return value.map(toPlain);
-  }
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, entry]) => [key, toPlain(entry)]),
-    );
-  }
-
-  return value;
-}
-
-function exportDocs(
-  snapshot: FirebaseFirestore.QuerySnapshot,
-): Record<string, unknown>[] {
-  return snapshot.docs.map((document) => ({
-    id: document.id,
-    ...(toPlain(document.data()) as Record<string, unknown>),
-  }));
-}
-
 /**
  * Droits d'acces et a la portabilite : toutes les donnees rattachees au
  * compte, dans un format structure et lisible.
@@ -793,15 +619,25 @@ function exportDocs(
 export const exportMyData = onCall(async (request) => {
   const uid = requireUid(request.auth);
 
-  const [user, players, rooms, sentInvitations, receivedInvitations, tokens] =
-    await Promise.all([
-      auth.getUser(uid),
-      db.collection('players').where('userId', '==', uid).get(),
-      db.collection('rooms').where('playerIds', 'array-contains', uid).get(),
-      db.collection('invitations').where('fromUserId', '==', uid).get(),
-      db.collection('invitations').where('toUserId', '==', uid).get(),
-      db.collection('fcmTokens').where('userId', '==', uid).get(),
-    ]);
+  const [
+    user,
+    players,
+    rooms,
+    sentInvitations,
+    receivedInvitations,
+    tokens,
+    tickets,
+    review,
+  ] = await Promise.all([
+    auth.getUser(uid),
+    db.collection('players').where('userId', '==', uid).get(),
+    db.collection('rooms').where('playerIds', 'array-contains', uid).get(),
+    db.collection('invitations').where('fromUserId', '==', uid).get(),
+    db.collection('invitations').where('toUserId', '==', uid).get(),
+    db.collection('fcmTokens').where('userId', '==', uid).get(),
+    db.collection('tickets').where('userId', '==', uid).get(),
+    db.doc(`reviews/${uid}`).get(),
+  ]);
 
   return {
     exportedAt: new Date().toISOString(),
@@ -820,6 +656,8 @@ export const exportMyData = onCall(async (request) => {
       sent: exportDocs(sentInvitations),
       received: exportDocs(receivedInvitations),
     },
+    tickets: exportDocs(tickets),
+    review: review.exists ? toPlain(review.data()) : null,
     // Le jeton lui-meme ne dit rien a son titulaire : seule sa presence et sa
     // date comptent.
     notificationDevices: tokens.docs.map((tokenDoc) => ({

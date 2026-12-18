@@ -51,6 +51,7 @@ export class HeaderComponent implements OnInit {
     '/accueil': 'Accueil',
     '/parametres': 'Paramètres',
     '/classement': 'Classement',
+    '/suggestions': 'Suggestions',
   };
 
   readonly pageTitle = computed(() => {
@@ -98,6 +99,13 @@ export class HeaderComponent implements OnInit {
         exact: true,
       });
     }
+
+    links.push({
+      path: '/suggestions',
+      label: 'Suggestions',
+      icon: 'bxs-bulb',
+      exact: true,
+    });
 
     if (this.player().isAdmin) {
       links.push({

@@ -47,6 +47,27 @@
     l’expéditeur).
   </li>
 </ul>
+<h3>Suggestions et avis</h3>
+<ul>
+  <li>
+    Suggestions que vous proposez (type, titre, description), avec votre
+    pseudonyme et votre avatar, et les suggestions pour lesquelles vous votez.
+  </li>
+  <li>
+    Avis que vous laissez sur Game Time : note, commentaire, pseudonyme et
+    avatar.
+  </li>
+</ul>
+<h3>Origine de l’inscription</h3>
+<ul>
+  <li>
+    À la création du compte : le canal par lequel vous êtes arrivé (accès
+    direct, lien de salon, moteur de recherche, réseau social ou nom de campagne
+    présent dans le lien), la page d’arrivée, le mode de connexion et la date de
+    votre première partie. Aucun identifiant publicitaire ni site complet n’est
+    conservé.
+  </li>
+</ul>
 <h3>Notifications</h3>
 <ul>
   <li>
@@ -69,7 +90,7 @@
     <a routerLink="/infos/cookies">cookies et traceurs</a>.
   </li>
 </ul>
-@if (consent.required) {
+@if (consent.required()) {
   <h3>Publicité</h3>
   <ul>
     <li>
@@ -79,9 +100,18 @@
     </li>
   </ul>
 }
+<h3>Mesure d’audience</h3>
+<ul>
+  <li>
+    Des compteurs anonymes par jour (pages d’arrivée, origine des visites,
+    parties terminées, invitations, partages…), tenus par nos propres serveurs.
+    Ils ne contiennent aucun identifiant et ne permettent pas de suivre un
+    joueur.
+  </li>
+</ul>
 <p>
-  Game Time ne collecte aucune donnée sensible, aucune donnée de paiement, et ne
-  réalise aucune mesure d’audience.
+  Game Time ne collecte aucune donnée sensible ni aucune donnée de paiement, et
+  n’utilise aucun outil de mesure d’audience tiers.
 </p>
 
 <h2>3. Finalités et bases légales</h2>
@@ -104,12 +134,12 @@
     : intérêt légitime de l’éditeur à fournir un jeu fiable et équitable (art.
     6.1.f).
   </li>
-  @if (consent.required) {
+  @if (consent.required()) {
     <li>
       <strong>Afficher des publicités personnalisées</strong> : votre
       consentement, recueilli par le bandeau cookies (art. 6.1.a RGPD et art. 82
       de la loi Informatique et Libertés).
-      @if (consent.usesGoogleCmp) {
+      @if (consent.usesGoogleCmp()) {
         Si vous refusez, seules des annonces non personnalisées peuvent être
         affichées.
       } @else {
@@ -117,6 +147,14 @@
       }
     </li>
   }
+  <li>
+    <strong
+      >Améliorer le jeu : mesure d’audience anonyme, origine des inscriptions,
+      suggestions et avis</strong
+    >
+    : intérêt légitime de l’éditeur à comprendre l’usage du jeu et à le faire
+    connaître (art. 6.1.f). Un avis n’est publié qu’après relecture.
+  </li>
   <li>
     <strong>Répondre aux demandes des autorités</strong> : obligation légale
     (art. 6.1.c).
@@ -128,7 +166,12 @@
   <li>
     <strong>Les autres joueurs</strong> voient votre pseudonyme, votre avatar,
     vos médailles et, dans un salon partagé, votre progression. Jamais votre
-    adresse email.
+    adresse email. Les suggestions publiées sont visibles des joueurs connectés,
+    avec le pseudonyme et l’avatar de leur auteur.
+  </li>
+  <li>
+    <strong>Tout visiteur</strong> de la page d’accueil voit les avis publiés,
+    avec leur note, leur commentaire, le pseudonyme et l’avatar de l’auteur.
   </li>
   <li><strong>L’éditeur</strong>, pour l’administration et l’assistance.</li>
   <li>
@@ -145,7 +188,7 @@
     drapeaux et de logos du jeu : votre navigateur les télécharge directement,
     ce qui leur transmet votre adresse IP.
   </li>
-  @if (consent.required) {
+  @if (consent.required()) {
     <li>
       <strong>Google Ireland Limited</strong> (Google AdSense), si vous acceptez
       la publicité personnalisée. Google agit alors comme responsable de
@@ -182,10 +225,18 @@
   </li>
   <li>Journal des erreurs : 6 mois.</li>
   <li>
+    Suggestions, votes, avis et origine de l’inscription : jusqu’à leur
+    suppression par vous ou par l’éditeur, et au plus tard jusqu’à la
+    suppression du compte.
+  </li>
+  <li>
+    Compteurs d’audience : conservés sans limite, car entièrement anonymes.
+  </li>
+  <li>
     Jeton de notification : jusqu’à la désactivation des notifications, la
     suppression du compte, ou son invalidation par le navigateur.
   </li>
-  @if (consent.required) {
+  @if (consent.required()) {
     <li>Choix relatif aux cookies : 6 mois, puis il vous est redemandé.</li>
   }
 </ul>

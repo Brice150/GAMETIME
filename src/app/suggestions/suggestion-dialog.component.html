@@ -1,0 +1,44 @@
+<section mat-dialog-content>
+  <h1>Proposer une idée</h1>
+  <p class="intro">
+    Nouveau jeu, amélioration, bug à corriger : l’équipe relit chaque
+    proposition avant de la soumettre au vote des joueurs.
+  </p>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field>
+      <mat-label>Type</mat-label>
+      <mat-select formControlName="type">
+        @for (type of types; track type.value) {
+          <mat-option [value]="type.value">
+            <i class="bx {{ type.icon }}"></i> {{ type.label }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Titre</mat-label>
+      <input matInput formControlName="title" maxlength="120" />
+      <mat-hint align="end">{{ form.value.title?.length ?? 0 }} / 120</mat-hint>
+      @if (form.controls.title.hasError('minlength')) {
+        <mat-error>Au moins 3 caractères</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Détails (facultatif)</mat-label>
+      <textarea
+        matInput
+        rows="5"
+        formControlName="description"
+        maxlength="2000"
+      ></textarea>
+    </mat-form-field>
+    <div class="button-container">
+      <button type="button" class="share" (click)="dialogRef.close()">
+        <i class="bx bx-x"></i><span class="text">Annuler</span>
+      </button>
+      <button type="submit">
+        <i class="bx bxs-send"></i><span class="text">Envoyer</span>
+      </button>
+    </div>
+  </form>
+</section>

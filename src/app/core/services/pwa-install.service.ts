@@ -2,6 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { LocalStorageService } from './local-storage.service';
 import { ToastrHelperService } from './toastr-helper.service';
+import { AnalyticsService } from './analytics.service';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -12,6 +13,7 @@ interface BeforeInstallPromptEvent extends Event {
 export class PwaInstallService {
   private toastrHelper = inject(ToastrHelperService);
   private localStorageService = inject(LocalStorageService);
+  private readonly analytics = inject(AnalyticsService);
   private platformId = inject(PLATFORM_ID);
   private deferredPrompt: BeforeInstallPromptEvent | null = null;
 
@@ -42,9 +44,11 @@ export class PwaInstallService {
 
     this.toastrHelper.installPrompt().subscribe((action) => {
       if (action === 'install') {
+        this.analytics.track('install_accepted');
         void this.deferredPrompt?.prompt();
         this.deferredPrompt = null;
       } else {
+        this.analytics.track('install_refused');
         this.localStorageService.setPwaInstallDismissed();
       }
     });

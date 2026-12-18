@@ -1,0 +1,307 @@
+<div class="page">
+  <!-- Revenus -->
+  <div class="block">
+    <div class="block-head">
+      <h2><i class="bx bxs-dollar-circle"></i>Revenus AdSense</h2>
+      <div class="tools">
+        <div class="gt-tabs" role="tablist" aria-label="Période">
+          @for (period of periods; track period) {
+            <button
+              type="button"
+              role="tab"
+              [class.active]="days() === period"
+              [attr.aria-selected]="days() === period"
+              (click)="setDays(period)"
+            >
+              {{ period }} j
+            </button>
+          }
+        </div>
+        <button
+          type="button"
+          class="pill icon"
+          title="Actualiser depuis AdSense"
+          aria-label="Actualiser depuis AdSense"
+          [disabled]="loadingReport()"
+          (click)="loadReport(true)"
+        >
+          <i class="bx bx-refresh"></i>
+        </button>
+      </div>
+    </div>
+
+    @if (loadingReport()) {
+      <div class="loading"><mat-spinner></mat-spinner></div>
+    } @else if (reportError()) {
+      <p class="empty">{{ reportError() }}</p>
+    } @else if (report()?.configured === false) {
+      <p class="empty">
+        Renseignez l’accès AdSense plus bas pour suivre les revenus ici.
+      </p>
+    } @else if (byDay(); as table) {
+      <div class="overview gt-rise">
+        <div class="stat accent">
+          <i class="bx bxs-coin-stack"></i>
+          <span class="value">{{
+            money(total(table, 'ESTIMATED_EARNINGS'))
+          }}</span>
+          <span class="label">Revenus estimés</span>
+        </div>
+        <div class="stat">
+          <i class="bx bxs-show"></i>
+          <span class="value">{{ count(total(table, 'IMPRESSIONS')) }}</span>
+          <span class="label">Impressions</span>
+        </div>
+        <div class="stat">
+          <i class="bx bxs-hand-up"></i>
+          <span class="value">{{ count(total(table, 'CLICKS')) }}</span>
+          <span class="label">Clics</span>
+          <span class="hint"
+            >CTR {{ percent(total(table, 'IMPRESSIONS_CTR')) }}</span
+          >
+        </div>
+        <div class="stat">
+          <i class="bx bxs-file"></i>
+          <span class="value">{{ count(total(table, 'PAGE_VIEWS')) }}</span>
+          <span class="label">Pages vues</span>
+        </div>
+        <div class="stat">
+          <i class="bx bx-trending-up"></i>
+          <span class="value">{{ money(total(table, 'PAGE_VIEWS_RPM')) }}</span>
+          <span class="label">RPM</span>
+          <span class="hint">pour 1 000 pages</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3><i class="bx bx-bar-chart-alt-2"></i>Revenus par jour</h3>
+        @if (table.rows.length) {
+          <div class="columns" role="img" aria-label="Revenus par jour">
+            @for (row of table.rows; track row['DATE']) {
+              <span
+                class="col"
+                [class.empty]="!num(row, 'ESTIMATED_EARNINGS')"
+                [style.height]="
+                  barWidth(num(row, 'ESTIMATED_EARNINGS'), earningsMax())
+                "
+                [title]="
+                  dayLabel(row['DATE']) +
+                  ' : ' +
+                  money(row['ESTIMATED_EARNINGS'])
+                "
+              ></span>
+            }
+          </div>
+          <div class="axis">
+            <span>{{ dayLabel(table.rows[0]['DATE']) }}</span>
+            <span>max {{ money(earningsMax()) }}</span>
+            <span>{{
+              dayLabel(table.rows[table.rows.length - 1]['DATE'])
+            }}</span>
+          </div>
+        } @else {
+          <p class="empty">Aucun revenu sur la période</p>
+        }
+      </div>
+
+      @if (byUnit(); as units) {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bloc d’annonces</th>
+                <th class="num">Revenus</th>
+                <th class="num">Impressions</th>
+                <th class="num">Clics</th>
+                <th class="num">CTR</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of units.rows; track row['AD_UNIT_NAME']) {
+                <tr>
+                  <td>{{ row['AD_UNIT_NAME'] || '—' }}</td>
+                  <td class="num">{{ money(row['ESTIMATED_EARNINGS']) }}</td>
+                  <td class="num">{{ count(num(row, 'IMPRESSIONS')) }}</td>
+                  <td class="num">{{ count(num(row, 'CLICKS')) }}</td>
+                  <td class="num">
+                    {{ percent(num(row, 'IMPRESSIONS_CTR')) }}
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" class="muted">Aucun bloc actif</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      @if (report(); as current) {
+        @if (current.configured) {
+          <p class="block-intro">
+            Compte {{ current.account }} · mis à jour
+            {{ dateTime(current.generatedAt) }} (cache d’une heure)
+          </p>
+        }
+      }
+    }
+  </div>
+
+  <!-- Audience -->
+  <div class="grid-2">
+    <div class="panel">
+      <h3><i class="bx bxs-show"></i>Annonces affichées (30 j)</h3>
+      <div class="bars">
+        @for (entry of audience().shown; track entry.placement) {
+          <div class="bar-row">
+            <span class="name">{{ entry.label }}</span>
+            <span class="track"
+              ><span class="fill" [style.width]="entry.width"></span
+            ></span>
+            <span class="count">{{ count(entry.value) }}</span>
+          </div>
+        }
+      </div>
+    </div>
+    <div class="panel">
+      <h3><i class="bx bxs-check-shield"></i>Consentement (30 j)</h3>
+      <ul class="counts">
+        <li>
+          <span>Acceptés</span><strong>{{ count(audience().accepted) }}</strong>
+        </li>
+        <li>
+          <span>Refusés</span><strong>{{ count(audience().refused) }}</strong>
+        </li>
+        <li>
+          <span>Taux d’acceptation</span
+          ><strong>{{ percent(audience().acceptRate) }}</strong>
+        </li>
+      </ul>
+      <p class="block-intro">
+        Seul le bandeau interne est compté : la plateforme de consentement de
+        Google garde ses propres chiffres.
+      </p>
+    </div>
+  </div>
+
+  <!-- Configuration -->
+  <div class="grid-2">
+    <div class="panel form">
+      <h3><i class="bx bxs-cog"></i>Diffusion</h3>
+      <mat-slide-toggle
+        [ngModel]="form().enabled"
+        (ngModelChange)="patch({ enabled: $event })"
+      >
+        Publicité {{ form().enabled ? 'activée' : 'désactivée' }}
+      </mat-slide-toggle>
+      <p class="block-intro">
+        Désactivée, aucun script publicitaire n’est chargé et les pages légales
+        l’indiquent d’elles-mêmes. Le fichier ads.txt suit l’identifiant
+        éditeur.
+      </p>
+      <mat-form-field>
+        <mat-label>Identifiant éditeur</mat-label>
+        <input
+          matInput
+          placeholder="ca-pub-0000000000000000"
+          autocomplete="off"
+          [ngModel]="form().client"
+          (ngModelChange)="patch({ client: $event.trim() })"
+        />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Consentement</mat-label>
+        <mat-select
+          [ngModel]="form().cmp"
+          (ngModelChange)="patch({ cmp: $event })"
+        >
+          <mat-option value="google"
+            >Plateforme de Google (recommandé)</mat-option
+          >
+          <mat-option value="internal">Bandeau de Game Time</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <div class="form-row">
+        @for (placement of placements; track placement) {
+          <mat-form-field>
+            <mat-label>Bloc {{ placementLabels[placement] }}</mat-label>
+            <input
+              matInput
+              inputmode="numeric"
+              autocomplete="off"
+              [ngModel]="form().slots[placement]"
+              (ngModelChange)="patchSlot(placement, $event)"
+            />
+          </mat-form-field>
+        }
+      </div>
+      @for (error of errors(); track error) {
+        <p class="error">{{ error }}</p>
+      }
+      <div class="form-actions">
+        <button
+          type="button"
+          class="pill accent"
+          [disabled]="saving() || errors().length"
+          (click)="save()"
+        >
+          <i class="bx bxs-save"></i>Enregistrer
+        </button>
+      </div>
+    </div>
+
+    <div class="panel form">
+      <h3><i class="bx bxs-key"></i>Accès AdSense (lecture seule)</h3>
+      <p class="block-intro">
+        Identifiants OAuth d’un projet Google Cloud avec l’API AdSense
+        Management et un jeton d’actualisation au périmètre
+        <code>adsense.readonly</code> (voir ADMIN_SETUP.md). Ils sont vérifiés
+        puis stockés côté serveur, jamais renvoyés au navigateur.
+      </p>
+      <mat-form-field>
+        <mat-label>Client ID</mat-label>
+        <input matInput autocomplete="off" [(ngModel)]="clientId" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Client secret</mat-label>
+        <input
+          matInput
+          type="password"
+          autocomplete="new-password"
+          [(ngModel)]="clientSecret"
+        />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Refresh token</mat-label>
+        <input
+          matInput
+          type="password"
+          autocomplete="new-password"
+          [(ngModel)]="refreshToken"
+        />
+      </mat-form-field>
+      <div class="form-actions">
+        @if (report()?.configured) {
+          <button
+            type="button"
+            class="pill danger"
+            [disabled]="savingCredentials()"
+            (click)="saveCredentials(true)"
+          >
+            <i class="bx bxs-trash"></i>Retirer l’accès
+          </button>
+        }
+        <button
+          type="button"
+          class="pill accent"
+          [disabled]="
+            savingCredentials() || !clientId || !clientSecret || !refreshToken
+          "
+          (click)="saveCredentials()"
+        >
+          <i class="bx bxs-lock"></i>Vérifier et enregistrer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

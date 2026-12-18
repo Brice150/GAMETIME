@@ -14,7 +14,10 @@ describe('LegalFooterComponent', () => {
       providers: [
         provideZonelessChangeDetection(),
         provideRouter([]),
-        { provide: ConsentService, useValue: { required, openPreferences } },
+        {
+          provide: ConsentService,
+          useValue: { required: () => required, openPreferences },
+        },
       ],
     });
 

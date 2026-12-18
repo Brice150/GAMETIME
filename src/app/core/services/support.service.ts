@@ -1,0 +1,168 @@
+import { inject, Injectable } from '@angular/core';
+import {
+  arrayRemove,
+  arrayUnion,
+  collection,
+  collectionData,
+  deleteDoc,
+  doc,
+  docData,
+  Firestore,
+  query,
+  setDoc,
+  updateDoc,
+  where,
+} from '@angular/fire/firestore';
+import { Functions, httpsCallable } from '@angular/fire/functions';
+import { combineLatest, from, map, Observable } from 'rxjs';
+import {
+  Review,
+  ReviewStatus,
+  Ticket,
+  TICKET_STATUSES,
+  TicketStatus,
+  TicketType,
+} from '../interfaces/support';
+
+const PUBLIC_STATUSES = TICKET_STATUSES.map((status) => status.value).filter(
+  (status) => status !== 'pending',
+);
+
+export function byVotesThenDate(a: Ticket, b: Ticket): number {
+  return (
+    (b.voters?.length ?? 0) - (a.voters?.length ?? 0) ||
+    b.createdAt - a.createdAt
+  );
+}
+
+/**
+ * Suggestions et avis des joueurs. Une suggestion passe par une fonction
+ * (moderation, limite de debit, alerte de l'admin) ; un avis s'ecrit
+ * directement, les regles en verifiant la forme.
+ */
+@Injectable({ providedIn: 'root' })
+export class SupportService {
+  private readonly firestore = inject(Firestore);
+  private readonly functions = inject(Functions);
+  private readonly tickets = collection(this.firestore, 'tickets');
+  private readonly reviews = collection(this.firestore, 'reviews');
+
+  /**
+   * Suggestions visibles d'un joueur : celles publiees par l'admin, et les
+   * siennes encore en attente. Deux requetes, chacune autorisee par les
+   * regles telle quelle.
+   */
+  playerTickets(uid: string): Observable<Ticket[]> {
+    const published = collectionData(
+      query(this.tickets, where('status', 'in', PUBLIC_STATUSES)),
+    ) as Observable<Ticket[]>;
+    const mine = collectionData(
+      query(
+        this.tickets,
+        where('userId', '==', uid),
+        where('status', '==', 'pending'),
+      ),
+    ) as Observable<Ticket[]>;
+    return combineLatest([published, mine]).pipe(
+      map(([all, pending]) => [...pending, ...all].sort(byVotesThenDate)),
+    );
+  }
+
+  allTickets(): Observable<Ticket[]> {
+    return (collectionData(this.tickets) as Observable<Ticket[]>).pipe(
+      map((tickets) => [...tickets].sort(byVotesThenDate)),
+    );
+  }
+
+  createTicket(ticket: {
+    type: TicketType;
+    title: string;
+    description: string;
+  }): Observable<{ id: string }> {
+    return from(httpsCallable(this.functions, 'createTicket')(ticket)).pipe(
+      map((result) => result.data as { id: string }),
+    );
+  }
+
+  toggleVote(ticket: Ticket, uid: string): Observable<void> {
+    const voted = ticket.voters?.includes(uid);
+    return from(
+      updateDoc(doc(this.tickets, ticket.id), {
+        voters: voted ? arrayRemove(uid) : arrayUnion(uid),
+      }),
+    );
+  }
+
+  /** Reserve a l'admin : l'auteur est prevenu par push du changement. */
+  updateTicket(
+    id: string,
+    changes: { status?: TicketStatus; adminComment?: string },
+  ): Observable<void> {
+    return from(
+      updateDoc(doc(this.tickets, id), { ...changes, updatedAt: Date.now() }),
+    );
+  }
+
+  deleteTicket(id: string): Observable<void> {
+    return from(deleteDoc(doc(this.tickets, id)));
+  }
+
+  myReview(uid: string): Observable<Review | undefined> {
+    return docData(doc(this.reviews, uid)) as Observable<Review | undefined>;
+  }
+
+  saveReview(
+    review: Pick<
+      Review,
+      'userId' | 'username' | 'animal' | 'rating' | 'comment'
+    >,
+    createdAt?: number,
+  ): Observable<void> {
+    const now = Date.now();
+    const data: Review = {
+      ...review,
+      username: review.username.slice(0, 40),
+      animal: review.animal.slice(0, 16),
+      comment: review.comment.trim(),
+      status: 'pending',
+      createdAt: createdAt ?? now,
+      updatedAt: now,
+    };
+    return from(setDoc(doc(this.reviews, review.userId), data));
+  }
+
+  deleteReview(uid: string): Observable<void> {
+    return from(deleteDoc(doc(this.reviews, uid)));
+  }
+
+  publishedReviews(): Observable<Review[]> {
+    return (
+      collectionData(
+        query(this.reviews, where('status', '==', 'published')),
+      ) as Observable<Review[]>
+    ).pipe(
+      map((reviews) =>
+        [...reviews].sort(
+          (a, b) => (b.publishedAt ?? 0) - (a.publishedAt ?? 0),
+        ),
+      ),
+    );
+  }
+
+  allReviews(): Observable<Review[]> {
+    return (collectionData(this.reviews) as Observable<Review[]>).pipe(
+      map((reviews) => [...reviews].sort((a, b) => b.updatedAt - a.updatedAt)),
+    );
+  }
+
+  setReviewStatus(uid: string, status: ReviewStatus): Observable<void> {
+    const now = Date.now();
+    return from(
+      updateDoc(doc(this.reviews, uid), {
+        status,
+        updatedAt: now,
+        publishedAt: status === 'published' ? now : null,
+      }),
+    );
+  }
+}

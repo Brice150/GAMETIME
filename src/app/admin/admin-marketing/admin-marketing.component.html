@@ -1,0 +1,194 @@
+<div class="page">
+  <div class="block">
+    <div class="block-head">
+      <h2><i class="bx bx-link"></i>Lien de campagne</h2>
+    </div>
+    <p class="block-intro">
+      Chaque lien porte son origine (paramètres UTM) : les inscriptions qui en
+      viennent sont rattachées à la campagne dans les cohortes ci-dessous.
+    </p>
+    <div class="grid-2">
+      <div class="panel form">
+        <div class="form-row">
+          <mat-form-field>
+            <mat-label>Origine</mat-label>
+            <mat-select
+              [ngModel]="preset()"
+              (ngModelChange)="choosePreset($event)"
+            >
+              @for (preset of presets; track preset.source) {
+                <mat-option [value]="preset.source">{{
+                  preset.label
+                }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Page d’arrivée</mat-label>
+            <mat-select
+              [ngModel]="landing()"
+              (ngModelChange)="landing.set($event)"
+            >
+              @for (page of landings; track page.value) {
+                <mat-option [value]="page.value">{{ page.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="form-row">
+          <mat-form-field>
+            <mat-label>Campagne</mat-label>
+            <input
+              matInput
+              maxlength="40"
+              placeholder="soiree-jeux-mars"
+              [ngModel]="campaign()"
+              (ngModelChange)="campaign.set($event)"
+            />
+            <mat-hint>Lettres, chiffres et tirets</mat-hint>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Support</mat-label>
+            <input
+              matInput
+              maxlength="20"
+              [ngModel]="medium()"
+              (ngModelChange)="medium.set($event)"
+            />
+          </mat-form-field>
+        </div>
+        <div class="link">
+          <code>{{ link() }}</code>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="pill accent" (click)="copyLink()">
+            <i class="bx bx-copy"></i>Copier le lien
+          </button>
+        </div>
+      </div>
+
+      <div class="panel qr">
+        <h3><i class="bx bx-qr"></i>QR code</h3>
+        <qrcode
+          [qrdata]="link()"
+          [width]="220"
+          [errorCorrectionLevel]="'M'"
+          [colorDark]="'#7c2d12'"
+          [colorLight]="'#ffffff'"
+          (qrCodeURL)="qrUrl.set($event)"
+        ></qrcode>
+        @if (qrUrl(); as url) {
+          <a class="pill" [href]="url" [download]="qrFileName()">
+            <i class="bx bxs-download"></i>Télécharger (PNG)
+          </a>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-head">
+      <h2><i class="bx bxs-group"></i>Cohortes d’inscription</h2>
+      <div class="tools">
+        <div class="gt-tabs" role="tablist" aria-label="Regrouper par">
+          <button
+            type="button"
+            [class.active]="view() === 'source'"
+            (click)="view.set('source')"
+          >
+            Origine
+          </button>
+          <button
+            type="button"
+            [class.active]="view() === 'campaign'"
+            (click)="view.set('campaign')"
+          >
+            Campagne
+          </button>
+          <button
+            type="button"
+            [class.active]="view() === 'provider'"
+            (click)="view.set('provider')"
+          >
+            Compte
+          </button>
+        </div>
+        <button
+          type="button"
+          class="pill icon"
+          title="Actualiser"
+          aria-label="Actualiser"
+          (click)="load()"
+        >
+          <i class="bx bx-refresh"></i>
+        </button>
+      </div>
+    </div>
+    <p class="block-intro">
+      Activés : ont terminé au moins une partie. Fidélisés : ont encore joué
+      sept jours ou plus après l’inscription. Actifs : ont joué ces 30 derniers
+      jours.
+    </p>
+
+    @if (loading()) {
+      <div class="loading"><mat-spinner></mat-spinner></div>
+    } @else if (cohorts().length) {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>
+                {{
+                  view() === 'campaign'
+                    ? 'Campagne'
+                    : view() === 'provider'
+                      ? 'Compte'
+                      : 'Origine'
+                }}
+              </th>
+              <th class="num">Inscrits</th>
+              <th class="num">Activés</th>
+              <th class="num">Fidélisés</th>
+              <th class="num">Actifs</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of cohorts(); track row.key) {
+              <tr>
+                <td>{{ row.label }}</td>
+                <td class="num">{{ count(row.signups) }}</td>
+                <td class="num">
+                  {{ count(row.activated) }}
+                  <span class="muted">{{
+                    percent(ratio(row.activated, row.signups))
+                  }}</span>
+                </td>
+                <td class="num">
+                  {{ count(row.retained) }}
+                  <span class="muted">{{
+                    percent(ratio(row.retained, row.signups))
+                  }}</span>
+                </td>
+                <td class="num">
+                  {{ count(row.active) }}
+                  <span class="muted">{{
+                    percent(ratio(row.active, row.signups))
+                  }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>Total mesuré</td>
+              <td class="num">{{ count(stats()?.total) }}</td>
+              <td colspan="3"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    } @else {
+      <p class="empty">Aucune inscription mesurée pour l’instant</p>
+    }
+  </div>
+</div>

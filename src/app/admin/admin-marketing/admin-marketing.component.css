@@ -1,0 +1,31 @@
+.link {
+  padding: 12px;
+  border: 1px dashed var(--border-2);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+
+.link code {
+  font-size: 13px;
+  color: var(--text-1);
+}
+
+.qr {
+  align-items: center;
+}
+
+.qr h3 {
+  align-self: flex-start;
+}
+
+.qr qrcode {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--r-md);
+}
+
+td .muted {
+  margin-left: 6px;
+  font-size: 12px;
+}

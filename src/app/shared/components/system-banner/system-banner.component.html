@@ -1,0 +1,14 @@
+@if (visible(); as banner) {
+  <div class="banner {{ banner.level }}" role="status">
+    <i class="bx {{ icons[banner.level] }}" aria-hidden="true"></i>
+    <p>{{ banner.text }}</p>
+    <button
+      type="button"
+      title="Masquer l’annonce"
+      aria-label="Masquer l’annonce"
+      (click)="dismiss(banner.text)"
+    >
+      <i class="bx bx-x" aria-hidden="true"></i>
+    </button>
+  </div>
+}

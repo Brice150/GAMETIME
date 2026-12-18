@@ -7,10 +7,10 @@ import {
   buildPlayer,
   buildRoom,
   overrideProvider as override,
-} from '../../testing/test-providers';
-import { PlayerService } from '../core/services/player.service';
-import { RoomService } from '../core/services/room.service';
-import { AdminComponent } from './admin.component';
+} from '../../../testing/test-providers';
+import { PlayerService } from '../../core/services/player.service';
+import { RoomService } from '../../core/services/room.service';
+import { AdminGamesComponent } from './admin-games.component';
 
 const alice = buildPlayer({
   id: 'p1',
@@ -32,22 +32,22 @@ const populated = (rooms = [buildRoom()]): Provider[] => [
   override(PlayerService, { getAllPlayers: () => of([alice, bob]) }),
 ];
 
-describe('AdminComponent', () => {
+describe('AdminGamesComponent', () => {
   async function build(
     extra: (Provider | EnvironmentProviders)[] = [],
-  ): Promise<AdminComponent> {
+  ): Promise<AdminGamesComponent> {
     await TestBed.configureTestingModule({
-      imports: [AdminComponent],
+      imports: [AdminGamesComponent],
       providers: appTestProviders(extra),
     }).compileComponents();
 
-    const fixture = TestBed.createComponent(AdminComponent);
+    const fixture = TestBed.createComponent(AdminGamesComponent);
     fixture.detectChanges();
     return fixture.componentInstance;
   }
 
   /** Fenetre modale rendue sans l'ouvrir : seule sa reponse compte. */
-  function stubDialog(component: AdminComponent, answer: unknown) {
+  function stubDialog(component: AdminGamesComponent, answer: unknown) {
     return vi
       .spyOn(component.dialog, 'open')
       .mockReturnValue({ afterClosed: () => of(answer) } as never);
@@ -225,7 +225,7 @@ describe('AdminComponent', () => {
   });
 
   describe('menage des rooms inactives', () => {
-    async function withStaleRooms(): Promise<AdminComponent> {
+    async function withStaleRooms(): Promise<AdminGamesComponent> {
       return build([
         ...populated([buildRoom({ id: 'r1' }), buildRoom({ id: 'r2' })]),
         override(RoomService, {
@@ -338,11 +338,11 @@ describe('AdminComponent', () => {
 
   it('annonce l absence de resultat de recherche', async () => {
     await TestBed.configureTestingModule({
-      imports: [AdminComponent],
+      imports: [AdminGamesComponent],
       providers: appTestProviders(populated()),
     }).compileComponents();
 
-    const fixture = TestBed.createComponent(AdminComponent);
+    const fixture = TestBed.createComponent(AdminGamesComponent);
     fixture.detectChanges();
     fixture.componentInstance.playerSearchControl.setValue('personne');
     fixture.detectChanges();

@@ -1,0 +1,183 @@
+.back {
+  align-self: flex-start;
+}
+
+.identity {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.identity .animal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+  font-size: 36px;
+}
+
+.names {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 200px;
+}
+
+.names h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  font-size: 22px;
+}
+
+.provider {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.uid {
+  font-family: monospace;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stat .value.small {
+  font-size: 16px;
+}
+
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.game {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  font-size: 14px;
+}
+
+.game.zero {
+  opacity: 0.55;
+}
+
+.game i {
+  font-size: 18px;
+  color: var(--accent-bright);
+}
+
+.game .label {
+  flex: 1;
+}
+
+.game .value {
+  font-weight: 700;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0;
+  font-size: 14px;
+}
+
+dt {
+  color: var(--text-3);
+}
+
+dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.friends {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.friends a {
+  text-decoration: none;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.list li.column {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.list i {
+  font-size: 18px;
+  color: var(--accent-bright);
+}
+
+.grow {
+  flex: 1;
+}
+
+.small {
+  font-size: 12px;
+}
+
+.error-message {
+  word-break: break-word;
+}
+
+.stars {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 20px;
+  color: var(--gold);
+}
+
+.quote {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
+  font-style: italic;
+}
+
+.muted {
+  margin: 0;
+  font-size: 14px;
+}

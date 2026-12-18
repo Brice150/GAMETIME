@@ -98,6 +98,31 @@ Backend/BDD : Firebase
 
 ---
 
+### 💡 Suggestions et avis
+
+- Page Suggestions : proposer une idée, un bug ou une amélioration, voter, suivre son statut
+  (en analyse, à faire, en cours, terminé)
+- Texte modéré avant publication, notification quand l'admin répond
+- Avis noté depuis Paramètres, affiché sur l'accueil public une fois validé
+
+---
+
+### 🛠️ Administration
+
+- **Joueurs** : recherche, tri, fiche complète (médailles, amis, rooms, tickets, erreurs,
+  historique), modification, blocage et suppression
+- **Parties** : médailles des joueurs et rooms en cours
+- **Analytics** : visites, inscriptions, joueurs actifs, parties, actions clés, par jour
+- **Marketing** : générateur de liens UTM et QR codes, cohortes par origine et campagne
+- **Publicité** : activation AdSense en direct, blocs, revenus et audience
+- **Support** : tableau des suggestions par statut, modération des avis
+- **Santé** : erreurs regroupées par message, résolution
+- **Système** : annonce, maintenance programmée, transfert du droit admin, journal d'audit
+
+Mise en service : voir [ADMIN_SETUP.md](./ADMIN_SETUP.md).
+
+---
+
 </details>
 
 <details>
@@ -151,8 +176,10 @@ Backend/BDD : Firebase
   `exportMyData` (accès et portabilité).
 - **Durées de conservation** appliquées par `purgeExpiredData` (quotidienne) : journal des erreurs
   6 mois, comptes invités inactifs 12 mois. L'email n'est plus écrit dans le journal des erreurs.
-- **Publicité prête mais éteinte** : `environment.ads`, `ConsentService` (Consent Mode v2),
-  `AdService`, `<app-ad-slot>` sur l'accueil, le classement, la salle d'attente et l'écran de résultats (jamais pendant une manche), `src/ads.txt`. Désactivée, elle
+- **Publicité prête mais éteinte** : `config/ads` (valeurs par défaut dans `environment.ads`),
+  `ConsentService` (Consent Mode v2), `AdService`, `<app-ad-slot>` sur l'accueil, le classement,
+  la salle d'attente et l'écran de résultats (jamais pendant une manche), `/ads.txt` généré par
+  la fonction `adsTxt`. Désactivée, elle
   ne charge rien, n'affiche aucun bandeau et les pages légales disent qu'il n'y a aucune publicité ;
   activée, elles décrivent automatiquement AdSense.
 
@@ -169,21 +196,15 @@ Backend/BDD : Firebase
 
 1. Faire approuver le site dans AdSense, puis dans « Confidentialité et messages », créer le message
    RGPD (CMP certifiée TCF, exigée par Google pour diffuser dans l'EEE et au Royaume-Uni).
-2. Dans `src/environments/environment*.ts` : `enabled: true`, `client: 'ca-pub-…'`, et les
-   identifiants de blocs dans `slots`. Garder `cmp: 'google'` ; `internal` affiche le bandeau de
-   l'application, à réserver à une régie qui l'accepte.
-3. Décommenter la ligne de `src/ads.txt` avec l'identifiant éditeur.
-4. Élargir la CSP de `firebase.json` (le service worker se réinstalle seul, voir
-   `scripts/stamp-sw-csp.mjs`), puis vérifier la console du navigateur :
-   - `script-src` : `https://pagead2.googlesyndication.com https://*.googlesyndication.com
-https://fundingchoicesmessages.google.com https://*.adtrafficquality.google
-https://www.googletagservices.com https://www.google.com`
-   - `frame-src` : `https://googleads.g.doubleclick.net https://*.googlesyndication.com
-https://www.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google`
-   - `connect-src` : `https://*.googlesyndication.com https://*.doubleclick.net
-https://*.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google`
-   - `img-src` : `https:` (les annonces viennent de nombreux domaines)
-5. Changer `LEGAL_LAST_UPDATE` : les pages Confidentialité et Cookies changent de contenu.
+2. Dans Admin › Publicité : identifiant `ca-pub-…`, identifiants de blocs, CMP Google, puis
+   activer. Aucun redéploiement : tous les clients lisent `config/ads` en direct, et `/ads.txt`
+   suit l'identifiant saisi. `internal` affiche le bandeau de l'application, à réserver à une
+   régie qui l'accepte.
+3. La CSP de `firebase.json` autorise déjà AdSense et Funding Choices ; vérifier la console du
+   navigateur à la première diffusion.
+4. Changer `LEGAL_LAST_UPDATE` : les pages Confidentialité et Cookies changent de contenu.
+
+Le rapport de revenus demande un accès à l'API AdSense : voir [ADMIN_SETUP.md](./ADMIN_SETUP.md).
 
 Une nouvelle finalité (mesure d'audience par exemple) impose d'incrémenter `CONSENT_VERSION` et de
 compléter les pages Confidentialité et Cookies.
@@ -201,7 +222,7 @@ les requêtes de vue par `viewChild()` : aucun décorateur de ce type ne subsist
 
 ### Couverture
 
-La suite compte 714 tests, exécutés à chaque push. La couverture est verrouillée : le
+La suite compte 953 tests côté application et 18 côté fonctions, exécutés à chaque push. La couverture est verrouillée : le
 lancement échoue sous 99 % des instructions, 97 % des branches, 99 % des fonctions et 99 % des
 lignes. Elle ne peut donc plus baisser sans que la CI le refuse.
 
@@ -212,7 +233,8 @@ lignes. Elle ne peut donc plus baisser sans que la CI le refuse.
 ### Intégration continue
 
 Chaque push et chaque pull request déclenchent un job unique : installation, vérification du
-formatage Prettier, ESLint, tests unitaires sur jsdom, puis build de production. Un nouveau
+formatage Prettier, ESLint, build et tests des fonctions, tests unitaires sur jsdom, puis build
+de production. Un nouveau
 push sur une branche annule le run encore en cours.
 
 Dependabot suit les dépendances npm et les actions GitHub, groupées par famille. Les majors

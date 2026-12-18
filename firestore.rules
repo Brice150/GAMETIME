@@ -7,13 +7,11 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // L'email est toujours dans le jeton : contrairement a un custom claim, ce
-    // droit ne peut pas manquer sur un jeton deja emis, ni se desynchroniser
-    // de la fiche joueur. Un compte invite n'en a pas, il n'est donc jamais
-    // administrateur.
+    // Droit d'administration : un custom claim pose par les fonctions
+    // (`syncAdminClaim`, `transferAdmin`) sur le compte designe dans
+    // `config/admin`. Un compte invite n'en a jamais.
     function isAdmin() {
-      return isSignedIn()
-        && request.auth.token.email == 'lecomte.digitalsolutions@gmail.com';
+      return isSignedIn() && request.auth.token.admin == true;
     }
 
     function isOwner(data) {
@@ -36,6 +34,12 @@ service cloud.firestore {
         && data.get('vote', null) == null;
     }
 
+    // Compteurs de parties tenus par `submitRound` : le joueur ne les ecrit
+    // jamais lui-meme.
+    function SERVER_PLAYER_FIELDS() {
+      return ['gamesPlayed', 'lastPlayedAt', 'lastPlayedDay'];
+    }
+
     match /players/{playerId} {
       // Classement, recherche d'amis et page admin lisent toute la collection.
       allow read: if isSignedIn();
@@ -51,6 +55,7 @@ service cloud.firestore {
         && request.resource.data.stats.size() == 0
         && request.resource.data.get('friendIds', []).size() == 0
         && request.resource.data.get('friendRequestIds', []).size() == 0
+        && !request.resource.data.keys().hasAny(SERVER_PLAYER_FIELDS())
         && isClearedGameState(request.resource.data);
 
       allow update: if isAdmin()
@@ -63,7 +68,8 @@ service cloud.firestore {
                  'stats',
                  'friendIds',
                  'friendRequestIds'
-               ]))
+               ])
+            && !changedKeys().hasAny(SERVER_PLAYER_FIELDS()))
         // Un tiers ne fait que remettre l'etat de partie a zero : relance
         // par l'hote, exclusion d'un joueur. Les valeurs sont imposees, donc
         // personne ne peut fabriquer un resultat, un temps ou un vote a la
@@ -141,6 +147,94 @@ service cloud.firestore {
       allow create, update: if isSignedIn()
         && request.resource.data.userId == request.auth.uid;
       allow delete: if isSignedIn() && request.auth.uid == resource.data.userId;
+    }
+
+    // Suggestions des joueurs. Une suggestion nait « A valider » par la
+    // fonction `createTicket`, visible de son auteur et de l'admin seulement.
+    // Publiee par l'admin, elle est lisible et votable par tous. Un compte
+    // n'ajoute ou ne retire que son propre vote, tant que l'equipe n'a pas
+    // commence le travail.
+    match /tickets/{ticketId} {
+      function togglesOwnVote() {
+        let me = request.auth.uid;
+        let before = resource.data.get('voters', []);
+        let after = request.resource.data.get('voters', []);
+        return resource.data.status in ['analysis', 'todo']
+          && changedKeys().hasOnly(['voters'])
+          && after is list
+          && ((!(me in before)
+                && after.size() == before.size() + 1
+                && after.toSet() == before.toSet().union([me].toSet()))
+              || (me in before
+                && after.size() == before.size() - 1
+                && after.toSet() == before.toSet().difference([me].toSet())));
+      }
+
+      allow read: if isAdmin()
+        || (isSignedIn()
+          && (resource.data.status != 'pending'
+            || resource.data.userId == request.auth.uid));
+      allow create: if false;
+      allow update: if isAdmin() || (isSignedIn() && togglesOwnVote());
+      allow delete: if isAdmin()
+        || (isOwner(resource.data)
+          && resource.data.status in ['pending', 'analysis']);
+    }
+
+    // Un avis par compte (l'identifiant du document est l'uid). Relu par
+    // l'admin, qui seul le publie sur la page d'accueil, lisible sans compte.
+    match /reviews/{userId} {
+      function validReview(data) {
+        return data.keys().hasOnly(['userId', 'username', 'animal', 'rating',
+            'comment', 'status', 'createdAt', 'updatedAt', 'publishedAt'])
+          && data.userId == request.auth.uid
+          && userId == request.auth.uid
+          && data.status == 'pending'
+          && data.rating is int && data.rating >= 1 && data.rating <= 5
+          && data.comment is string
+          && data.comment.size() >= 10 && data.comment.size() <= 600
+          && data.username is string && data.username.size() <= 40
+          && data.animal is string && data.animal.size() <= 16
+          && data.createdAt is int
+          && data.updatedAt is int;
+      }
+
+      allow get: if resource.data.status == 'published'
+        || (isSignedIn() && userId == request.auth.uid)
+        || isAdmin();
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isSignedIn() && validReview(request.resource.data);
+      allow update: if (isSignedIn()
+          && validReview(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt)
+        || (isAdmin()
+          && changedKeys().hasOnly(['status', 'publishedAt', 'updatedAt'])
+          && request.resource.data.status in ['pending', 'published', 'rejected']);
+      allow delete: if (isSignedIn() && userId == request.auth.uid)
+        || isAdmin();
+    }
+
+    // Configuration publique : bannière ou maintenance, publicite. Ecrite
+    // par les fonctions admin, qui en gardent la trace.
+    match /config/{configId} {
+      allow read: if configId in ['app', 'ads'] || isAdmin();
+      allow write: if false;
+    }
+
+    // Lus par l'admin, ecrits seulement par les fonctions.
+    match /analytics/{day} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /acquisitions/{uid} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /adminAudit/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
     }
   }
 }

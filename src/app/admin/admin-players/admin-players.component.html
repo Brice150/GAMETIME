@@ -1,0 +1,163 @@
+@if (loading()) {
+  <div class="loading"><mat-spinner></mat-spinner></div>
+} @else {
+  <div class="page gt-rise">
+    <div class="overview">
+      <div class="stat accent">
+        <i class="bx bxs-user-detail"></i>
+        <span class="value">{{ count(stats().total) }}</span>
+        <span class="label">Comptes</span>
+      </div>
+      <div class="stat">
+        <i class="bx bxs-user-plus"></i>
+        <span class="value">{{ count(stats().newThisWeek) }}</span>
+        <span class="label">Nouveaux (7 j)</span>
+      </div>
+      <div class="stat">
+        <i class="bx bxs-joystick"></i>
+        <span class="value">{{ count(stats().active7) }}</span>
+        <span class="label">Ont joué (7 j)</span>
+      </div>
+      <div class="stat">
+        <i class="bx bxs-calendar-check"></i>
+        <span class="value">{{ count(stats().active30) }}</span>
+        <span class="label">Ont joué (30 j)</span>
+      </div>
+      <div class="stat">
+        <i class="bx bxs-user-x"></i>
+        <span class="value">{{ count(stats().guests) }}</span>
+        <span class="label">Invités</span>
+      </div>
+      <div class="stat">
+        <i class="bx bxs-hourglass"></i>
+        <span class="value">{{ count(stats().neverPlayed) }}</span>
+        <span class="label">Jamais joué</span>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">
+        <h2><i class="bx bxs-user-detail"></i>Joueurs</h2>
+        <div class="tools compact">
+          <mat-form-field class="search">
+            <mat-label>Pseudo, e-mail ou uid</mat-label>
+            <input
+              matInput
+              autocomplete="off"
+              [ngModel]="search()"
+              (ngModelChange)="setSearch($event)"
+            />
+            <i class="bx bxs-search" matSuffix aria-hidden="true"></i>
+          </mat-form-field>
+          <mat-form-field class="select">
+            <mat-label>Filtre</mat-label>
+            <mat-select
+              [ngModel]="filter()"
+              (ngModelChange)="setFilter($event)"
+            >
+              <mat-option value="all">Tous</mat-option>
+              <mat-option value="google">Google</mat-option>
+              <mat-option value="github">GitHub</mat-option>
+              <mat-option value="guest">Invités</mat-option>
+              <mat-option value="inactive">Inactifs (30 j)</mat-option>
+              <mat-option value="disabled">Bloqués</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field class="select">
+            <mat-label>Tri</mat-label>
+            <mat-select [ngModel]="sort()" (ngModelChange)="sort.set($event)">
+              <mat-option value="recent">Inscription récente</mat-option>
+              <mat-option value="active">Dernière partie</mat-option>
+              <mat-option value="games">Parties jouées</mat-option>
+              <mat-option value="medals">Médailles</mat-option>
+              <mat-option value="name">Pseudo</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <button
+            type="button"
+            class="pill icon"
+            title="Actualiser"
+            aria-label="Actualiser"
+            (click)="load()"
+          >
+            <i class="bx bx-refresh"></i>
+          </button>
+        </div>
+      </div>
+
+      @if (truncated()) {
+        <p class="block-intro">
+          Seuls les 10 000 comptes les plus anciens sont listés.
+        </p>
+      }
+
+      @if (filtered().length) {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Joueur</th>
+                <th>Compte</th>
+                <th>Origine</th>
+                <th class="num">Parties</th>
+                <th class="num">Médailles</th>
+                <th class="num">Amis</th>
+                <th>Inscrit</th>
+                <th>Dernière partie</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of visible(); track row.uid) {
+                <tr
+                  class="clickable"
+                  tabindex="0"
+                  (click)="open(row)"
+                  (keydown.enter)="open(row)"
+                >
+                  <td>
+                    <span class="who">
+                      <span class="animal">{{ row.animal || '❔' }}</span>
+                      <span class="name">
+                        {{ row.username || 'Sans fiche' }}
+                        @if (row.isAdmin) {
+                          <span class="chip accent">Admin</span>
+                        }
+                        @if (row.disabled) {
+                          <span class="chip danger">Bloqué</span>
+                        }
+                      </span>
+                    </span>
+                  </td>
+                  <td>
+                    <span class="provider">
+                      <i class="bx {{ providerIcons[row.provider] }}"></i>
+                      {{ row.email || providerLabels[row.provider] }}
+                    </span>
+                  </td>
+                  <td>{{ sourceLabel(row.source) }}</td>
+                  <td class="num">{{ count(row.gamesPlayed) }}</td>
+                  <td class="num">{{ count(row.medals) }}</td>
+                  <td class="num">{{ count(row.friends) }}</td>
+                  <td>{{ since(row.createdAt) }}</td>
+                  <td>{{ since(row.lastPlayedAt) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="footer">
+          <span class="muted"
+            >{{ visible().length }} sur {{ filtered().length }}</span
+          >
+          @if (visible().length < filtered().length) {
+            <button type="button" class="pill" (click)="showMore()">
+              <i class="bx bx-chevron-down"></i>Afficher plus
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="empty">Aucun joueur trouvé</p>
+      }
+    </div>
+  </div>
+}

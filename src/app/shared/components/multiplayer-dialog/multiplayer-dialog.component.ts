@@ -18,6 +18,7 @@ import { Room } from '../../../core/interfaces/room';
 import { InvitationService } from '../../../core/services/invitation.service';
 import { PlayerService } from '../../../core/services/player.service';
 import { ToastrHelperService } from '../../../core/services/toastr-helper.service';
+import { AnalyticsService } from '../../../core/services/analytics.service';
 
 @Component({
   selector: 'app-multiplayer-dialog',
@@ -32,6 +33,7 @@ export class MultiplayerDialogComponent implements OnInit {
   playerService = inject(PlayerService);
   invitationService = inject(InvitationService);
   destroyRef = inject(DestroyRef);
+  private readonly analytics = inject(AnalyticsService);
   room = inject<Room>(MAT_DIALOG_DATA);
   readonly roomCode = signal('');
   readonly link = signal('');
@@ -96,6 +98,7 @@ export class MultiplayerDialogComponent implements OnInit {
       .subscribe({
         next: () => {
           this.invitedIds.update((ids) => [...ids, friend.userId!]);
+          this.analytics.track('invite_sent');
           this.toastrHelper.info(`${friend.username} a été invité`, 'Room');
         },
         error: (error: HttpErrorResponse) => {
@@ -111,18 +114,21 @@ export class MultiplayerDialogComponent implements OnInit {
         text: `Rejoignez ma partie avec le code ${this.roomCode()}`,
         url: this.link(),
       })
+      .then(() => this.analytics.track('link_shared'))
       // Partage annule : rien a signaler au joueur.
       .catch(() => undefined);
   }
 
   copyCode(): void {
     navigator.clipboard.writeText(this.roomCode()).then(() => {
+      this.analytics.track('code_copied');
       this.toastrHelper.info('Code de la partie copié', 'Code');
     });
   }
 
   copyLink(): void {
     navigator.clipboard.writeText(this.link()).then(() => {
+      this.analytics.track('link_copied');
       this.toastrHelper.info('Lien de la partie copié', 'Lien');
     });
   }

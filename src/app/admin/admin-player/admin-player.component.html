@@ -1,0 +1,241 @@
+<div class="page">
+  <a class="pill back" routerLink="/admin/joueurs">
+    <i class="bx bx-arrow-back"></i>Tous les joueurs
+  </a>
+
+  @if (loading()) {
+    <div class="loading"><mat-spinner></mat-spinner></div>
+  } @else if (details(); as details) {
+    <div class="identity panel gt-rise">
+      <span class="animal">{{ player()?.animal || '❔' }}</span>
+      <div class="names">
+        <h2>
+          {{
+            player()?.username || details.account.displayName || 'Sans fiche'
+          }}
+          @if (details.account.isAdmin) {
+            <span class="chip accent"><i class="bx bxs-shield"></i>Admin</span>
+          }
+          @if (details.account.disabled) {
+            <span class="chip danger"><i class="bx bxs-lock"></i>Bloqué</span>
+          }
+        </h2>
+        <span class="provider">
+          <i class="bx {{ providerIcons[details.account.provider] }}"></i>
+          {{
+            details.account.email || providerLabels[details.account.provider]
+          }}
+        </span>
+        <span class="uid">{{ details.account.uid }}</span>
+      </div>
+      <div class="actions">
+        @if (player()) {
+          <button type="button" class="pill" (click)="editPlayer()">
+            <i class="bx bxs-edit"></i>Modifier
+          </button>
+        }
+        @if (!isSelf()) {
+          <button
+            type="button"
+            class="pill"
+            [disabled]="busy()"
+            (click)="toggleDisabled()"
+          >
+            <i
+              class="bx {{
+                details.account.disabled ? 'bxs-lock-open' : 'bxs-lock'
+              }}"
+            ></i>
+            {{ details.account.disabled ? 'Débloquer' : 'Bloquer' }}
+          </button>
+          <button
+            type="button"
+            class="pill danger"
+            [disabled]="busy()"
+            (click)="deletePlayer()"
+          >
+            <i class="bx bxs-trash"></i>Supprimer
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="overview">
+      <div class="stat accent">
+        <i class="bx bxs-medal"></i>
+        <span class="value">{{ count(totalMedals()) }}</span>
+        <span class="label">Médailles</span>
+      </div>
+      <div class="stat">
+        <i class="bx bxs-joystick"></i>
+        <span class="value">{{ count($any(player())?.gamesPlayed) }}</span>
+        <span class="label">Parties terminées</span>
+      </div>
+      <div class="stat">
+        <i class="bx bxs-group"></i>
+        <span class="value">{{ details.friends.length }}</span>
+        <span class="label">Amis</span>
+      </div>
+      <div class="stat">
+        <i class="bx bxs-calendar-plus"></i>
+        <span class="value small">{{
+          shortDate(details.account.createdAt)
+        }}</span>
+        <span class="label">Inscription</span>
+      </div>
+      <div class="stat">
+        <i class="bx bxs-log-in"></i>
+        <span class="value small">{{
+          since(details.account.lastSignInAt)
+        }}</span>
+        <span class="label">Dernière connexion</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3><i class="bx bxs-medal"></i>Médailles par jeu</h3>
+        <div class="games">
+          @for (game of medals(); track game.key) {
+            <div class="game" [class.zero]="!game.medals">
+              <i class="{{ game.icon }}"></i>
+              <span class="label">{{ game.label }}</span>
+              <span class="value">{{ game.medals }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3><i class="bx bxs-map-pin"></i>Origine</h3>
+        @if (details.acquisition; as acquisition) {
+          <dl>
+            <dt>Source</dt>
+            <dd>{{ sourceLabel(acquisition.source) }}</dd>
+            @if (acquisition.campaign) {
+              <dt>Campagne</dt>
+              <dd>{{ acquisition.campaign }}</dd>
+            }
+            @if (acquisition.medium) {
+              <dt>Support</dt>
+              <dd>{{ acquisition.medium }}</dd>
+            }
+            @if (acquisition.landing) {
+              <dt>Page d’arrivée</dt>
+              <dd>{{ acquisition.landing }}</dd>
+            }
+            <dt>Première partie</dt>
+            <dd>{{ dateTime(acquisition.firstGameAt) }}</dd>
+          </dl>
+        } @else {
+          <p class="muted">Inscrit avant la mesure d’origine.</p>
+        }
+      </div>
+
+      <div class="panel">
+        <h3><i class="bx bxs-group"></i>Amis</h3>
+        @if (details.friends.length) {
+          <div class="friends">
+            @for (friend of details.friends; track friend.uid) {
+              <a class="chip" [routerLink]="['/admin/joueurs', friend.uid]">
+                {{ friend.animal }} {{ friend.username || friend.uid }}
+              </a>
+            }
+          </div>
+        } @else {
+          <p class="muted">Aucun ami.</p>
+        }
+      </div>
+
+      <div class="panel">
+        <h3><i class="bx bxs-door-open"></i>Rooms</h3>
+        @if (details.rooms.length) {
+          <ul class="list">
+            @for (room of details.rooms; track room.id) {
+              <li>
+                <i class="{{ gameIcon(room.gameName) }}"></i>
+                <span class="grow">
+                  {{ room.roomCode }} ·
+                  {{ room.isStarted ? gameLabel(room.gameName) : 'En attente' }}
+                  @if (room.isHost) {
+                    <span class="chip accent">Hôte</span>
+                  }
+                </span>
+                <button type="button" class="pill" (click)="joinRoom(room.id)">
+                  <i class="bx bxs-log-in-circle"></i>Rejoindre
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">Dans aucune room.</p>
+        }
+      </div>
+
+      <div class="panel">
+        <h3><i class="bx bxs-bulb"></i>Suggestions</h3>
+        @if (details.tickets.length) {
+          <ul class="list">
+            @for (ticket of details.tickets; track ticket.id) {
+              <li>
+                <span class="grow">{{ ticket.title }}</span>
+                <span class="chip">{{ ticketStatus(ticket.status) }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">Aucune suggestion.</p>
+        }
+      </div>
+
+      <div class="panel">
+        <h3><i class="bx bxs-star"></i>Avis</h3>
+        @if (details.review; as review) {
+          <p class="stars" [attr.aria-label]="review.rating + ' sur 5'">
+            {{ stars(review.rating) }}
+            <span class="chip">{{ reviewStatus(review.status) }}</span>
+          </p>
+          <p class="quote">{{ review.comment }}</p>
+        } @else {
+          <p class="muted">Aucun avis.</p>
+        }
+      </div>
+
+      <div class="panel">
+        <h3><i class="bx bxs-error"></i>Erreurs récentes</h3>
+        @if (details.errors.length) {
+          <ul class="list">
+            @for (error of details.errors; track error.id) {
+              <li class="column">
+                <span class="error-message">{{ error.message }}</span>
+                <span class="muted small">
+                  {{ error.url }} · {{ iso(error.createdAt) }}
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">Aucune erreur.</p>
+        }
+      </div>
+
+      <div class="panel">
+        <h3><i class="bx bx-history"></i>Actions admin</h3>
+        @if (details.audit.length) {
+          <ul class="list">
+            @for (entry of details.audit; track entry.id) {
+              <li>
+                <span class="grow">{{ auditLabel(entry.action) }}</span>
+                <span class="muted small">{{ iso(entry.createdAt) }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">Aucune action.</p>
+        }
+      </div>
+    </div>
+  } @else {
+    <p class="empty">Compte introuvable</p>
+  }
+</div>

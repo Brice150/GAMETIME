@@ -4,19 +4,24 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
+import { AdminAccessService } from '../services/admin-access.service';
 import { PlayerService } from '../services/player.service';
 import { adminGuard } from './admin.guard';
 
 describe('adminGuard', () => {
   let navigate: Mock;
 
-  function setup(playerReady$: Observable<unknown>) {
+  function setup(playerReady$: Observable<unknown>, claim = true) {
     navigate = vi.fn();
 
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
         { provide: PlayerService, useValue: { playerReady$ } },
+        {
+          provide: AdminAccessService,
+          useValue: { ensure: vi.fn().mockResolvedValue(claim) },
+        },
         { provide: Router, useValue: { navigate } },
       ],
     });
@@ -35,6 +40,13 @@ describe('adminGuard', () => {
 
   it('renvoie un joueur non administrateur vers accueil', async () => {
     const allowed = await setup(of({ isAdmin: false }));
+
+    expect(allowed).toBe(false);
+    expect(navigate).toHaveBeenCalledWith(['/accueil']);
+  });
+
+  it('refuse une fiche admin dont le jeton n a pas le droit', async () => {
+    const allowed = await setup(of({ isAdmin: true }), false);
 
     expect(allowed).toBe(false);
     expect(navigate).toHaveBeenCalledWith(['/accueil']);

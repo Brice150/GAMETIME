@@ -6,7 +6,7 @@ import {
   Injectable,
   PLATFORM_ID,
 } from '@angular/core';
-import { environment } from '../../../environments/environment';
+import { AdConfigService } from './ad-config.service';
 import { ConsentService } from './consent.service';
 
 const ADSENSE_URL =
@@ -23,10 +23,12 @@ export class AdService {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private loaded = false;
 
-  readonly client = environment.ads.client;
+  private readonly adConfig = inject(AdConfigService);
+
+  readonly client = computed(() => this.adConfig.config().client);
 
   readonly ready = computed(
-    () => this.isBrowser && !!this.client && this.consent.adsAllowed(),
+    () => this.isBrowser && !!this.client() && this.consent.adsAllowed(),
   );
 
   // Un seul script pour toute la page, quel que soit le nombre de blocs.
@@ -38,7 +40,7 @@ export class AdService {
     const script = this.document.createElement('script');
     script.async = true;
     script.crossOrigin = 'anonymous';
-    script.src = `${ADSENSE_URL}?client=${encodeURIComponent(this.client)}`;
+    script.src = `${ADSENSE_URL}?client=${encodeURIComponent(this.client())}`;
     this.document.head.appendChild(script);
     this.loaded = true;
   }

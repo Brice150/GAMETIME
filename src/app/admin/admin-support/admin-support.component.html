@@ -1,0 +1,19 @@
+<div class="support">
+  <nav class="gt-tabs" aria-label="Support">
+    <a routerLink="suggestions" routerLinkActive="active">
+      <i class="bx bxs-bulb" aria-hidden="true"></i>
+      <span>Suggestions</span>
+      @if (pendingTickets()) {
+        <span class="tab-badge">{{ pendingTickets() }}</span>
+      }
+    </a>
+    <a routerLink="avis" routerLinkActive="active">
+      <i class="bx bxs-star" aria-hidden="true"></i>
+      <span>Avis</span>
+      @if (pendingReviews()) {
+        <span class="tab-badge">{{ pendingReviews() }}</span>
+      }
+    </a>
+  </nav>
+  <router-outlet></router-outlet>
+</div>

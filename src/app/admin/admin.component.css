@@ -1,151 +1,65 @@
 section {
   display: flex;
-  justify-content: flex-start;
-  align-items: center;
   flex-direction: column;
-  gap: 32px;
+  align-items: center;
+  gap: 24px;
   width: min(1200px, 95%);
   margin: 0 auto;
-  padding: 28px 0 40px;
-  color: var(--text-1);
+  padding: 24px 0 40px;
 }
 
-/* Compteurs de tete : l'etat du jeu en un coup d'oeil. */
-.overview {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 12px;
+/* Les onglets defilent sur telephone plutot que de passer a la ligne. */
+.admin-nav {
+  display: flex;
+  justify-content: center;
   width: 100%;
+  overflow-x: auto;
 }
 
-.stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 16px 12px;
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-lg);
-  background: var(--surface-1);
+.admin-nav .gt-tabs {
+  flex-shrink: 0;
 }
 
-.stat.accent {
-  border-color: var(--accent-border);
-  background: linear-gradient(150deg, var(--accent-tint), var(--accent-tint-2));
-}
-
-.stat i {
-  font-size: 24px;
-  color: var(--accent-bright);
-}
-
-.stat .value {
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--text-1);
-}
-
-.stat .label {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-2);
-}
-
-.block {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  width: 100%;
-}
-
-.block-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border-1);
-}
-
-.block-head h2 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--text-1);
-}
-
-.block-head form {
-  display: flex;
-  width: min(300px, 100%);
-}
-
-.block-head .purge {
+.gt-tabs a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 38px;
   padding: 0 16px;
-  border: 1px solid var(--danger-border);
   border-radius: var(--r-pill);
-  background: var(--danger-soft);
-  color: var(--danger);
-  font-family: Roboto, 'Helvetica Neue', sans-serif;
-  font-size: 14px;
+  color: var(--text-2);
+  font-size: 15px;
   font-weight: 500;
-  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
   transition:
     background var(--speed) var(--ease),
     color var(--speed) var(--ease);
 }
 
-.block-head .purge:hover {
-  background: var(--danger);
-  color: #fff;
-}
-
-.block-head .purge i {
-  font-size: 18px;
-  color: inherit;
-}
-
-mat-form-field {
-  width: 100%;
-}
-
-.block-head i {
+.gt-tabs a i {
   font-size: 20px;
-  color: var(--accent-bright);
+  line-height: 1;
 }
 
-.players-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
+.gt-tabs a:hover {
+  color: var(--text-1);
+}
+
+.gt-tabs a.active {
+  background: var(--accent-gradient);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-1);
+}
+
+@media (max-width: 900px) {
+  .admin-nav {
+    justify-content: flex-start;
+  }
+}
+
+.content {
+  position: relative;
   width: 100%;
-}
-
-.no-results {
-  margin: 0;
-  padding: 18px;
-  border: 1px dashed var(--border-2);
-  border-radius: var(--r-md);
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--text-3);
-  text-align: center;
-}
-
-mat-spinner {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-/* Le champ de recherche vit dans un bandeau : il ne doit pas pousser le
-   titre vers le haut avec sa zone de message d'erreur. */
-:host ::ng-deep .block-head .mat-mdc-form-field-subscript-wrapper {
-  display: none;
+  min-height: 50vh;
 }

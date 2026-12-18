@@ -1,0 +1,37 @@
+<section mat-dialog-content>
+  <h1>{{ ticket.title }}</h1>
+  <p class="meta">
+    {{ typeLabels[ticket.type] }} · {{ ticket.authorAnimal }}
+    {{ ticket.authorName }} · {{ dateTime(ticket.createdAt) }} ·
+    {{ ticket.voters.length }} vote(s)
+  </p>
+  @if (ticket.description) {
+    <p class="description">{{ ticket.description }}</p>
+  }
+  <mat-form-field>
+    <mat-label>Statut</mat-label>
+    <mat-select [(ngModel)]="status">
+      @for (item of statuses; track item.value) {
+        <mat-option [value]="item.value">{{ item.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Réponse de l’équipe (visible par tous)</mat-label>
+    <textarea
+      matInput
+      rows="4"
+      maxlength="1000"
+      [(ngModel)]="adminComment"
+    ></textarea>
+    <mat-hint>L’auteur est prévenu par notification.</mat-hint>
+  </mat-form-field>
+  <div class="button-container">
+    <button type="button" class="share" (click)="dialogRef.close()">
+      <i class="bx bx-x"></i><span class="text">Annuler</span>
+    </button>
+    <button type="button" (click)="save()">
+      <i class="bx bx-check"></i><span class="text">Enregistrer</span>
+    </button>
+  </div>
+</section>

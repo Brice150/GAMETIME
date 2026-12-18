@@ -34,8 +34,8 @@ describe('InfosComponent', () => {
         {
           provide: ConsentService,
           useValue: {
-            required: adsRequired,
-            usesGoogleCmp,
+            required: () => adsRequired,
+            usesGoogleCmp: () => usesGoogleCmp,
             openPreferences: () => undefined,
           },
         },

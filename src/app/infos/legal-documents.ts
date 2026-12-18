@@ -40,4 +40,4 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
 
 // A changer a chaque modification d'un document, et a signaler aux joueurs
 // si elle est importante.
-export const LEGAL_LAST_UPDATE = '28/09/2026';
+export const LEGAL_LAST_UPDATE = '18/12/2026';
