@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { MatDialogRef } from '@angular/material/dialog';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { appTestProviders } from '../../testing/test-providers';
+import { appTestProviders } from '../../../testing/test-providers';
 import { SuggestionDialogComponent } from './suggestion-dialog.component';
 
 describe('SuggestionDialogComponent', () => {

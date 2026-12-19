@@ -16,13 +16,8 @@ export const ADMIN_ROUTES: Routes = [
         (m) => m.AdminPlayerComponent,
       ),
   },
-  {
-    path: 'parties',
-    loadComponent: () =>
-      import('./admin-games/admin-games.component').then(
-        (m) => m.AdminGamesComponent,
-      ),
-  },
+  // Les parties sont un sous-onglet de Joueurs.
+  { path: 'parties', redirectTo: 'joueurs?vue=parties' },
   {
     path: 'analytics',
     loadComponent: () =>
@@ -75,12 +70,7 @@ export const ADMIN_ROUTES: Routes = [
         (m) => m.AdminHealthComponent,
       ),
   },
-  {
-    path: 'systeme',
-    loadComponent: () =>
-      import('./admin-system/admin-system.component').then(
-        (m) => m.AdminSystemComponent,
-      ),
-  },
+  // L'ancien onglet Systeme vit dans Parametres > Application.
+  { path: 'systeme', redirectTo: '/parametres?rubrique=application' },
   { path: '**', redirectTo: 'joueurs' },
 ];

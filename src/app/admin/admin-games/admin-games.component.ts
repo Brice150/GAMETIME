@@ -10,10 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 import {
@@ -27,27 +24,16 @@ import {
 } from 'rxjs';
 import { Player } from '../../core/interfaces/player';
 import { Room } from '../../core/interfaces/room';
-import { normalizeUsername } from '../../core/utils/username.util';
 import { LocalStorageService } from '../../core/services/local-storage.service';
 import { PlayerService } from '../../core/services/player.service';
 import { RoomService } from '../../core/services/room.service';
 import { ToastrHelperService } from '../../core/services/toastr-helper.service';
 import { ConfirmationDialogComponent } from '../../shared/components/confirmation-dialog/confirmation-dialog.component';
-import { UserAdminDialogComponent } from '../../shared/components/user-admin-dialog/user-admin-dialog.component';
-import { PlayerCardComponent } from './player-card/player-card.component';
 import { RoomsCardComponent } from './rooms-card/rooms-card.component';
 
 @Component({
   selector: 'app-admin-games',
-  imports: [
-    CommonModule,
-    RoomsCardComponent,
-    MatProgressSpinnerModule,
-    ReactiveFormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    PlayerCardComponent,
-  ],
+  imports: [CommonModule, RoomsCardComponent, MatProgressSpinnerModule],
   templateUrl: './admin-games.component.html',
   styleUrl: './admin-games.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,11 +47,8 @@ export class AdminGamesComponent implements OnInit {
   dialog = inject(MatDialog);
   router = inject(Router);
   readonly rooms = signal<Room[]>([]);
-  readonly players = signal<Player[]>([]);
   readonly playersByRoom = signal<Record<string, Player[]>>({});
   readonly loading = signal(true);
-  playerSearchControl = new FormControl<string>('');
-  private readonly search = signal('');
   readonly staleRoomMaxAgeMs = 24 * 60 * 60 * 1000;
 
   readonly startedRoomsNumber = computed(
@@ -77,10 +60,6 @@ export class AdminGamesComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    this.playerSearchControl.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((value) => this.search.set(value ?? ''));
-
     this.roomService
       .getRooms()
       .pipe(
@@ -95,7 +74,6 @@ export class AdminGamesComponent implements OnInit {
       .subscribe({
         next: ({ rooms, players }) => {
           this.rooms.set(this.sortRooms(rooms));
-          this.players.set(this.sortPlayers(players));
 
           this.playersByRoom.set(
             rooms.reduce(
@@ -201,30 +179,6 @@ export class AdminGamesComponent implements OnInit {
     return this.roomService.deleteRoom(roomId);
   }
 
-  openUserDialog(player: Player): void {
-    const dialogRef = this.dialog.open(UserAdminDialogComponent, {
-      data: player,
-    });
-
-    dialogRef
-      .afterClosed()
-      .pipe(
-        filter((res) => !!res),
-        switchMap((player: Player) => {
-          return this.playerService.updatePlayer(player);
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: () => {
-          this.toastrHelper.info('Joueur modifié', 'Joueur');
-        },
-        error: (error: HttpErrorResponse) => {
-          this.toastrHelper.handleError(error, true);
-        },
-      });
-  }
-
   // L'admin rejoint la room comme n'importe quel joueur : la page room
   // l'ajoute aux participants a l'ouverture.
   joinRoom(roomId: string): void {
@@ -242,31 +196,4 @@ export class AdminGamesComponent implements OnInit {
       return (b.playerIds?.length ?? 0) - (a.playerIds?.length ?? 0);
     });
   }
-
-  sortPlayers(players: Player[]): Player[] {
-    return [...players].sort((a, b) => {
-      const aTotal =
-        a.stats?.reduce((sum, stat) => sum + (stat.medalsNumber ?? 0), 0) ?? 0;
-      const bTotal =
-        b.stats?.reduce((sum, stat) => sum + (stat.medalsNumber ?? 0), 0) ?? 0;
-
-      if (bTotal !== aTotal) {
-        return bTotal - aTotal;
-      }
-
-      return a.username.localeCompare(b.username);
-    });
-  }
-
-  readonly filteredPlayers = computed(() => {
-    const normalizedQuery = normalizeUsername(this.search());
-
-    if (!normalizedQuery) {
-      return this.players();
-    }
-
-    return this.players().filter((player) =>
-      normalizeUsername(player.username).includes(normalizedQuery),
-    );
-  });
 }

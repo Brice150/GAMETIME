@@ -1,17 +1,4 @@
 <div class="page">
-  <div class="overview">
-    <div class="stat accent">
-      <i class="bx bxs-star"></i>
-      <span class="value">{{ summary().average || '—' }}</span>
-      <span class="label">Note moyenne publiée</span>
-    </div>
-    <div class="stat">
-      <i class="bx bxs-badge-check"></i>
-      <span class="value">{{ summary().published }}</span>
-      <span class="label">Avis publiés</span>
-    </div>
-  </div>
-
   <div class="block-head">
     <h2><i class="bx bxs-star"></i>Avis des joueurs</h2>
     <div class="gt-tabs" role="tablist" aria-label="Statut">
@@ -30,8 +17,11 @@
     </div>
   </div>
   <p class="block-intro">
-    Les avis publiés s’affichent sur la page d’accueil publique. Un joueur qui
-    modifie son avis le renvoie en relecture.
+    Les avis publiés s’affichent sur la page d’accueil publique, dès le premier.
+    Un joueur qui modifie son avis le renvoie en relecture.
+    @if (summary().published) {
+      Note moyenne publiée : <strong>{{ summary().average }} / 5</strong>.
+    }
   </p>
 
   @if (!loaded()) {
@@ -59,7 +49,15 @@
                   class="pill accent"
                   (click)="setStatus(review, 'published')"
                 >
-                  <i class="bx bx-check"></i>Publier
+                  <i class="bx bx-check"></i>Publier sur l’accueil
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  class="pill"
+                  (click)="setStatus(review, 'pending')"
+                >
+                  <i class="bx bx-hide"></i>Retirer de l’accueil
                 </button>
               }
               @if (review.status !== 'rejected') {
@@ -68,18 +66,15 @@
                   class="pill"
                   (click)="setStatus(review, 'rejected')"
                 >
-                  <i class="bx bx-x"></i
-                  >{{ review.status === 'published' ? 'Retirer' : 'Refuser' }}
+                  <i class="bx bx-x"></i>Écarter
                 </button>
               }
               <button
                 type="button"
-                class="pill icon danger"
-                title="Supprimer"
-                aria-label="Supprimer"
+                class="pill danger"
                 (click)="remove(review)"
               >
-                <i class="bx bxs-trash"></i>
+                <i class="bx bxs-trash"></i>Supprimer
               </button>
             </span>
           </footer>

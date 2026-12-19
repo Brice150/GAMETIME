@@ -182,18 +182,3 @@ export function sumCounters(
 export function barWidth(value: number, max: number): string {
   return `${max ? Math.max(2, Math.round((value / max) * 100)) : 0}%`;
 }
-
-export const AUDIT_LABELS: Record<string, string> = {
-  disablePlayer: 'Compte bloqué',
-  enablePlayer: 'Compte débloqué',
-  deletePlayer: 'Compte supprimé',
-  setAppConfig: 'Annonce ou maintenance',
-  setAdsConfig: 'Configuration publicitaire',
-  setAdsenseCredentials: 'Accès AdSense enregistré',
-  clearAdsenseCredentials: 'Accès AdSense retiré',
-  transferAdmin: 'Droits admin transférés',
-};
-
-export function auditLabel(action: string): string {
-  return AUDIT_LABELS[action] ?? action;
-}

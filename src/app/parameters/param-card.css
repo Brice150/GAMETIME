@@ -1,0 +1,212 @@
+/* Primitives des rubriques de Parametres, affichees dans le panneau de
+   droite : pas de cadre propre, le panneau en fournit deja un. */
+:host {
+  display: block;
+  width: 100%;
+}
+
+.param-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  color: var(--text-1);
+}
+
+.param-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-2);
+  text-align: center;
+}
+
+.param-text strong {
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.param-subtitle {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* Lignes libelle / valeur, separees d'un filet. */
+.param-rows {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-md);
+  background: var(--surface-1);
+}
+
+.param-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border-1);
+}
+
+.param-row:last-child {
+  border-bottom: none;
+}
+
+label.param-row {
+  cursor: pointer;
+}
+
+.param-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.param-row-label {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-1);
+}
+
+.param-row-hint {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.param-row-value {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.param-row-value.big {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.param-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Boutons des rubriques : la meme pilule que l'administration. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-1);
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--speed) var(--ease),
+    background var(--speed) var(--ease),
+    border-color var(--speed) var(--ease),
+    box-shadow var(--speed) var(--ease),
+    color var(--speed) var(--ease);
+}
+
+.btn i {
+  font-size: 19px;
+  line-height: 1;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--surface-3);
+  border-color: var(--border-2);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn.primary {
+  border-color: transparent;
+  background: var(--accent-gradient);
+  color: var(--on-accent);
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: var(--accent-gradient);
+  box-shadow: var(--shadow-glow);
+}
+
+.btn.danger {
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.btn.danger:hover:not(:disabled) {
+  background: var(--danger);
+  color: #fff;
+  box-shadow: 0 8px 24px var(--danger-glow);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chip i {
+  font-size: 14px;
+}
+
+.chip.success {
+  border-color: var(--success-border);
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.chip.accent {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+@media screen and (max-width: 600px) {
+  .param-row {
+    padding: 10px 12px;
+  }
+}

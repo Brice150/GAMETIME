@@ -65,15 +65,6 @@ const details = (patch: Partial<PlayerDetails> = {}): PlayerDetails => ({
       isHost: false,
     },
   ],
-  audit: [
-    {
-      id: 'a1',
-      uid: 'u1',
-      action: 'disablePlayer',
-      target: 'u2',
-      createdAt: '2026-01-01T10:00:00.000Z',
-    },
-  ],
   ...patch,
 });
 
@@ -144,7 +135,6 @@ describe('AdminPlayerComponent', () => {
               review: null,
               errors: [],
               rooms: [],
-              audit: [],
               account: {
                 ...details().account,
                 disabled: true,

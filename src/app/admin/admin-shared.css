@@ -395,16 +395,18 @@ tfoot td {
   color: var(--text-3);
 }
 
+/* Les messages sous les champs sont masques globalement : l'ecart entre
+   champs doit donc venir d'ici, sinon ils se touchent. */
 .form {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 12px;
 }
 
 .form-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-  gap: 0 12px;
+  gap: 12px;
 }
 
 .form-actions {

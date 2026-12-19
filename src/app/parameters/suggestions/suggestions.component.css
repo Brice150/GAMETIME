@@ -1,11 +1,10 @@
 section {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 22px;
-  width: min(820px, 95%);
-  margin: 0 auto;
-  padding: 28px 0 40px;
+  gap: 18px;
+  width: 100%;
   color: var(--text-1);
 }
 
@@ -13,25 +12,46 @@ section {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 22px;
-  border: 1px solid var(--accent-border);
-  border-radius: var(--r-xl);
-  background: linear-gradient(150deg, var(--accent-tint), var(--accent-tint-2));
+  gap: 12px;
   text-align: center;
-}
-
-.intro h2 {
-  margin: 0;
-  font-size: 22px;
 }
 
 .intro p {
   margin: 0;
   max-width: 560px;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--text-2);
+}
+
+.propose {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: none;
+  border-radius: var(--r-pill);
+  background: var(--accent-gradient);
+  color: var(--on-accent);
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: box-shadow var(--speed) var(--ease);
+}
+
+.propose:hover:not(:disabled) {
+  box-shadow: var(--shadow-glow);
+}
+
+.propose:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.propose i {
+  font-size: 19px;
 }
 
 .tabs-wrap {

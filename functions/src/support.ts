@@ -94,7 +94,7 @@ export const notifyTicketAuthor = onDocumentUpdated(
     }
 
     const title = String(after['title'] ?? '');
-    const link = `/suggestions`;
+    const link = '/parametres?rubrique=badges';
 
     if (before['status'] !== after['status']) {
       const label = TICKET_STATUS_LABELS[String(after['status'])];
@@ -140,8 +140,14 @@ export const moderateReview = onDocumentWritten(
       return;
     }
 
-    const wasPending = event.data?.before.data()?.['status'] === 'pending';
-    if (!wasPending) {
+    const before = event.data?.before.data();
+    // L'admin qui retire un avis de l'accueil le remet en attente : ce
+    // n'est pas un nouvel avis a relire.
+    const rewritten =
+      !before ||
+      before['comment'] !== after['comment'] ||
+      before['rating'] !== after['rating'];
+    if (before?.['status'] !== 'pending' && rewritten) {
       await notifyAdmin(
         `Nouvel avis ${after['rating']}/5 à relire`,
         '/admin/support/avis',

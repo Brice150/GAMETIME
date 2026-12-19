@@ -35,3 +35,15 @@ section .content mat-form-field {
   font-size: 14px;
   color: var(--danger) !important;
 }
+
+.note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
+  text-align: center;
+}
+
+mat-form-field[hidden] {
+  display: none;
+}

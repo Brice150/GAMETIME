@@ -21,7 +21,6 @@ import { PlayerService } from '../core/services/player.service';
 import { ToastrHelperService } from '../core/services/toastr-helper.service';
 import { UserService } from '../core/services/user.service';
 import { LegalFooterComponent } from '../shared/components/legal-footer/legal-footer.component';
-import { ThemeToggleComponent } from '../shared/components/theme-toggle/theme-toggle.component';
 import { WelcomeReviewsComponent } from './welcome-reviews/welcome-reviews.component';
 import { CountUpDirective } from './motions/count-up.directive';
 import { MotionGridComponent } from './motions/motion-grid/motion-grid.component';
@@ -38,7 +37,6 @@ import { MotionVoteComponent } from './motions/motion-vote/motion-vote.component
     CommonModule,
     MatProgressSpinnerModule,
     RouterLink,
-    ThemeToggleComponent,
     LegalFooterComponent,
     CountUpDirective,
     MotionRaceComponent,

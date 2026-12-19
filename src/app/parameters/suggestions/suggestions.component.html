@@ -1,16 +1,19 @@
 <section>
-  <div class="intro gt-rise">
-    <h2>Vos idées font Game Time</h2>
+  <div class="intro">
     <p>
       Proposez un jeu, une amélioration ou signalez un bug, puis votez pour les
-      idées des autres joueurs : les plus demandées passent en premier.
+      idées des autres joueurs : les plus demandées passent en premier. Chaque
+      idée est relue par l’équipe avant d’être soumise au vote.
     </p>
-    <div class="button-container">
-      <button type="button" [disabled]="sending()" (click)="propose()">
-        <i class="bx bxs-bulb"></i>
-        <span class="text">Proposer une idée</span>
-      </button>
-    </div>
+    <button
+      type="button"
+      class="propose"
+      [disabled]="sending()"
+      (click)="propose()"
+    >
+      <i class="bx bx-plus" aria-hidden="true"></i>
+      <span>Proposer une idée</span>
+    </button>
   </div>
 
   <div class="tabs-wrap">

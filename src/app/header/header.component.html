@@ -26,7 +26,7 @@
           class="nav-link"
           [routerLink]="link.path"
           routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: link.exact }"
+          [routerLinkActiveOptions]="matchOptions(link)"
           ariaCurrentWhenActive="page"
           [title]="link.label"
         >
@@ -49,7 +49,13 @@
         </div>
       }
 
-      <div class="profile">
+      <a
+        class="profile"
+        routerLink="/parametres"
+        [queryParams]="profileQuery"
+        title="Mon profil"
+        aria-label="Mon profil : nom et avatar"
+      >
         <span class="avatar" aria-hidden="true">{{
           player().animal || '🎮'
         }}</span>
@@ -57,7 +63,7 @@
           <span class="profile-name">{{ player().username }}</span>
           <span class="profile-role">{{ roleLabel() }}</span>
         </span>
-      </div>
+      </a>
       <button
         type="button"
         class="icon-button logout"
@@ -102,13 +108,21 @@
   [attr.inert]="drawerOpen() ? null : ''"
 >
   <div class="drawer-head">
-    <span class="avatar large" aria-hidden="true">{{
-      player().animal || '🎮'
-    }}</span>
-    <span class="profile-text">
-      <span class="profile-name">{{ player().username }}</span>
-      <span class="profile-role">{{ roleLabel() }}</span>
-    </span>
+    <a
+      class="drawer-profile"
+      routerLink="/parametres"
+      [queryParams]="profileQuery"
+      title="Mon profil"
+      (click)="closeDrawer()"
+    >
+      <span class="avatar large" aria-hidden="true">{{
+        player().animal || '🎮'
+      }}</span>
+      <span class="profile-text">
+        <span class="profile-name">{{ player().username }}</span>
+        <span class="profile-role">{{ roleLabel() }}</span>
+      </span>
+    </a>
     <button
       type="button"
       class="icon-button close"
@@ -126,7 +140,7 @@
         class="drawer-link"
         [routerLink]="link.path"
         routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: link.exact }"
+        [routerLinkActiveOptions]="matchOptions(link)"
         ariaCurrentWhenActive="page"
         (click)="closeDrawer()"
       >

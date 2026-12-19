@@ -20,6 +20,12 @@ import { ToastrHelperService } from '../../core/services/toastr-helper.service';
 import { ConfirmationDialogComponent } from '../../shared/components/confirmation-dialog/confirmation-dialog.component';
 import { since } from '../admin-format';
 
+const REVIEW_STATUS_TOASTS: Record<ReviewStatus, string> = {
+  published: 'Avis publié sur l’accueil',
+  pending: 'Avis retiré de l’accueil',
+  rejected: 'Avis écarté',
+};
+
 @Component({
   selector: 'app-admin-reviews',
   imports: [RouterLink],
@@ -84,11 +90,7 @@ export class AdminReviewsComponent {
       .setReviewStatus(review.userId, status)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () =>
-          this.toastr.info(
-            status === 'published' ? 'Avis publié' : 'Avis refusé',
-            'Avis',
-          ),
+        next: () => this.toastr.info(REVIEW_STATUS_TOASTS[status], 'Avis'),
         error: (error) => this.toastr.handleError(error, true),
       });
   }

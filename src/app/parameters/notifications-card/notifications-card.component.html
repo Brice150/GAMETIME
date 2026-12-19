@@ -1,13 +1,15 @@
 <div class="notifications">
-  <h2>Notifications</h2>
-
   @if (isSupported && !isBlocked) {
     <mat-slide-toggle
       [checked]="enabled()"
       [disabled]="busy()"
       (change)="toggle($event.checked)"
     >
-      M'avertir des invitations
+      {{
+        isAdmin()
+          ? 'M’avertir des erreurs, suggestions et avis'
+          : 'M’avertir des invitations'
+      }}
     </mat-slide-toggle>
   }
 
@@ -28,7 +30,10 @@
       Vous serez averti quand l'onglet Game Time est ouvert en arrière-plan. Ce
       navigateur ne gère pas les notifications application fermée.
     } @else if (enabled()) {
-      Vous serez averti d'une invitation même application fermée.
+      Vous serez averti même application fermée.
+    } @else if (isAdmin()) {
+      Soyez averti d’une nouvelle erreur, d’une suggestion ou d’un avis à
+      relire.
     } @else {
       Soyez averti quand un ami vous invite dans une room.
     }

@@ -1,112 +1,100 @@
-<section>
-  @if (!loading()) {
-    <div class="gt-tabs">
-      <button
-        type="button"
-        [class.active]="tab() === 'compte'"
-        (click)="tab.set('compte')"
-        title="Compte"
-      >
-        <i class="bx bxs-user"></i>
-        <span>Compte</span>
-      </button>
-      <button
-        type="button"
-        [class.active]="tab() === 'amis'"
-        (click)="tab.set('amis')"
-        title="Amis"
-      >
-        <i class="bx bxs-group"></i>
-        <span>Amis</span>
-        @if (pendingRequestsNumber) {
-          <span class="tab-badge">{{ pendingRequestsNumber }}</span>
+@if (player(); as player) {
+  <section class="parameters">
+    <div class="identity gt-rise">
+      <span class="avatar" aria-hidden="true">{{ player.animal || '🎮' }}</span>
+      <div class="identity-text">
+        <span class="identity-name">{{ player.username }}</span>
+        <span class="identity-meta">{{ email() }}</span>
+      </div>
+      <div class="identity-badges">
+        @if (isAdmin()) {
+          <span class="chip accent">
+            <i class="bx bxs-shield" aria-hidden="true"></i>
+            Administrateur
+          </span>
+        } @else {
+          @if (isGuest()) {
+            <span class="chip">
+              <i class="bx bxs-user-x" aria-hidden="true"></i>
+              Invité
+            </span>
+          }
+          @for (badge of earnedBadges(); track badge.key) {
+            <span class="chip accent" [title]="badge.detail">
+              <i class="bx {{ badge.icon }}" aria-hidden="true"></i>
+              {{ badge.label }}
+            </span>
+          }
         }
-      </button>
+      </div>
     </div>
-    @if (tab() === 'compte') {
-      <div class="content">
-        @if (isTemporaryAccount()) {
-          <div class="temporary-account-container welcome-auth">
-            <h3>Compte temporaire</h3>
-            <p>
-              Votre compte est actuellement en mode invité. Liez-le avec Google
-              ou GitHub pour conserver votre progression sur un compte
-              permanent.
-            </p>
-            <div class="link-buttons auth-buttons">
-              <button
-                type="button"
-                class="google"
-                (click)="linkTemporaryWithGoogle()"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 48 48"
-                  width="30px"
-                  height="30px"
-                  aria-hidden="true"
-                >
-                  <path
-                    fill="#EA4335"
-                    d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
-                  />
-                  <path
-                    fill="#4285F4"
-                    d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-                  />
-                  <path fill="none" d="M0 0h48v48H0z" />
-                </svg>
-                <span class="text">Lier avec Google</span>
-              </button>
-              <button
-                type="button"
-                class="github"
-                (click)="linkTemporaryWithGithub()"
-              >
-                <i class="bx bxl-github"></i>
-                <span class="text">Lier avec GitHub</span>
-              </button>
-            </div>
-          </div>
-        }
-        @if (playerService.currentPlayerSig(); as player) {
-          <app-user
-            [player]="player"
-            (updateEvent)="openUserDialog()"
-          ></app-user>
-        }
-        <app-theme-card></app-theme-card>
-        <app-notifications-card></app-notifications-card>
-        <app-review-card></app-review-card>
-        <app-privacy-card></app-privacy-card>
-        <div class="button-container">
+
+    @let active = activeSection();
+    <div class="settings">
+      <nav class="settings-nav" aria-label="Rubriques des paramètres">
+        @for (section of sections(); track section.key) {
           <button
             type="button"
-            (click)="openDialog()"
-            title="Supprimer mon compte"
-            class="delete"
+            class="settings-item"
+            [class.active]="section.key === active.key"
+            [attr.aria-current]="section.key === active.key ? 'page' : null"
+            (click)="selectSection(section.key)"
           >
-            <i class="bx bxs-trash"></i>
-            <span class="text">Supprimer mon compte</span>
+            <i class="bx {{ section.icon }}" aria-hidden="true"></i>
+            <span class="settings-label">{{ section.title }}</span>
+            @if (section.alert) {
+              <span
+                class="settings-alert"
+                [attr.aria-label]="section.alert + ' en attente'"
+                >{{ section.alert }}</span
+              >
+            } @else if (section.count) {
+              <span class="settings-count">{{ section.count }}</span>
+            }
           </button>
-        </div>
+        }
+      </nav>
+
+      <div class="settings-content">
+        <h2 class="settings-title">
+          <span class="settings-title-icon" aria-hidden="true">
+            <i class="bx {{ active.icon }}"></i>
+          </span>
+          {{ active.title }}
+        </h2>
+
+        @switch (active.key) {
+          @case ('application') {
+            <app-application-card></app-application-card>
+          }
+          @case ('transfert') {
+            <app-transfer-card></app-transfer-card>
+          }
+          @case ('profil') {
+            <app-profile-card [player]="player"></app-profile-card>
+          }
+          @case ('compte') {
+            <app-account-card></app-account-card>
+          }
+          @case ('apparence') {
+            <app-theme-card></app-theme-card>
+          }
+          @case ('notifications') {
+            <app-notifications-card></app-notifications-card>
+          }
+          @case ('amis') {
+            <app-friends></app-friends>
+          }
+          @case ('badges') {
+            <app-badges-card></app-badges-card>
+          }
+          @case ('sauvegarde') {
+            <app-backup-card></app-backup-card>
+          }
+        }
       </div>
-    }
-    @if (tab() === 'amis') {
-      <div class="content">
-        <app-friends></app-friends>
-      </div>
-    }
-  }
-</section>
-@if (loading()) {
+    </div>
+  </section>
+} @else {
   <mat-spinner></mat-spinner>
 }

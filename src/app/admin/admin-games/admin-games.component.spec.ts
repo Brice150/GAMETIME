@@ -129,60 +129,6 @@ describe('AdminGamesComponent', () => {
         'vide',
       ]);
     });
-
-    it('classe les joueurs par medailles puis par pseudo', async () => {
-      const component = await build();
-
-      const sorted = component.sortPlayers([
-        buildPlayer({ id: 'zoe', username: 'Zoé', stats: [] }),
-        buildPlayer({ id: 'alice', username: 'Alice', stats: [] }),
-        alice,
-        buildPlayer({
-          id: 'sans-stats',
-          username: 'Sans',
-          stats: undefined as never,
-        }),
-        buildPlayer({
-          id: 'stat-vide',
-          username: 'Vide',
-          stats: [{ gameName: 'motus', lastSuccessRetrieved: 0 } as never],
-        }),
-      ]);
-
-      expect(sorted.map((player) => player.id)).toEqual([
-        'p1',
-        'alice',
-        'sans-stats',
-        'stat-vide',
-        'zoe',
-      ]);
-    });
-  });
-
-  describe('recherche de joueur', () => {
-    it('rend tous les joueurs quand la recherche est vide', async () => {
-      const component = await build(populated());
-
-      expect(component.filteredPlayers().length).toBe(2);
-    });
-
-    it('filtre sur le pseudo, sans casse ni accent', async () => {
-      const component = await build(populated());
-
-      component.playerSearchControl.setValue('  ALI ');
-
-      expect(component.filteredPlayers().map((player) => player.id)).toEqual([
-        'p1',
-      ]);
-    });
-
-    it('accepte une recherche remise a zero', async () => {
-      const component = await build(populated());
-
-      component.playerSearchControl.setValue(null);
-
-      expect(component.filteredPlayers().length).toBe(2);
-    });
   });
 
   describe('suppression de room', () => {
@@ -284,45 +230,6 @@ describe('AdminGamesComponent', () => {
     });
   });
 
-  describe('modification d un joueur', () => {
-    it('enregistre la fiche renvoyee par la fenetre', async () => {
-      const component = await build(populated());
-      stubDialog(component, { ...bob, username: 'Bobby' });
-      const update = vi.spyOn(component.playerService, 'updatePlayer');
-      const info = vi.spyOn(component.toastrHelper, 'info');
-
-      component.openUserDialog(bob);
-
-      expect(update).toHaveBeenCalledWith(
-        expect.objectContaining({ username: 'Bobby' }),
-      );
-      expect(info).toHaveBeenCalledWith('Joueur modifié', 'Joueur');
-    });
-
-    it('ne modifie rien quand la fenetre est fermee', async () => {
-      const component = await build(populated());
-      stubDialog(component, null);
-      const update = vi.spyOn(component.playerService, 'updatePlayer');
-
-      component.openUserDialog(bob);
-
-      expect(update).not.toHaveBeenCalled();
-    });
-
-    it('signale un refus de modification', async () => {
-      const component = await build(populated());
-      stubDialog(component, bob);
-      vi.spyOn(component.playerService, 'updatePlayer').mockReturnValue(
-        throwError(() => new Error('refus')),
-      );
-      const handleError = vi.spyOn(component.toastrHelper, 'handleError');
-
-      component.openUserDialog(bob);
-
-      expect(handleError).toHaveBeenCalled();
-    });
-  });
-
   it('rejoint une room comme n importe quel joueur', async () => {
     const component = await build(populated());
     const newGame = vi.spyOn(component.localStorageService, 'newGame');
@@ -334,21 +241,5 @@ describe('AdminGamesComponent', () => {
 
     expect(newGame).toHaveBeenCalledWith('r1');
     expect(navigate).toHaveBeenCalledWith(['/room', 'r1']);
-  });
-
-  it('annonce l absence de resultat de recherche', async () => {
-    await TestBed.configureTestingModule({
-      imports: [AdminGamesComponent],
-      providers: appTestProviders(populated()),
-    }).compileComponents();
-
-    const fixture = TestBed.createComponent(AdminGamesComponent);
-    fixture.detectChanges();
-    fixture.componentInstance.playerSearchControl.setValue('personne');
-    fixture.detectChanges();
-
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'Aucun joueur trouvé',
-    );
   });
 });

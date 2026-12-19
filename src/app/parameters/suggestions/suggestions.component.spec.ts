@@ -5,12 +5,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   appTestProviders,
   overrideProvider as override,
-} from '../../testing/test-providers';
-import { Ticket } from '../core/interfaces/support';
-import { AnalyticsService } from '../core/services/analytics.service';
-import { SupportService } from '../core/services/support.service';
-import { PlayerService } from '../core/services/player.service';
-import { ToastrHelperService } from '../core/services/toastr-helper.service';
+} from '../../../testing/test-providers';
+import { Ticket } from '../../core/interfaces/support';
+import { AnalyticsService } from '../../core/services/analytics.service';
+import { SupportService } from '../../core/services/support.service';
+import { PlayerService } from '../../core/services/player.service';
+import { ToastrHelperService } from '../../core/services/toastr-helper.service';
 import { SuggestionsComponent } from './suggestions.component';
 
 const ticket = (patch: Partial<Ticket>): Ticket => ({

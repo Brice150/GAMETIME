@@ -1,0 +1,86 @@
+<div class="param-card">
+  <p class="param-text">
+    Ce que voient les joueurs connectés : rien de particulier, une annonce en
+    haut de page, ou un écran de maintenance qui met le jeu en pause.
+  </p>
+
+  <div class="gt-tabs modes" role="radiogroup" aria-label="Affichage">
+    @for (option of modes; track option.value) {
+      <button
+        type="button"
+        role="radio"
+        [class.active]="mode() === option.value"
+        [attr.aria-checked]="mode() === option.value"
+        (click)="mode.set(option.value)"
+      >
+        <i class="bx {{ option.icon }}" aria-hidden="true"></i>
+        <span>{{ option.label }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="fields">
+    @switch (mode()) {
+      @case ('banner') {
+        <mat-form-field>
+          <mat-label>Texte de l’annonce</mat-label>
+          <textarea
+            matInput
+            rows="3"
+            [maxlength]="maxLength"
+            [ngModel]="text()"
+            (ngModelChange)="text.set($event)"
+          ></textarea>
+        </mat-form-field>
+        <span class="counter">{{ text().length }} / {{ maxLength }}</span>
+        <mat-form-field>
+          <mat-label>Ton</mat-label>
+          <mat-select [ngModel]="level()" (ngModelChange)="level.set($event)">
+            <mat-option value="info">Information</mat-option>
+            <mat-option value="warning">Avertissement</mat-option>
+            <mat-option value="danger">Alerte</mat-option>
+          </mat-select>
+        </mat-form-field>
+        @if (text().trim()) {
+          <div class="preview {{ level() }}">
+            <i class="bx bxs-info-circle" aria-hidden="true"></i>{{ text() }}
+          </div>
+        }
+      }
+      @case ('maintenance') {
+        <p class="param-text">
+          Le jeu est remplacé par un écran de pause pour tous, sauf pour vous.
+          La page de connexion et les documents légaux restent accessibles.
+        </p>
+        <mat-form-field>
+          <mat-label>Fin prévue (facultatif)</mat-label>
+          <input
+            matInput
+            type="datetime-local"
+            [ngModel]="endsAt()"
+            (ngModelChange)="endsAt.set($event)"
+          />
+        </mat-form-field>
+        <span class="counter">Le jeu rouvre seul à cette heure.</span>
+      }
+      @default {
+        <p class="param-text">Aucune annonce ni maintenance en cours.</p>
+      }
+    }
+  </div>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+  <div class="param-actions">
+    <button
+      type="button"
+      class="btn primary"
+      [disabled]="saving() || !!error()"
+      (click)="save()"
+    >
+      <i class="bx bx-check" aria-hidden="true"></i>
+      <span>Enregistrer</span>
+    </button>
+  </div>
+</div>

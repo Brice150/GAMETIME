@@ -4,7 +4,6 @@ import {
   computed,
   DestroyRef,
   inject,
-  OnInit,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -13,9 +12,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { Router } from '@angular/router';
-import { filter, switchMap } from 'rxjs';
-import { AuditEntry } from '../../core/interfaces/admin';
+import { filter } from 'rxjs';
 import {
   AppConfig,
   AppMode,
@@ -25,7 +22,7 @@ import { AdminApiService } from '../../core/services/admin-api.service';
 import { AppConfigService } from '../../core/services/app-config.service';
 import { ToastrHelperService } from '../../core/services/toastr-helper.service';
 import { ConfirmationDialogComponent } from '../../shared/components/confirmation-dialog/confirmation-dialog.component';
-import { auditLabel, callableMessage, dateTime } from '../admin-format';
+import { callableMessage } from '../../admin/admin-format';
 
 export const BANNER_MAX_LENGTH = 280;
 
@@ -55,24 +52,27 @@ export function buildAppConfig(
 }
 
 @Component({
-  selector: 'app-admin-system',
+  selector: 'app-application-card',
   imports: [FormsModule, MatFormFieldModule, MatInputModule, MatSelectModule],
-  templateUrl: './admin-system.component.html',
-  styleUrls: ['../admin-shared.css', './admin-system.component.css'],
+  templateUrl: './application-card.component.html',
+  styleUrls: ['../param-card.css', './application-card.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AdminSystemComponent implements OnInit {
+export class ApplicationCardComponent {
   private readonly api = inject(AdminApiService);
   private readonly appConfig = inject(AppConfigService);
   private readonly toastr = inject(ToastrHelperService);
-  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   readonly dialog = inject(MatDialog);
 
   readonly maxLength = BANNER_MAX_LENGTH;
-  readonly dateTime = dateTime;
+  readonly modes: { value: AppMode; label: string; icon: string }[] = [
+    { value: 'none', label: 'Normal', icon: 'bx-check-circle' },
+    { value: 'banner', label: 'Annonce', icon: 'bxs-megaphone' },
+    { value: 'maintenance', label: 'Maintenance', icon: 'bxs-wrench' },
+  ];
 
-  private readonly current = this.appConfig.config();
+  private current = this.appConfig.config();
   readonly mode = signal<AppMode>(this.current.mode);
   readonly text = signal(this.current.banner?.text ?? '');
   readonly level = signal<BannerLevel>(this.current.banner?.level ?? 'info');
@@ -93,31 +93,6 @@ export class AdminSystemComponent implements OnInit {
     return null;
   });
 
-  transferEmail = '';
-  readonly transferring = signal(false);
-
-  readonly audit = signal<AuditEntry[]>([]);
-
-  ngOnInit(): void {
-    this.loadAudit();
-  }
-
-  loadAudit(): void {
-    this.api
-      .audit(50)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (entries) => this.audit.set(entries),
-        error: (error) => this.toastr.handleError(error),
-      });
-  }
-
-  readonly auditLabel = auditLabel;
-
-  iso(value: string | undefined): string {
-    return value ? dateTime(Date.parse(value)) : '—';
-  }
-
   save(): void {
     if (this.error()) {
       return;
@@ -137,8 +112,8 @@ export class AdminSystemComponent implements OnInit {
           next: () => {
             this.saving.set(false);
             this.appConfig.set(config);
-            this.toastr.info('Configuration enregistrée', 'Système');
-            this.loadAudit();
+            this.current = config;
+            this.toastr.info('Configuration enregistrée', 'Application');
           },
           error: (error) => {
             this.saving.set(false);
@@ -158,39 +133,5 @@ export class AdminSystemComponent implements OnInit {
       .afterClosed()
       .pipe(filter((ok: boolean) => ok))
       .subscribe(() => run());
-  }
-
-  transfer(): void {
-    const email = this.transferEmail.trim();
-    if (!email) {
-      return;
-    }
-    this.dialog
-      .open(ConfirmationDialogComponent, {
-        data: `donner les droits admin à ${email} et perdre les vôtres`,
-      })
-      .afterClosed()
-      .pipe(
-        filter((ok: boolean) => ok),
-        switchMap(() => {
-          this.transferring.set(true);
-          return this.api.transferAdmin(email);
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: (result) => {
-          this.transferring.set(false);
-          this.toastr.info(
-            `Droits transférés à ${result.email}. Reconnectez-vous.`,
-            'Système',
-          );
-          void this.router.navigate(['/accueil']);
-        },
-        error: (error) => {
-          this.transferring.set(false);
-          this.toastr.error(callableMessage(error));
-        },
-      });
   }
 }

@@ -114,7 +114,7 @@ export const adminPlayerDetails = onCall(async (request) => {
     throw new HttpsError('not-found', 'Compte introuvable');
   });
 
-  const [players, acquisition, tickets, review, errors, rooms, auditLog] =
+  const [players, acquisition, tickets, review, errors, rooms] =
     await Promise.all([
       db.collection('players').where('userId', '==', uid).limit(1).get(),
       db.doc(`acquisitions/${uid}`).get(),
@@ -124,7 +124,6 @@ export const adminPlayerDetails = onCall(async (request) => {
       // peu de documents.
       db.collection('errors').where('userId', '==', uid).limit(200).get(),
       db.collection('rooms').where('playerIds', 'array-contains', uid).get(),
-      db.collection('adminAudit').where('target', '==', uid).limit(200).get(),
     ]);
 
   const player = players.docs[0];
@@ -180,7 +179,6 @@ export const adminPlayerDetails = onCall(async (request) => {
       isStarted: doc.get('isStarted') === true,
       isHost: doc.get('userId') === uid,
     })),
-    audit: newestFirst(auditLog.docs).slice(0, 20),
   };
 });
 

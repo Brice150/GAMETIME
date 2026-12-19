@@ -1,46 +1,57 @@
-<div class="privacy">
-  <h2>Confidentialité</h2>
+<div class="param-card">
+  <h3 class="param-subtitle">Confidentialité</h3>
 
-  <mat-slide-toggle
-    [checked]="shareActivity()"
-    (change)="toggle($event.checked)"
-  >
-    Montrer à mes amis que je joue
-  </mat-slide-toggle>
-
-  <p class="hint">
-    @if (shareActivity()) {
-      Vos amis voient que vous êtes dans une salle et peuvent vous y rejoindre
-      depuis leur liste d'amis.
-    } @else {
-      Personne ne voit vos parties. Vous restez joignable par une invitation, le
-      code ou le lien de la salle.
+  <div class="param-rows">
+    @if (!isAdmin()) {
+      <div class="param-row">
+        <span class="param-row-text">
+          <span class="param-row-label">Montrer à mes amis que je joue</span>
+          <span class="param-row-hint">
+            @if (shareActivity()) {
+              Vos amis voient que vous êtes dans une room et peuvent vous y
+              rejoindre depuis leur liste d’amis.
+            } @else {
+              Personne ne voit vos parties. Vous restez joignable par une
+              invitation, le code ou le lien de la room.
+            }
+          </span>
+        </span>
+        <mat-slide-toggle
+          aria-label="Montrer à mes amis que je joue"
+          [checked]="shareActivity()"
+          (change)="toggle($event.checked)"
+        ></mat-slide-toggle>
+      </div>
     }
-  </p>
-
-  <div class="data">
-    <button
-      type="button"
-      class="data-button"
-      (click)="exportData()"
-      [disabled]="exporting()"
-      title="Télécharger mes données"
-    >
-      <i class="bx bxs-download" aria-hidden="true"></i>
-      <span>
-        {{ exporting() ? 'Préparation…' : 'Télécharger mes données' }}
-      </span>
-    </button>
     @if (consent.required()) {
-      <button
-        type="button"
-        class="data-button"
-        (click)="consent.openPreferences()"
-        title="Gérer les cookies"
-      >
-        <i class="bx bxs-cookie" aria-hidden="true"></i>
-        <span>Gérer les cookies</span>
-      </button>
+      <div class="param-row">
+        <span class="param-row-text">
+          <span class="param-row-label">Cookies</span>
+          <span class="param-row-hint"
+            >Mesure d’audience et publicité, modifiables à tout moment.</span
+          >
+        </span>
+        <button
+          type="button"
+          class="btn"
+          (click)="consent.openPreferences()"
+          title="Gérer les cookies"
+        >
+          <i class="bx bxs-cookie" aria-hidden="true"></i>
+          <span>Gérer</span>
+        </button>
+      </div>
+    }
+    @if (!isAdmin()) {
+      <div class="param-row">
+        <span class="param-row-text">
+          <span class="param-row-label">Vos données</span>
+          <span class="param-row-hint"
+            >Téléchargez une copie complète de votre compte depuis la rubrique
+            Sauvegarde des données.</span
+          >
+        </span>
+      </div>
     }
   </div>
 

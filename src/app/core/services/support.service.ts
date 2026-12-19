@@ -69,6 +69,15 @@ export class SupportService {
     );
   }
 
+  /** Toutes les suggestions d'un joueur, quel que soit leur statut. */
+  myTickets(uid: string): Observable<Ticket[]> {
+    return (
+      collectionData(
+        query(this.tickets, where('userId', '==', uid)),
+      ) as Observable<Ticket[]>
+    ).pipe(map((tickets) => [...tickets].sort(byVotesThenDate)));
+  }
+
   allTickets(): Observable<Ticket[]> {
     return (collectionData(this.tickets) as Observable<Ticket[]>).pipe(
       map((tickets) => [...tickets].sort(byVotesThenDate)),

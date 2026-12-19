@@ -16,12 +16,12 @@ import {
   TICKET_TYPES,
   TicketStatus,
   VOTABLE_STATUSES,
-} from '../core/interfaces/support';
-import { AnalyticsService } from '../core/services/analytics.service';
-import { PlayerService } from '../core/services/player.service';
-import { SupportService } from '../core/services/support.service';
-import { ToastrHelperService } from '../core/services/toastr-helper.service';
-import { ConfirmationDialogComponent } from '../shared/components/confirmation-dialog/confirmation-dialog.component';
+} from '../../core/interfaces/support';
+import { AnalyticsService } from '../../core/services/analytics.service';
+import { PlayerService } from '../../core/services/player.service';
+import { SupportService } from '../../core/services/support.service';
+import { ToastrHelperService } from '../../core/services/toastr-helper.service';
+import { ConfirmationDialogComponent } from '../../shared/components/confirmation-dialog/confirmation-dialog.component';
 import {
   SuggestionDialogComponent,
   SuggestionDraft,
