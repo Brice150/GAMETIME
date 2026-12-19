@@ -279,6 +279,10 @@ export function appTestProviders(
         publishedReviews: () => of([]),
         allReviews: () => of([]),
         setReviewStatus: () => of(undefined),
+        sendContactMessage: () => of({ id: 'm1' }),
+        allMessages: () => of([]),
+        setMessageStatus: () => of(undefined),
+        deleteMessage: () => of(undefined),
       },
     },
     {

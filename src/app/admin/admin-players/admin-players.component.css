@@ -1,3 +1,11 @@
+/* Les champs prennent la place laissee par le titre, alignes a droite :
+   sans cela, la largeur en pourcentage de la recherche faussait le calcul
+   et renvoyait le tri a la ligne. */
+.block-head .tools {
+  flex: 1;
+  justify-content: flex-end;
+}
+
 .tools .search {
   width: min(260px, 100%);
 }
@@ -49,8 +57,50 @@
   gap: 24px;
 }
 
+/* Onglets a gauche, Actualiser en haut a droite de la page. */
+.view-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.view-bar .refresh {
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .view-bar .refresh {
+    width: 36px;
+    padding: 0;
+  }
+
+  .view-bar .refresh span {
+    display: none;
+  }
+}
+
 .view-tabs {
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
+}
+
+/* Sur telephone, les champs passent sous le titre, sur toute la largeur. */
+@media (max-width: 700px) {
+  .block-head .tools {
+    flex-basis: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tools .search {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .tools .select {
+    width: 100%;
+  }
 }

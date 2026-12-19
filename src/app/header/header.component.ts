@@ -61,7 +61,7 @@ export class HeaderComponent implements OnInit {
   /** Le compte admin ne joue pas : son entete ne mene qu'a l'administration. */
   readonly isAdmin = computed(() => !!this.player().isAdmin);
 
-  /** Suggestions et avis qui attendent une decision de l'admin. */
+  /** Suggestions, avis et messages qui attendent l'admin. */
   readonly pendingSupport = toSignal(
     toObservable(this.isAdmin).pipe(
       switchMap((admin) =>
@@ -69,13 +69,15 @@ export class HeaderComponent implements OnInit {
           ? combineLatest([
               this.support.allTickets(),
               this.support.allReviews(),
+              this.support.allMessages(),
             ]).pipe(
               map(
-                ([tickets, reviews]) =>
+                ([tickets, reviews, messages]) =>
                   tickets.filter((ticket) => ticket.status === 'pending')
                     .length +
                   reviews.filter((review) => review.status === 'pending')
-                    .length,
+                    .length +
+                  messages.filter((message) => message.status === 'new').length,
               ),
               catchError(() => of(0)),
             )

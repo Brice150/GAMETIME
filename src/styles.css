@@ -653,6 +653,14 @@ html {
   fill: var(--accent-bright) !important;
 }
 
+/* Icone en fin de champ (recherche, e-mail...) : decollee du bord et de la
+   couleur d'accent, comme la fleche des listes deroulantes. */
+.mat-mdc-form-field-icon-suffix > i.bx {
+  padding: 0 14px 0 4px;
+  font-size: 20px;
+  color: var(--accent-bright);
+}
+
 .mat-mdc-select-panel,
 .mat-mdc-autocomplete-panel {
   background-color: var(--surface-solid) !important;

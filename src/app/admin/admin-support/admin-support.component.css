@@ -42,3 +42,25 @@
 router-outlet + * {
   width: 100%;
 }
+
+/* Trois onglets sur telephone : ils se partagent la largeur, sans
+   defilement qui cacherait le dernier. */
+@media (max-width: 520px) {
+  .gt-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .gt-tabs a {
+    justify-content: center;
+    gap: 6px;
+    padding: 0 6px;
+    font-size: 14px;
+  }
+
+  .gt-tabs a i {
+    font-size: 18px;
+  }
+}

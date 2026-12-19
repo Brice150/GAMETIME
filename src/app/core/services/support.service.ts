@@ -17,6 +17,8 @@ import {
 import { Functions, httpsCallable } from '@angular/fire/functions';
 import { combineLatest, from, map, Observable } from 'rxjs';
 import {
+  ContactMessage,
+  ContactMessageStatus,
   Review,
   ReviewStatus,
   Ticket,
@@ -47,6 +49,7 @@ export class SupportService {
   private readonly functions = inject(Functions);
   private readonly tickets = collection(this.firestore, 'tickets');
   private readonly reviews = collection(this.firestore, 'reviews');
+  private readonly messages = collection(this.firestore, 'contactMessages');
 
   /**
    * Suggestions visibles d'un joueur : celles publiees par l'admin, et les
@@ -181,5 +184,35 @@ export class SupportService {
         publishedAt: status === 'published' ? now : null,
       }),
     );
+  }
+
+  /** Ouvert sans compte : la fonction range le message et previent l'admin. */
+  sendContactMessage(message: {
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+  }): Observable<{ id: string }> {
+    return from(
+      httpsCallable(this.functions, 'sendContactMessage')(message),
+    ).pipe(map((result) => result.data as { id: string }));
+  }
+
+  allMessages(): Observable<ContactMessage[]> {
+    return (collectionData(this.messages) as Observable<ContactMessage[]>).pipe(
+      map((messages) =>
+        [...messages].sort((a, b) => b.createdAt - a.createdAt),
+      ),
+    );
+  }
+
+  setMessageStatus(id: string, status: ContactMessageStatus): Observable<void> {
+    return from(
+      updateDoc(doc(this.messages, id), { status, updatedAt: Date.now() }),
+    );
+  }
+
+  deleteMessage(id: string): Observable<void> {
+    return from(deleteDoc(doc(this.messages, id)));
   }
 }

@@ -1,0 +1,88 @@
+<div class="page">
+  <div class="block-head">
+    <h2><i class="bx bxs-envelope"></i>Messages</h2>
+    <div class="gt-tabs" role="tablist" aria-label="Statut">
+      @for (item of filters; track item) {
+        <button
+          type="button"
+          [class.active]="status() === item"
+          (click)="status.set(item)"
+        >
+          {{ statusLabels[item] }}
+          @if (counts()[item]) {
+            <span class="chip">{{ counts()[item] }}</span>
+          }
+        </button>
+      }
+    </div>
+  </div>
+  <p class="block-intro">
+    Messages laissés depuis la page Contact, avec ou sans compte. Répondez par
+    e-mail, puis classez le message.
+  </p>
+
+  @if (!loaded()) {
+    <p class="empty">Chargement…</p>
+  } @else {
+    <div class="messages">
+      @for (message of visible(); track message.id) {
+        <article class="panel message gt-rise">
+          <header>
+            <span class="subject">{{ message.subject }}</span>
+            <span class="muted">{{ since(message.createdAt) }}</span>
+          </header>
+          <div class="from">
+            @if (message.userId) {
+              <a
+                class="name"
+                [routerLink]="['/admin/joueurs', message.userId]"
+                title="Voir la fiche du joueur"
+                >{{ message.name }}</a
+              >
+            } @else {
+              <span class="name">{{ message.name }}</span>
+            }
+            <button
+              type="button"
+              class="email"
+              title="Copier l’adresse"
+              (click)="copyEmail(message)"
+            >
+              <i class="bx bx-copy" aria-hidden="true"></i>{{ message.email }}
+            </button>
+          </div>
+          <p class="text">{{ message.message }}</p>
+          <footer>
+            <a class="pill accent" [href]="replyLink(message)">
+              <i class="bx bxs-send"></i>Répondre
+            </a>
+            @if (message.status === 'new') {
+              <button
+                type="button"
+                class="pill"
+                (click)="setStatus(message, 'done')"
+              >
+                <i class="bx bx-check"></i>Classer
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="pill"
+                (click)="setStatus(message, 'new')"
+              >
+                <i class="bx bx-envelope"></i>À traiter
+              </button>
+            }
+            <button type="button" class="pill danger" (click)="remove(message)">
+              <i class="bx bxs-trash"></i>Supprimer
+            </button>
+          </footer>
+        </article>
+      } @empty {
+        <p class="empty">
+          Aucun message {{ status() === 'new' ? 'à traiter' : 'traité' }}
+        </p>
+      }
+    </div>
+  }
+</div>

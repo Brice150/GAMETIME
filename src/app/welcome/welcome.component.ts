@@ -10,7 +10,6 @@ import {
   viewChildren,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { getEntreprise } from '../../assets/data/entreprise';
 import { LetterTilesComponent } from '../shared/components/letter-tiles/letter-tiles.component';
 import { PublicFooterComponent } from '../shared/components/public-footer/public-footer.component';
 import { PublicTopbarComponent } from '../shared/components/public-topbar/public-topbar.component';
@@ -190,7 +189,6 @@ export class WelcomeComponent implements AfterViewInit {
   readonly games = SHOWCASE_GAMES;
   readonly steps = WELCOME_STEPS;
   readonly faq = FAQ_ENTRIES;
-  readonly contactEmail = getEntreprise().email;
   readonly showScrollTop = signal(false);
 
   // Tous les blocs qui apparaissent au defilement : bandeau de chiffres,

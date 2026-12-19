@@ -8,16 +8,6 @@
   align-items: flex-start;
 }
 
-/* 90 colonnes tiennent dans un ecran de telephone : elles s'affinent au
-   lieu d'imposer leur largeur minimale. */
-.columns {
-  gap: clamp(1px, 0.35vw, 3px);
-}
-
-.columns .col {
-  min-width: 0;
-}
-
 @media (max-width: 700px) {
   .panel {
     padding: 14px;

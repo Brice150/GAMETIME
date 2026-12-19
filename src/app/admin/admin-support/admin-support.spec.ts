@@ -8,9 +8,10 @@ import {
   appTestProviders,
   overrideProvider as override,
 } from '../../../testing/test-providers';
-import { Review, Ticket } from '../../core/interfaces/support';
+import { ContactMessage, Review, Ticket } from '../../core/interfaces/support';
 import { SupportService } from '../../core/services/support.service';
 import { ToastrHelperService } from '../../core/services/toastr-helper.service';
+import { AdminMessagesComponent } from './admin-messages.component';
 import { AdminReviewsComponent } from './admin-reviews.component';
 import { AdminSupportComponent } from './admin-support.component';
 import { AdminTicketDialogComponent } from './admin-ticket-dialog.component';
@@ -41,6 +42,19 @@ const review = (patch: Partial<Review> = {}): Review => ({
   status: 'pending',
   createdAt: 1,
   updatedAt: 1,
+  ...patch,
+});
+
+const message = (patch: Partial<ContactMessage> = {}): ContactMessage => ({
+  id: 'm1',
+  userId: null,
+  name: 'Sandy',
+  email: 'sandy@exemple.fr',
+  subject: 'Mon compte',
+  message: 'Je ne retrouve plus mes médailles.',
+  status: 'new',
+  createdAt: 2,
+  updatedAt: 2,
   ...patch,
 });
 
@@ -87,6 +101,18 @@ describe('AdminSupportComponent', () => {
     });
     expect(fixture.componentInstance.pendingTickets()).toBe(1);
     expect(fixture.componentInstance.pendingReviews()).toBe(1);
+  });
+
+  it('compte les messages a traiter', async () => {
+    const fixture = await render(AdminSupportComponent, {
+      allMessages: () =>
+        of([
+          message(),
+          message({ id: 'm2', status: 'done' }),
+          message({ id: 'm3' }),
+        ]),
+    });
+    expect(fixture.componentInstance.newMessages()).toBe(2);
   });
 
   it('reste a zero si la lecture echoue', async () => {
@@ -300,5 +326,68 @@ describe('AdminReviewsComponent', () => {
     answer(page.dialog, true);
     page.remove(review());
     expect(toastr.handleError).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('AdminMessagesComponent', () => {
+  it('filtre par statut et prepare la reponse', async () => {
+    const fixture = await render(AdminMessagesComponent, {
+      allMessages: () =>
+        of([message(), message({ id: 'm2', status: 'done', userId: 'u2' })]),
+    });
+    const page = fixture.componentInstance;
+    expect(page.counts()).toEqual({ new: 1, done: 1 });
+    expect(page.visible().map((item) => item.id)).toEqual(['m1']);
+    expect(page.replyLink(message())).toBe(
+      'mailto:sandy@exemple.fr?subject=Re%3A%20Mon%20compte',
+    );
+    expect(fixture.nativeElement.textContent).toContain('Mon compte');
+    page.status.set('done');
+    fixture.detectChanges();
+    expect(page.visible().map((item) => item.id)).toEqual(['m2']);
+  });
+
+  it('affiche un etat vide et signale une lecture impossible', async () => {
+    const empty = await render(AdminMessagesComponent, {
+      allMessages: () => of([]),
+    });
+    expect(empty.nativeElement.textContent).toContain('Aucun message');
+    TestBed.resetTestingModule();
+
+    const failed = await render(AdminMessagesComponent, {
+      allMessages: () => throwError(() => new Error('refus')),
+    });
+    expect(failed.componentInstance.loaded()).toBe(true);
+    expect(toastr.handleError).toHaveBeenCalled();
+  });
+
+  it('classe, rouvre et supprime un message', async () => {
+    const setStatus = vi.fn(() => of(undefined));
+    const remove = vi.fn(() => of(undefined));
+    const fixture = await render(AdminMessagesComponent, {
+      setMessageStatus: setStatus,
+      deleteMessage: remove,
+    });
+    const page = fixture.componentInstance;
+
+    page.setStatus(message(), 'done');
+    page.setStatus(message(), 'new');
+    expect(setStatus).toHaveBeenCalledWith('m1', 'done');
+    expect(setStatus).toHaveBeenCalledWith('m1', 'new');
+
+    answer(page.dialog, false);
+    page.remove(message());
+    expect(remove).not.toHaveBeenCalled();
+    answer(page.dialog, true);
+    page.remove(message());
+    expect(remove).toHaveBeenCalledWith('m1');
+  });
+
+  it('remonte un echec d ecriture', async () => {
+    const fixture = await render(AdminMessagesComponent, {
+      setMessageStatus: () => throwError(() => new Error('refus')),
+    });
+    fixture.componentInstance.setStatus(message(), 'done');
+    expect(toastr.handleError).toHaveBeenCalledWith(expect.any(Error), true);
   });
 });
