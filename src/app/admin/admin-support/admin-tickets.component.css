@@ -1,10 +1,21 @@
+.page {
+  min-width: 0;
+}
+
+/* Une colonne par statut, qui defile a l'horizontale : sur telephone,
+   chaque colonne prend presque tout l'ecran et s'aimante au defilement. */
 .board {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(250px, 1fr);
+  grid-auto-columns: minmax(min(250px, 85%), 1fr);
   gap: 12px;
   overflow-x: auto;
   padding-bottom: 8px;
+  scroll-snap-type: x mandatory;
+}
+
+.column {
+  scroll-snap-align: start;
 }
 
 .column {
@@ -126,4 +137,22 @@
   font-size: 13px;
   color: var(--text-3);
   text-align: center;
+}
+
+/* Quatre filtres de type : deux par ligne sur telephone. */
+@media (max-width: 700px) {
+  .block-head .gt-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: var(--r-lg);
+  }
+
+  .block-head .gt-tabs button {
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
 }

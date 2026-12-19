@@ -1,8 +1,5 @@
 import { FieldValue } from 'firebase-admin/firestore';
-import { onCall } from 'firebase-functions/v2/https';
-import * as logger from 'firebase-functions/logger';
-import { adminRequest, audit } from './admin/guard';
-import { DAY_MS, db, parisDay } from './shared';
+import { DAY_MS, parisDay } from './shared';
 
 /**
  * Succes : les compteurs qui ne se deduisent pas des medailles. Ils vivent
@@ -63,81 +60,3 @@ export function mergeProgress(
     ]),
   );
 }
-
-interface LegacyStat {
-  gameName: string;
-  medalsNumber?: number;
-  lastSuccessRetrieved?: number;
-}
-
-/**
- * Mise a jour d'une fiche pour les nouveaux succes : les paliers deja
- * recuperes de l'ancien systeme sont oublies (`lastSuccessRetrieved`), les
- * medailles restent intactes, et les compteurs partent de zero. `null` si la
- * fiche est deja a jour.
- */
-export function migratedPlayer(data: {
-  stats?: LegacyStat[];
-  progress?: unknown;
-}): Record<string, unknown> | null {
-  const stats = data.stats ?? [];
-  const legacy = stats.some((stat) => 'lastSuccessRetrieved' in stat);
-  const update: Record<string, unknown> = {};
-
-  if (legacy) {
-    update['stats'] = stats.map((stat) => ({
-      gameName: stat.gameName,
-      medalsNumber: stat.medalsNumber ?? 0,
-    }));
-  }
-  if (!data.progress || typeof data.progress !== 'object') {
-    update['progress'] = {
-      perfectGames: 0,
-      multiplayerGames: 0,
-      streak: 0,
-      bestStreak: 0,
-    };
-  }
-  return Object.keys(update).length ? update : null;
-}
-
-const BATCH_SIZE = 400;
-
-/**
- * Migration ponctuelle vers les nouveaux succes, lancee par l'admin depuis
- * Admin > Santé. Rejouable sans risque : une fiche deja migree est ignoree.
- * A retirer une fois passee en production.
- */
-export const migrateAchievements = onCall(
-  { timeoutSeconds: 540 },
-  async (request) => {
-    const callerUid = await adminRequest(request);
-    const snapshot = await db.collection('players').get();
-    let migrated = 0;
-    let batch = db.batch();
-    let pending = 0;
-
-    for (const playerDoc of snapshot.docs) {
-      const update = migratedPlayer(playerDoc.data());
-      if (!update) {
-        continue;
-      }
-      batch.update(playerDoc.ref, update);
-      migrated++;
-      pending++;
-      if (pending === BATCH_SIZE) {
-        await batch.commit();
-        batch = db.batch();
-        pending = 0;
-      }
-    }
-    if (pending) {
-      await batch.commit();
-    }
-
-    await audit(callerUid, 'migrateAchievements', null, { migrated });
-    logger.info(`Succes : ${migrated} fiches migrees.`);
-
-    return { migrated, total: snapshot.size };
-  },
-);
