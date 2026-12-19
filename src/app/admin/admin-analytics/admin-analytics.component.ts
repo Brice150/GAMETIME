@@ -8,7 +8,9 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 import { AnalyticsDay } from '../../core/interfaces/admin';
 import { AdminApiService } from '../../core/services/admin-api.service';
 import { ToastrHelperService } from '../../core/services/toastr-helper.service';
@@ -28,19 +30,41 @@ import {
   DAILY_METRICS,
   DailyMetric,
   dailySeries,
+  JOIN_EVENTS,
   totalOf,
 } from './analytics-series';
 import { PageSkeletonComponent } from '../../shared/components/page-skeleton/page-skeleton.component';
+
+/**
+ * Trois vues separees plutot qu'une longue page, comme dans Life Rise : qui
+ * joue, d'ou viennent les nouveaux comptes, et comment les joueurs en font
+ * venir d'autres dans leurs rooms.
+ */
+export type AnalyticsView = 'utilisateurs' | 'acquisition' | 'invitations';
+
+export const ANALYTICS_VIEWS: {
+  value: AnalyticsView;
+  label: string;
+  icon: string;
+}[] = [
+  { value: 'utilisateurs', label: 'Utilisateurs', icon: 'bxs-user' },
+  { value: 'acquisition', label: 'Acquisition', icon: 'bx-trending-up' },
+  { value: 'invitations', label: 'Invitations', icon: 'bxs-door-open' },
+];
+
+/** Courbes proposees dans chaque vue. */
+const VIEW_METRICS: Record<AnalyticsView, DailyMetric[]> = {
+  utilisateurs: ['active', 'gamesFinished'],
+  acquisition: ['visits', 'signups'],
+  invitations: ['roomsCreated', 'joins'],
+};
 
 const SHARING_EVENTS = [
   'invite_sent',
   'link_shared',
   'link_copied',
   'code_copied',
-  'room_joined_code',
-  'room_joined_link',
-  'room_joined_invitation',
-  'room_joined_friend',
+  'qr_shown',
 ];
 
 const PRODUCT_EVENTS = [
@@ -53,9 +77,13 @@ const PRODUCT_EVENTS = [
   'review_sent',
 ];
 
+function isView(value: string | null): value is AnalyticsView {
+  return ANALYTICS_VIEWS.some((view) => view.value === value);
+}
+
 @Component({
   selector: 'app-admin-analytics',
-  imports: [PageSkeletonComponent, NgTemplateOutlet],
+  imports: [PageSkeletonComponent, NgTemplateOutlet, RouterLink],
   templateUrl: './admin-analytics.component.html',
   styleUrls: ['../admin-shared.css', './admin-analytics.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,15 +92,38 @@ export class AdminAnalyticsComponent implements OnInit {
   private readonly api = inject(AdminApiService);
   private readonly toastr = inject(ToastrHelperService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
 
+  readonly views = ANALYTICS_VIEWS;
   readonly periods = [7, 30, 90];
-  readonly metrics = DAILY_METRICS;
   readonly count = count;
   readonly percent = percent;
   readonly barWidth = barWidth;
 
+  /** Lu dans l'URL : un lien ou le retour arriere rouvre le bon onglet. */
+  readonly view = toSignal(
+    this.route.queryParamMap.pipe(
+      map((params): AnalyticsView => {
+        const value = params.get('vue');
+        return isView(value) ? value : 'utilisateurs';
+      }),
+    ),
+    { initialValue: 'utilisateurs' as AnalyticsView },
+  );
+
   readonly days = signal(30);
-  readonly metric = signal<DailyMetric>('active');
+  /** Courbe choisie a la main ; a defaut, la premiere de la vue. */
+  private readonly chosenMetric = signal<DailyMetric | null>(null);
+  readonly metrics = computed(() =>
+    DAILY_METRICS.filter((item) =>
+      VIEW_METRICS[this.view()].includes(item.value),
+    ),
+  );
+  readonly metric = computed<DailyMetric>(() => {
+    const chosen = this.chosenMetric();
+    const allowed = VIEW_METRICS[this.view()];
+    return chosen && allowed.includes(chosen) ? chosen : allowed[0];
+  });
   readonly loading = signal(true);
   readonly rows = signal<AnalyticsDay[]>([]);
 
@@ -88,6 +139,9 @@ export class AdminAnalyticsComponent implements OnInit {
     const active = totalOf(rows, 'active');
     const signups = totalOf(rows, 'signups');
     const visits = totalOf(rows, 'visits');
+    const roomsCreated = totalOf(rows, 'roomsCreated');
+    const joins = totalOf(rows, 'joins');
+    const events = this.eventTotals();
     return {
       activeAvg: Math.round(active / this.days()),
       players: rows.reduce((total, row) => total + (row.players ?? 0), 0),
@@ -95,19 +149,37 @@ export class AdminAnalyticsComponent implements OnInit {
       signups,
       visits,
       conversion: ratio(signups, visits),
-      roomsCreated: rows.reduce(
-        (total, row) => total + (row.events?.['room_created'] ?? 0),
-        0,
-      ),
+      roomsCreated,
+      joins,
+      joinsPerRoom: roomsCreated ? joins / roomsCreated : 0,
+      invitesSent: events['invite_sent'] ?? 0,
+      shares:
+        (events['link_shared'] ?? 0) +
+        (events['link_copied'] ?? 0) +
+        (events['code_copied'] ?? 0) +
+        (events['qr_shown'] ?? 0),
+      roomLinkVisits: this.pageTotals()['room_link'] ?? 0,
     };
   });
 
   readonly games = computed(() =>
     this.labelled(sumCounters(this.rows().map((row) => row.games)), gameLabel),
   );
+  readonly roomsByGame = computed(() =>
+    this.labelled(
+      sumCounters(this.rows().map((row) => row.roomsByGame)),
+      gameLabel,
+    ),
+  );
   readonly referrers = computed(() =>
     this.labelled(
       sumCounters(this.rows().map((row) => row.referrers)),
+      sourceLabel,
+    ),
+  );
+  readonly signupSources = computed(() =>
+    this.labelled(
+      sumCounters(this.rows().map((row) => row.signupSources)),
       sourceLabel,
     ),
   );
@@ -123,8 +195,34 @@ export class AdminAnalyticsComponent implements OnInit {
       (key) => PROVIDER_LABELS[key as keyof typeof PROVIDER_LABELS] ?? key,
     ),
   );
+  /** Comment les joueurs entrent dans une room qu'ils n'ont pas creee. */
+  readonly joins = computed(() =>
+    this.labelled(
+      this.events(JOIN_EVENTS)
+        .filter((event) => event.value)
+        .sort((a, b) => b.value - a.value),
+      (key) => EVENT_LABELS[key] ?? key,
+    ),
+  );
   readonly sharing = computed(() => this.events(SHARING_EVENTS));
   readonly product = computed(() => this.events(PRODUCT_EVENTS));
+
+  private readonly eventTotals = computed(() =>
+    Object.fromEntries(
+      sumCounters(this.rows().map((row) => row.events)).map((entry) => [
+        entry.key,
+        entry.value,
+      ]),
+    ),
+  );
+  private readonly pageTotals = computed(() =>
+    Object.fromEntries(
+      sumCounters(this.rows().map((row) => row.pages)).map((entry) => [
+        entry.key,
+        entry.value,
+      ]),
+    ),
+  );
 
   ngOnInit(): void {
     this.load();
@@ -133,6 +231,10 @@ export class AdminAnalyticsComponent implements OnInit {
   setDays(days: number): void {
     this.days.set(days);
     this.load();
+  }
+
+  setMetric(metric: DailyMetric): void {
+    this.chosenMetric.set(metric);
   }
 
   load(): void {
@@ -157,12 +259,24 @@ export class AdminAnalyticsComponent implements OnInit {
     return `${date}/${month}`;
   }
 
+  /** Moyenne lisible, a une decimale. */
+  decimal(value: number): string {
+    return new Intl.NumberFormat('fr-FR', {
+      maximumFractionDigits: 1,
+    }).format(value);
+  }
+
+  /** Lien d'un sous-onglet : la vue par defaut garde une URL nue. */
+  viewQuery(view: AnalyticsView): Record<string, string> {
+    return view === 'utilisateurs' ? {} : { vue: view };
+  }
+
   private events(keys: string[]) {
-    const totals = sumCounters(this.rows().map((row) => row.events));
+    const totals = this.eventTotals();
     return keys.map((key) => ({
       key,
       label: EVENT_LABELS[key] ?? key,
-      value: totals.find((entry) => entry.key === key)?.value ?? 0,
+      value: totals[key] ?? 0,
     }));
   }
 

@@ -2,7 +2,7 @@ import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { MatDialog } from '@angular/material/dialog';
-import { Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -71,7 +71,16 @@ describe('AdminAnalyticsComponent', () => {
             day: today,
             pages: { welcome: 8, room_link: 2, autre: 1 },
             referrers: { google: 6, direct: 4 },
-            events: { active: 30, room_created: 5, invite_sent: 2 },
+            events: {
+              active: 30,
+              room_created: 5,
+              invite_sent: 2,
+              room_joined_code: 3,
+              room_joined_link: 7,
+              link_copied: 4,
+            },
+            roomsByGame: { motus: 5 },
+            signupSources: { google: 2 },
             games: { motus: 3, inconnu: 1 },
             gamesFinished: 4,
             players: 3,
@@ -88,7 +97,19 @@ describe('AdminAnalyticsComponent', () => {
       visits: 11,
       roomsCreated: 5,
       players: 3,
+      joins: 10,
+      joinsPerRoom: 2,
+      invitesSent: 2,
+      shares: 4,
+      roomLinkVisits: 2,
     });
+    expect(page.joins().map((entry) => entry.label)).toEqual([
+      'Rejoint par lien',
+      'Rejoint par code',
+    ]);
+    expect(page.roomsByGame()[0].label).toBe('Motus');
+    expect(page.signupSources()[0].label).toBe('Google');
+    expect(page.decimal(2.25)).toBe('2,3');
     expect(page.games()[0]).toMatchObject({
       key: 'motus',
       label: 'Motus',
@@ -111,9 +132,48 @@ describe('AdminAnalyticsComponent', () => {
       page.product().find((entry) => entry.key === 'room_created')?.value,
     ).toBe(5);
     expect(page.series().at(-1)?.value).toBe(30);
-    page.metric.set('signups');
-    expect(page.seriesMax()).toBe(2);
+    page.setMetric('signups');
+    // Une courbe d'une autre vue est ignoree : celle de la vue reste affichee.
+    expect(page.metric()).toBe('active');
+    expect(page.metrics().map((item) => item.value)).toEqual([
+      'active',
+      'gamesFinished',
+    ]);
     expect(page.dayLabel('2026-12-18')).toBe('18/12');
+  });
+
+  it('ouvre la vue de l’URL avec ses propres courbes', async () => {
+    const fixture = await render(
+      AdminAnalyticsComponent,
+      {
+        analytics: () =>
+          of([
+            {
+              id: today,
+              day: today,
+              events: { room_created: 2, room_joined_friend: 6 },
+            },
+          ]),
+      },
+      [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            queryParamMap: of(convertToParamMap({ vue: 'invitations' })),
+          },
+        },
+      ],
+    );
+    const page = fixture.componentInstance;
+    expect(page.view()).toBe('invitations');
+    expect(page.metric()).toBe('roomsCreated');
+    page.setMetric('joins');
+    expect(page.seriesMax()).toBe(6);
+    expect(page.viewQuery('utilisateurs')).toEqual({});
+    expect(page.viewQuery('invitations')).toEqual({ vue: 'invitations' });
+    expect(fixture.nativeElement.textContent).toContain(
+      'Comment on rejoint une room',
+    );
   });
 
   it('change de periode et signale une lecture impossible', async () => {

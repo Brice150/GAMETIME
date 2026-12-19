@@ -155,9 +155,9 @@ describe('HeaderComponent', () => {
 
       expect(component.navLinks().map((link) => link.path)).toEqual([
         '/admin/joueurs',
+        '/admin/publicite',
         '/admin/analytics',
         '/admin/marketing',
-        '/admin/publicite',
         '/admin/support',
         '/admin/sante',
         '/parametres',

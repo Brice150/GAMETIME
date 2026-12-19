@@ -93,7 +93,7 @@ export class AdminHealthComponent implements OnInit {
           );
           this.toastr.info(
             ids.length > 1 ? 'Erreurs effacées' : 'Erreur supprimée',
-            'Santé',
+            'Santé technique',
           );
         },
         error: (error) => this.toastr.handleError(error, true),
