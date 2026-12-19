@@ -114,6 +114,13 @@
   color: var(--text-1);
 }
 
+.btn.icon {
+  justify-content: center;
+  width: 40px;
+  padding: 0;
+  cursor: pointer;
+}
+
 .btn.ghost:hover {
   border-color: var(--border-2);
   background: var(--surface-2);
@@ -150,11 +157,7 @@
     font-size: 17px;
   }
 
-  .btn {
+  .btn:not(.icon) {
     padding: 0 13px;
-  }
-
-  .btn.ghost .label {
-    display: none;
   }
 }
