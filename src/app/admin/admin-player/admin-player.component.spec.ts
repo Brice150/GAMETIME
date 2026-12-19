@@ -122,6 +122,39 @@ describe('AdminPlayerComponent', () => {
     expect(page.iso(undefined)).toBe('—');
   });
 
+  it('montre les demandes d’ami et la progression', async () => {
+    const fixture = await build([
+      override(AdminApiService, {
+        playerDetails: () =>
+          of(
+            details({
+              player: {
+                ...buildPlayer({ id: 'p2', userId: 'u2', username: 'Bob' }),
+                shareActivity: false,
+                progress: { streak: 1, bestStreak: 5, perfectGames: 2 },
+                lastPlayedAt: new Date(Date.now() - 60_000).toISOString(),
+              } as unknown as PlayerDetails['player'],
+              friendRequests: [{ uid: 'u3', username: 'Lea', animal: '🦊' }],
+            }),
+          ),
+      }),
+    ]);
+    const page = fixture.componentInstance;
+    const text = fixture.nativeElement.textContent as string;
+
+    expect(text).toContain('Demandes reçues');
+    expect(text).toContain('Lea');
+    expect(text).toContain('Cache aux amis');
+    expect(page.progress().map((item) => item.value)).toEqual([
+      '1 jour',
+      '5 jours',
+      '2',
+      '0',
+    ]);
+    expect(page.lastPlayedAt()).toBeGreaterThan(0);
+    expect(text).toContain('il y a 1 min');
+  });
+
   it('affiche une fiche sans profil de jeu ni historique', async () => {
     const fixture = await build([
       override(AdminApiService, {

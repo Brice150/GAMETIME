@@ -416,12 +416,19 @@ header {
 
 /* Place insuffisante pour les libelles : icones seules, nom au survol. */
 @media screen and (min-width: 1024px) and (max-width: 1099px) {
-  .nav-link .label {
+  .nav-desktop:not(.admin) .nav-link .label {
     display: none;
   }
 
-  .nav-link {
+  .nav-desktop:not(.admin) .nav-link {
     padding: 0 12px;
+  }
+
+  /* Pastille posee sur l'icone quand le libelle est masque. */
+  .nav-desktop:not(.admin) .nav-link .badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
   }
 }
 
@@ -436,35 +443,12 @@ header {
   }
 }
 
-@media screen and (min-width: 1024px) and (max-width: 1399px) {
-  .nav-desktop.admin .nav-link .label {
-    display: none;
-  }
-
-  .nav-desktop.admin .nav-link {
-    padding: 0 12px;
-  }
-}
-
-/* Pastille posee sur l'icone quand le libelle est masque. */
-@media screen and (min-width: 1024px) and (max-width: 1099px) {
-  .nav-link .badge {
-    position: absolute;
-    top: -4px;
-    right: -4px;
-  }
-}
-
-@media screen and (min-width: 1024px) and (max-width: 1399px) {
-  .nav-desktop.admin .nav-link .badge {
-    position: absolute;
-    top: -4px;
-    right: -4px;
-  }
-}
-
-/* Sept entrees admin : libelles compacts. */
-@media screen and (min-width: 1400px) {
+/*
+ * Administration : sept entrees, toujours avec leur libelle, comme dans
+ * Life Rise. Pour leur faire de la place, l'entete admin renonce au titre de
+ * la page (l'entree active le donne deja) et au pseudo du compte.
+ */
+@media screen and (min-width: 1024px) {
   .nav-desktop.admin {
     gap: 2px;
   }
@@ -480,12 +464,28 @@ header {
   }
 }
 
-@media screen and (min-width: 1400px) and (max-width: 1599px) {
-  .nav-desktop.admin ~ .actions .profile-text {
+@media screen and (min-width: 1024px) and (max-width: 1279px) {
+  .nav-desktop.admin .nav-link {
+    gap: 5px;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+
+  .nav-desktop.admin .nav-link i {
+    font-size: 17px;
+  }
+}
+
+@media screen and (min-width: 1024px) and (max-width: 1599px) {
+  .bar.admin .brand h1 {
     display: none;
   }
 
-  .nav-desktop.admin ~ .actions .profile {
+  .bar.admin .profile-text {
+    display: none;
+  }
+
+  .bar.admin .profile {
     padding: 4px;
   }
 }

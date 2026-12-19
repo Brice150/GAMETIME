@@ -91,9 +91,64 @@ export class AdminPlayerComponent implements OnInit {
     this.medals().reduce((sum, game) => sum + game.medals, 0),
   );
 
+  /** Succes et regularite, tenus par le serveur. */
+  readonly progress = computed(() => {
+    const player = this.player();
+    const progress = player?.progress ?? {};
+    return [
+      {
+        key: 'streak',
+        icon: 'bxs-flame',
+        label: 'Série en cours',
+        value: this.days(progress.streak),
+      },
+      {
+        key: 'bestStreak',
+        icon: 'bxs-trophy',
+        label: 'Meilleure série',
+        value: this.days(progress.bestStreak),
+      },
+      {
+        key: 'perfectGames',
+        icon: 'bxs-star',
+        label: 'Parties parfaites',
+        value: count(progress.perfectGames),
+      },
+      {
+        key: 'multiplayerGames',
+        icon: 'bxs-group',
+        label: 'Parties à plusieurs',
+        value: count(progress.multiplayerGames),
+      },
+    ];
+  });
+
+  readonly lastPlayedAt = computed(() => {
+    const value = (this.details()?.player as { lastPlayedAt?: unknown } | null)
+      ?.lastPlayedAt;
+    // Horodatage serveur, rendu en date ISO par la fonction.
+    const time =
+      typeof value === 'number'
+        ? value
+        : typeof value === 'string'
+          ? Date.parse(value)
+          : NaN;
+    return Number.isFinite(time) ? time : null;
+  });
+
+  /** Absent vaut actif : les fiches anciennes restent visibles des amis. */
+  readonly sharesActivity = computed(
+    () => this.player()?.shareActivity !== false,
+  );
+
   readonly isSelf = computed(
     () => this.playerService.currentPlayerSig()?.userId === this.uid(),
   );
+
+  private days(value: number | undefined): string {
+    const total = value ?? 0;
+    return `${count(total)} jour${total > 1 ? 's' : ''}`;
+  }
 
   ngOnInit(): void {
     this.route.paramMap

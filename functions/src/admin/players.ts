@@ -128,23 +128,10 @@ export const adminPlayerDetails = onCall(async (request) => {
     ]);
 
   const player = players.docs[0];
-  const friendIds = ((player?.get('friendIds') as string[]) ?? []).slice(0, 60);
-  const friends = friendIds.length
-    ? await Promise.all(
-        friendIds.map((friendId) =>
-          db
-            .collection('players')
-            .where('userId', '==', friendId)
-            .limit(1)
-            .get()
-            .then((snapshot) => ({
-              uid: friendId,
-              username: String(snapshot.docs[0]?.get('username') ?? ''),
-              animal: String(snapshot.docs[0]?.get('animal') ?? ''),
-            })),
-        ),
-      )
-    : [];
+  const [friends, friendRequests] = await Promise.all([
+    playerCards(player?.get('friendIds')),
+    playerCards(player?.get('friendRequestIds')),
+  ]);
 
   return {
     account: {
@@ -164,6 +151,7 @@ export const adminPlayerDetails = onCall(async (request) => {
       : null,
     acquisition: acquisition.exists ? toPlain(acquisition.data()) : null,
     friends,
+    friendRequests,
     tickets: tickets.docs
       .map((doc) => toPlain({ id: doc.id, ...doc.data() }))
       .sort(
@@ -182,6 +170,29 @@ export const adminPlayerDetails = onCall(async (request) => {
     })),
   };
 });
+
+/** Pseudo et animal des joueurs cites par une fiche (amis, demandes). */
+async function playerCards(
+  ids: unknown,
+): Promise<{ uid: string; username: string; animal: string }[]> {
+  const uids = (Array.isArray(ids) ? ids : [])
+    .filter((id): id is string => typeof id === 'string' && !!id)
+    .slice(0, 60);
+  return Promise.all(
+    uids.map((friendId) =>
+      db
+        .collection('players')
+        .where('userId', '==', friendId)
+        .limit(1)
+        .get()
+        .then((snapshot) => ({
+          uid: friendId,
+          username: String(snapshot.docs[0]?.get('username') ?? ''),
+          animal: String(snapshot.docs[0]?.get('animal') ?? ''),
+        })),
+    ),
+  );
+}
 
 function newestFirst(
   docs: FirebaseFirestore.QueryDocumentSnapshot[],

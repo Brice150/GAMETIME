@@ -1,13 +1,24 @@
 import { AnalyticsDay } from '../../core/interfaces/admin';
 import { parisDay } from '../../core/services/admin-api.service';
 
-export type DailyMetric = 'active' | 'gamesFinished' | 'signups' | 'visits';
+export type DailyMetric =
+  'active' | 'gamesFinished' | 'signups' | 'visits' | 'roomsCreated' | 'joins';
 
 export const DAILY_METRICS: { value: DailyMetric; label: string }[] = [
   { value: 'active', label: 'Joueurs actifs' },
   { value: 'gamesFinished', label: 'Parties terminées' },
   { value: 'signups', label: 'Inscriptions' },
   { value: 'visits', label: 'Visites' },
+  { value: 'roomsCreated', label: 'Rooms créées' },
+  { value: 'joins', label: 'Arrivées en room' },
+];
+
+/** Les quatre facons d'entrer dans la room d'un autre joueur. */
+export const JOIN_EVENTS = [
+  'room_joined_code',
+  'room_joined_link',
+  'room_joined_invitation',
+  'room_joined_friend',
 ];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -33,6 +44,13 @@ export function metricOf(
       return day.signups?.total ?? 0;
     case 'visits':
       return sum(day.pages);
+    case 'roomsCreated':
+      return day.events?.['room_created'] ?? 0;
+    case 'joins':
+      return JOIN_EVENTS.reduce(
+        (total, key) => total + (day.events?.[key] ?? 0),
+        0,
+      );
   }
 }
 

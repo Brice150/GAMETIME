@@ -181,3 +181,25 @@ dd {
   margin: 0;
   font-size: 14px;
 }
+
+dt i {
+  margin-right: 6px;
+  font-size: 15px;
+  vertical-align: -2px;
+  color: var(--accent-bright);
+}
+
+.sub-title {
+  margin: 4px 0 0;
+  color: var(--text-3);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.muted.small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  font-size: 12px;
+}

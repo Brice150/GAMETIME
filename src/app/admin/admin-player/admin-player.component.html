@@ -145,6 +145,42 @@
         } @else {
           <p class="muted">Aucun ami.</p>
         }
+        @if (details.friendRequests?.length) {
+          <h4 class="sub-title">Demandes reçues</h4>
+          <div class="friends">
+            @for (request of details.friendRequests; track request.uid) {
+              <a class="chip" [routerLink]="['/admin/joueurs', request.uid]">
+                {{ request.animal }} {{ request.username || request.uid }}
+              </a>
+            }
+          </div>
+        }
+        <p class="muted small">
+          <i
+            class="bx {{ sharesActivity() ? 'bxs-show' : 'bxs-hide' }}"
+            aria-hidden="true"
+          ></i>
+          {{
+            sharesActivity()
+              ? 'Ses amis voient quand il est en room.'
+              : 'Cache aux amis quand il est en room.'
+          }}
+        </p>
+      </div>
+
+      <div class="panel">
+        <h3><i class="bx bxs-zap"></i>Progression</h3>
+        <dl>
+          @for (item of progress(); track item.key) {
+            <dt>
+              <i class="bx {{ item.icon }}" aria-hidden="true"></i
+              >{{ item.label }}
+            </dt>
+            <dd>{{ item.value }}</dd>
+          }
+          <dt><i class="bx bxs-time" aria-hidden="true"></i>Dernière partie</dt>
+          <dd>{{ lastPlayedAt() ? since(lastPlayedAt()) : 'Jamais' }}</dd>
+        </dl>
       </div>
 
       <div class="panel">

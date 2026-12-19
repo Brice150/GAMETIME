@@ -32,6 +32,13 @@ export interface PlayerAccount {
   lastSignInAt: number | null;
 }
 
+/** Un autre joueur cite par une fiche : ami ou demande d'ami. */
+export interface PlayerCard {
+  uid: string;
+  username: string;
+  animal: string;
+}
+
 export interface PlayerDetails {
   account: PlayerAccount;
   player: (Record<string, unknown> & { id: string }) | null;
@@ -44,7 +51,9 @@ export interface PlayerDetails {
     createdAt?: number;
     firstGameAt?: number;
   } | null;
-  friends: { uid: string; username: string; animal: string }[];
+  friends: PlayerCard[];
+  /** Demandes d'ami recues, en attente (absent avant cette version). */
+  friendRequests?: PlayerCard[];
   tickets: {
     id: string;
     title: string;

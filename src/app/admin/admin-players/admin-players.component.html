@@ -6,7 +6,7 @@
       [class.active]="view() === 'joueurs'"
       [attr.aria-current]="view() === 'joueurs' ? 'page' : null"
     >
-      <i class="bx bxs-user-detail" aria-hidden="true"></i>
+      <i class="bx bxs-user" aria-hidden="true"></i>
       <span>Joueurs</span>
     </a>
     <a
@@ -46,7 +46,7 @@
   <div class="page gt-rise">
     <div class="overview">
       <div class="stat accent">
-        <i class="bx bxs-user-detail"></i>
+        <i class="bx bxs-user"></i>
         <span class="value">{{ count(stats().total) }}</span>
         <span class="label">Comptes</span>
       </div>
@@ -79,7 +79,7 @@
 
     <div class="block">
       <div class="block-head">
-        <h2><i class="bx bxs-user-detail"></i>Joueurs</h2>
+        <h2><i class="bx bxs-user"></i>Joueurs</h2>
         <div class="tools compact">
           <mat-form-field class="search">
             <mat-label>Pseudo, e-mail ou uid</mat-label>

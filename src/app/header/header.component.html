@@ -1,5 +1,5 @@
 <header>
-  <div class="bar">
+  <div class="bar" [class.admin]="isAdmin()">
     <a
       class="brand"
       [routerLink]="homePath()"
