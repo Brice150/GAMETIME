@@ -58,3 +58,20 @@
 .gt-tabs .chip {
   padding: 0 7px;
 }
+
+/* Trois filtres de statut : ils se partagent la largeur sur telephone. */
+@media (max-width: 480px) {
+  .block-head .gt-tabs {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .block-head .gt-tabs button {
+    justify-content: center;
+    gap: 4px;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}

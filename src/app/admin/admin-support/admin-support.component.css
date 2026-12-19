@@ -64,3 +64,16 @@ router-outlet + * {
     font-size: 18px;
   }
 }
+
+/* Plus etroit, les pastilles de compte ne laissent plus la place aux
+   icones : le libelle et la pastille suffisent. */
+@media (max-width: 420px) {
+  .gt-tabs a i {
+    display: none;
+  }
+
+  .gt-tabs a {
+    padding: 0 4px;
+    font-size: 13px;
+  }
+}

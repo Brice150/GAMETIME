@@ -17,7 +17,6 @@ vi.mock('firebase-admin/firestore', () => ({
 import {
   finishedGameProgress,
   mergeProgress,
-  migratedPlayer,
   nextStreak,
 } from './achievements';
 import { buildAdsTxt, parseAdsConfig, toTable } from './admin/ads';
@@ -290,34 +289,5 @@ describe('succes', () => {
       streak: 0,
       bestStreak: 0,
     });
-  });
-
-  it('oublie les anciens paliers sans toucher aux medailles', () => {
-    expect(
-      migratedPlayer({
-        stats: [
-          { gameName: 'motus', medalsNumber: 120, lastSuccessRetrieved: 100 },
-          { gameName: 'drapeaux' },
-        ],
-      }),
-    ).toEqual({
-      stats: [
-        { gameName: 'motus', medalsNumber: 120 },
-        { gameName: 'drapeaux', medalsNumber: 0 },
-      ],
-      progress: {
-        perfectGames: 0,
-        multiplayerGames: 0,
-        streak: 0,
-        bestStreak: 0,
-      },
-    });
-    expect(
-      migratedPlayer({
-        stats: [{ gameName: 'motus', medalsNumber: 3 }],
-        progress: { perfectGames: 2 },
-      }),
-    ).toBeNull();
-    expect(migratedPlayer({ progress: {} })).toBeNull();
   });
 });

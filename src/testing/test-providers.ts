@@ -292,7 +292,6 @@ export function appTestProviders(
         playerDetails: () => EMPTY,
         setPlayerDisabled: () => of(undefined),
         deletePlayer: () => of(undefined),
-        migrateAchievements: () => of({ migrated: 2, total: 3 }),
         setAppConfig: () => of(undefined),
         setAdsConfig: () => of(undefined),
         setAdsenseCredentials: () => of({ configured: true }),

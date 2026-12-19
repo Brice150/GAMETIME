@@ -249,33 +249,6 @@ describe('AdminHealthComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Aucune erreur');
   });
 
-  it('migre les succes apres confirmation, et signale un refus', async () => {
-    const migrateAchievements = vi
-      .fn()
-      .mockReturnValueOnce(of({ migrated: 4, total: 9 }))
-      .mockReturnValueOnce(throwError(() => new Error('refus')));
-    const fixture = await render(AdminHealthComponent, {
-      migrateAchievements,
-    });
-    const page = fixture.componentInstance;
-
-    answer(page.dialog, false);
-    page.migrateAchievements();
-    expect(migrateAchievements).not.toHaveBeenCalled();
-
-    vi.restoreAllMocks();
-    answer(page.dialog, true);
-    page.migrateAchievements();
-    fixture.detectChanges();
-    expect(page.migration()).toEqual({ migrated: 4, total: 9 });
-    expect(fixture.nativeElement.textContent).toContain(
-      '4 fiche(s) migrée(s) sur 9',
-    );
-
-    page.migrateAchievements();
-    expect(page.migrating()).toBe(false);
-  });
-
   it('signale les refus', async () => {
     const fixture = await render(AdminHealthComponent, {
       errors: () => throwError(() => new Error('refus')),

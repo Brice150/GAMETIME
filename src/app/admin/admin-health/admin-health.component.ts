@@ -38,8 +38,6 @@ export class AdminHealthComponent implements OnInit {
 
   readonly loading = signal(true);
   readonly logs = signal<ErrorLog[]>([]);
-  readonly migrating = signal(false);
-  readonly migration = signal<{ migrated: number; total: number } | null>(null);
 
   ngOnInit(): void {
     this.load();
@@ -58,40 +56,6 @@ export class AdminHealthComponent implements OnInit {
         error: (error) => {
           this.loading.set(false);
           this.toastr.handleError(error);
-        },
-      });
-  }
-
-  /**
-   * Temporaire : passe toutes les fiches aux nouveaux succes. Les medailles
-   * ne bougent pas ; les anciens paliers recuperes sont oublies.
-   */
-  migrateAchievements(): void {
-    this.dialog
-      .open(ConfirmationDialogComponent, {
-        data: 'migrer toutes les fiches vers les nouveaux succès',
-      })
-      .afterClosed()
-      .pipe(
-        filter((ok: boolean) => ok),
-        switchMap(() => {
-          this.migrating.set(true);
-          return this.api.migrateAchievements();
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: (result) => {
-          this.migrating.set(false);
-          this.migration.set(result);
-          this.toastr.info(
-            `${result.migrated} fiche(s) migrée(s) sur ${result.total}`,
-            'Succès',
-          );
-        },
-        error: (error) => {
-          this.migrating.set(false);
-          this.toastr.handleError(error, true);
         },
       });
   }

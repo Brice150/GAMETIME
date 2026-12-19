@@ -1,34 +1,4 @@
 <div class="page">
-  <!-- Temporaire : a retirer une fois la migration des succes passee. -->
-  <div class="block">
-    <div class="block-head">
-      <h2><i class="bx bxs-medal"></i>Migration des succès</h2>
-      <div class="tools">
-        <button
-          type="button"
-          class="pill"
-          [disabled]="migrating()"
-          (click)="migrateAchievements()"
-        >
-          <i class="bx bx-transfer"></i>Migrer les succès
-        </button>
-      </div>
-    </div>
-    <p class="block-intro">
-      Passe toutes les fiches aux nouveaux succès : les paliers récupérés de
-      l’ancien système sont oubliés, les médailles restent intactes et les
-      nouveaux compteurs (parties parfaites, à plusieurs, jours d’affilée)
-      partent de zéro. Une fiche déjà migrée est ignorée : rejouable sans
-      risque.
-      @if (migration(); as result) {
-        <strong
-          >{{ result.migrated }} fiche(s) migrée(s) sur
-          {{ result.total }}.</strong
-        >
-      }
-    </p>
-  </div>
-
   <div class="block">
     <div class="block-head">
       <h2><i class="bx bxs-first-aid"></i>Santé technique</h2>
