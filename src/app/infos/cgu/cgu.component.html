@@ -21,8 +21,8 @@
 <p>
   Le service est accessible depuis un navigateur récent disposant d’une
   connexion internet. Les frais de connexion restent à la charge de
-  l’utilisateur. Trois modes de connexion sont proposés : compte Google, compte
-  GitHub, ou compte invité.
+  l’utilisateur. Trois modes de connexion sont proposés : adresse email et mot
+  de passe, compte Google, ou compte invité.
 </p>
 <p>
   Game Time s’adresse aux personnes âgées d’au moins 15 ans. Un mineur de moins
@@ -36,12 +36,17 @@
     Un <strong>compte invité</strong> est lié à l’appareil et au navigateur
     utilisés. Il est perdu si les données du navigateur sont effacées, et
     supprimé automatiquement après 12 mois sans connexion. Il peut être lié à
-    tout moment à un compte Google ou GitHub depuis les Paramètres, en
-    conservant la progression.
+    tout moment à une adresse email ou à un compte Google depuis les Paramètres,
+    en conservant la progression.
   </li>
   <li>
-    La connexion par Google ou GitHub est gérée par ces fournisseurs : Game Time
-    ne reçoit ni ne conserve aucun mot de passe.
+    Un compte email n’est ouvert qu’une fois l’adresse confirmée par le lien
+    reçu. Son mot de passe est géré par Firebase Authentication : Game Time ne
+    le voit ni ne le conserve. L’utilisateur en garde la confidentialité.
+  </li>
+  <li>
+    La connexion par Google est gérée par ce fournisseur : Game Time ne reçoit
+    aucun mot de passe.
   </li>
   <li>
     L’utilisateur est responsable de l’usage fait de son compte et s’engage à ne

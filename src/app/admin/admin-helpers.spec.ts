@@ -13,7 +13,7 @@ import { buildUtmUrl, slugify } from './admin-marketing/utm-link';
 import { sortRows } from './admin-players/admin-players.component';
 import {
   buildAppConfig,
-  toLocalInput,
+  toEndsDate,
 } from '../parameters/application-card/application-card.component';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -137,22 +137,29 @@ describe('adsConfigErrors', () => {
 describe('configuration systeme', () => {
   it('ne garde que les champs du mode choisi', () => {
     expect(
-      buildAppConfig('banner', ' Hello ', 'warning', '2030-01-01T10:00'),
+      buildAppConfig('banner', ' Hello ', 'warning', new Date(2030, 0, 1, 10)),
     ).toEqual({
       mode: 'banner',
       banner: { text: 'Hello', level: 'warning' },
       maintenanceEndsAt: null,
     });
-    expect(buildAppConfig('maintenance', 'x', 'info', '')).toEqual({
+    expect(buildAppConfig('maintenance', 'x', 'info', null)).toEqual({
       mode: 'maintenance',
       banner: null,
       maintenanceEndsAt: null,
     });
   });
 
-  it('relit une date pour un champ datetime-local', () => {
+  it('relit une date pour le calendrier et l horloge', () => {
     const time = new Date(2030, 0, 2, 9, 5).getTime();
-    expect(toLocalInput(time)).toBe('2030-01-02T09:05');
-    expect(toLocalInput(null)).toBe('');
+    expect(toEndsDate(time)?.getTime()).toBe(time);
+    expect(toEndsDate(null)).toBeNull();
+  });
+
+  it('garde la date de fin dans la configuration de maintenance', () => {
+    const end = new Date(2030, 0, 2, 9, 5);
+    expect(
+      buildAppConfig('maintenance', '', 'info', end).maintenanceEndsAt,
+    ).toBe(end.getTime());
   });
 });

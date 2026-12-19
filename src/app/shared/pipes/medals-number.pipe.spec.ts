@@ -13,7 +13,6 @@ function buildPlayer(medals: Record<string, number>): Player {
     stats: Object.entries(medals).map(([gameName, medalsNumber]) => ({
       gameName,
       medalsNumber,
-      lastSuccessRetrieved: 0,
     })),
     currentRoomWins: [],
     finishDate: null,

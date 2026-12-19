@@ -7,13 +7,14 @@ import { adminRequest, audit, requiredText } from './guard';
 /** Au-dela, la liste serait trop lourde pour un seul appel. */
 const MAX_ACCOUNTS = 10000;
 
-export type AccountProvider = 'google' | 'github' | 'guest' | 'other';
+export type AccountProvider = 'email' | 'google' | 'github' | 'guest' | 'other';
 
 export function providerOf(
   user: Pick<UserRecord, 'providerData'>,
 ): AccountProvider {
   const providerId = user.providerData[0]?.providerId ?? '';
   if (!providerId) return 'guest';
+  if (providerId === 'password') return 'email';
   if (providerId.startsWith('google')) return 'google';
   if (providerId.startsWith('github')) return 'github';
   return 'other';

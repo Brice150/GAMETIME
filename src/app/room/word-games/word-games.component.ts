@@ -9,7 +9,6 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { gameMap } from '../../../assets/data/games';
 import { Player } from '../../core/interfaces/player';
 import { Room } from '../../core/interfaces/room';
@@ -18,10 +17,11 @@ import { LetterDot } from '../../core/interfaces/round-progress';
 import { RoundResult } from '../../core/interfaces/round-result';
 import { LocalStorageService } from '../../core/services/local-storage.service';
 import { WordInputComponent } from './word-input/word-input.component';
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 
 @Component({
   selector: 'app-word-games',
-  imports: [CommonModule, WordInputComponent, MatProgressSpinnerModule],
+  imports: [CommonModule, WordInputComponent, SkeletonComponent],
   templateUrl: './word-games.component.html',
   styleUrl: './word-games.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,0 +1,49 @@
+@if (!sentTo()) {
+  <form class="auth-form" [formGroup]="form" (ngSubmit)="send()">
+    <p class="intro">
+      Entrez l’adresse de votre compte pour recevoir un lien de
+      réinitialisation.
+    </p>
+
+    <mat-form-field>
+      <mat-label>Email</mat-label>
+      <input
+        matInput
+        type="email"
+        autocomplete="email"
+        placeholder="vous@exemple.fr"
+        formControlName="email"
+      />
+      <mat-error>{{ fieldError() }}</mat-error>
+    </mat-form-field>
+
+    <button type="submit" class="submit primary" [disabled]="busy()">
+      <i class="bx bxs-send" aria-hidden="true"></i>
+      <span>Envoyer le lien</span>
+    </button>
+    <button type="button" class="submit" (click)="back.emit()">
+      <i class="bx bx-left-arrow-alt" aria-hidden="true"></i>
+      <span>Retour à la connexion</span>
+    </button>
+  </form>
+} @else {
+  <div class="done">
+    <span class="done-icon">
+      <i class="bx bx-envelope-open" aria-hidden="true"></i>
+    </span>
+    <h2>Lien envoyé</h2>
+    <p>
+      Un lien de réinitialisation a été envoyé à
+      <strong>{{ sentTo() }}</strong>.
+    </p>
+    <p class="meta">Pensez à regarder dans vos spams.</p>
+    <button type="button" class="submit primary" (click)="back.emit()">
+      <i class="bx bx-check" aria-hidden="true"></i>
+      <span>C’est fait</span>
+    </button>
+    <button type="button" class="submit" [disabled]="busy()" (click)="resend()">
+      <i class="bx bx-refresh" aria-hidden="true"></i>
+      <span>Renvoyer l’email</span>
+    </button>
+  </div>
+}

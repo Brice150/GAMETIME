@@ -1,5 +1,5 @@
 import { EnvironmentProviders, Provider, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -8,11 +8,10 @@ import {
   overrideProvider as override,
 } from '../../testing/test-providers';
 import { Player } from '../core/interfaces/player';
-import { GameApiService } from '../core/services/game-api.service';
 import { PlayerService } from '../core/services/player.service';
+import { ToastrHelperService } from '../core/services/toastr-helper.service';
 import { SuccessComponent } from './success.component';
 
-/** Le joueur, sa fiche de stats et le flux qui debloque l'affichage. */
 const withPlayer = (player: Player | null): Provider =>
   override(PlayerService, {
     currentPlayerSig: signal(player),
@@ -22,7 +21,7 @@ const withPlayer = (player: Player | null): Provider =>
 describe('SuccessComponent', () => {
   async function build(
     extra: (Provider | EnvironmentProviders)[] = [],
-  ): Promise<SuccessComponent> {
+  ): Promise<ComponentFixture<SuccessComponent>> {
     await TestBed.configureTestingModule({
       imports: [SuccessComponent],
       providers: appTestProviders(extra),
@@ -30,168 +29,120 @@ describe('SuccessComponent', () => {
 
     const fixture = TestBed.createComponent(SuccessComponent);
     fixture.detectChanges();
-    return fixture.componentInstance;
+    return fixture;
   }
 
   afterEach(() => TestBed.resetTestingModule());
 
-  it('se cree', async () => {
-    expect(await build()).toBeTruthy();
-  });
+  it('affiche les succes une fois la fiche connue', async () => {
+    const fixture = await build();
+    const page = fixture.componentInstance;
 
-  it('rend la main des que la fiche joueur est connue', async () => {
-    const component = await build();
-
-    expect(component.loading()).toBe(false);
-    expect(component.gameSelected()).toBe('drapeaux');
+    expect(page.loading()).toBe(false);
+    expect(page.medals()).toBe(6);
+    expect(page.views().length).toBeGreaterThan(8);
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('Vos succès');
+    expect(text).toContain('Maître du Motus');
+    expect(text).toContain('À portée de main');
   });
 
   it('signale un echec de chargement de la fiche', async () => {
-    const component = await build([
+    const handleError = vi.fn();
+    const fixture = await build([
       override(PlayerService, {
         playerReady$: throwError(() => new Error('refus')),
       }),
+      override(ToastrHelperService, { handleError }),
     ]);
 
-    expect(component.loading()).toBe(false);
+    expect(fixture.componentInstance.loading()).toBe(false);
+    expect(handleError).toHaveBeenCalled();
   });
 
-  describe('medailles', () => {
-    it('lit les medailles du jeu affiche', async () => {
-      const component = await build();
-
-      expect(component.currentMedals()).toBe(2);
-
-      component.gameSelected.set('motus');
-      expect(component.currentMedals()).toBe(3);
-    });
-
-    it('compte zero pour un jeu jamais joue, ou sans fiche', async () => {
-      const component = await build();
-
-      expect(component.medalsFor('capitales')).toBe(0);
-
-      component.playerService.currentPlayerSig.set(null);
-      expect(component.currentMedals()).toBe(0);
-      expect(component.medalsFor('motus')).toBe(0);
-    });
-  });
-
-  describe('paliers', () => {
-    it('mesure l avancee vers chaque palier', async () => {
-      const component = await build([
-        withPlayer(
-          buildPlayer({
-            stats: [
-              { gameName: 'motus', medalsNumber: 5, lastSuccessRetrieved: 0 },
-            ],
-          }),
-        ),
-      ]);
-      component.gameSelected.set('motus');
-
-      const [first] = component.visibleGoals();
-
-      expect(first.goal.target).toBe(10);
-      expect(first.progress).toBe(50);
-      expect(first.isReached).toBe(false);
-      expect(first.isClaimable).toBe(false);
-    });
-
-    it('ne rend reclamable que le premier palier atteint', async () => {
-      const component = await build([
-        withPlayer(
-          buildPlayer({
-            stats: [
-              { gameName: 'motus', medalsNumber: 30, lastSuccessRetrieved: 0 },
-            ],
-          }),
-        ),
-      ]);
-      component.gameSelected.set('motus');
-
-      const reached = component
-        .visibleGoals()
-        .filter((entry) => entry.isReached);
-
-      expect(reached.map((entry) => entry.goal.target)).toEqual([10, 25]);
-      expect(reached.filter((entry) => entry.isClaimable).length).toBe(1);
-      expect(reached[0].isClaimable).toBe(true);
-    });
-
-    it('masque les paliers deja recuperes', async () => {
-      const component = await build([
-        withPlayer(
-          buildPlayer({
-            stats: [
-              { gameName: 'motus', medalsNumber: 30, lastSuccessRetrieved: 25 },
-            ],
-          }),
-        ),
-      ]);
-      component.gameSelected.set('motus');
-
-      expect(component.visibleGoals()[0].goal.target).toBe(50);
-    });
-
-    it('part de zero pour un jeu sans fiche de stats', async () => {
-      const component = await build([withPlayer(buildPlayer({ stats: [] }))]);
-
-      expect(component.visibleGoals()[0].progress).toBe(0);
-    });
-  });
-
-  describe('recuperation d un succes', () => {
-    it('enregistre le palier et les medailles renvoyees', async () => {
-      const component = await build([
-        withPlayer(
-          buildPlayer({
-            stats: [
-              {
-                gameName: 'drapeaux',
-                medalsNumber: 10,
-                lastSuccessRetrieved: 0,
-              },
-            ],
-          }),
-        ),
-        override(GameApiService, {
-          claimGoal: () => of({ reward: 1, medalsNumber: 11 }),
+  it('additionne les points et compte les paliers par metal', async () => {
+    const fixture = await build([
+      withPlayer(
+        buildPlayer({
+          stats: [{ gameName: 'motus', medalsNumber: 120 }],
+          gamesPlayed: 12,
+          friendIds: ['a'],
         }),
-      ]);
-      const info = vi.spyOn(component.toastrHelper, 'info');
+      ),
+    ]);
+    const page = fixture.componentInstance;
 
-      component.getSuccess({ target: 10, reward: 1 });
+    // Motus bronze + argent, collection bronze, parties bronze, amis bronze.
+    expect(page.summary().points).toBe(10 + 25 + 10 + 10 + 10);
+    expect(page.completion()).toBeGreaterThan(0);
+    const counts = Object.fromEntries(
+      page.tierCounts().map((tier) => [tier.key, tier.count]),
+    );
+    expect(counts).toEqual({ bronze: 4, argent: 1, or: 0, platine: 0 });
+  });
 
-      const stat = component.playerService.currentPlayerSig()!.stats[0];
-      expect(stat.lastSuccessRetrieved).toBe(10);
-      expect(stat.medalsNumber).toBe(11);
-      expect(info).toHaveBeenCalledWith('Succès récupéré', 'Succès');
-    });
+  it('filtre par categorie', async () => {
+    const fixture = await build();
+    const page = fixture.componentInstance;
 
-    it('ne demande rien sans fiche ni statistique pour ce jeu', async () => {
-      const component = await build([withPlayer(buildPlayer({ stats: [] }))]);
-      const claim = vi.spyOn(component.gameApi, 'claimGoal');
+    page.filter.set('social');
+    fixture.detectChanges();
 
-      component.getSuccess({ target: 10, reward: 1 });
+    expect(page.visible().map((view) => view.key)).toEqual([
+      'multijoueur',
+      'amis',
+    ]);
+    expect(fixture.nativeElement.querySelectorAll('.achievement').length).toBe(
+      2,
+    );
+  });
 
-      component.playerService.currentPlayerSig.set(null);
-      component.getSuccess({ target: 10, reward: 1 });
-
-      expect(claim).not.toHaveBeenCalled();
-    });
-
-    it('signale un refus du serveur', async () => {
-      const component = await build([
-        override(GameApiService, {
-          claimGoal: () => throwError(() => new Error('refus')),
+  it('met en avant les succes les plus proches', async () => {
+    const fixture = await build([
+      withPlayer(
+        buildPlayer({
+          stats: [{ gameName: 'drapeaux', medalsNumber: 24 }],
+          friendIds: [],
         }),
-      ]);
-      const handleError = vi.spyOn(component.toastrHelper, 'handleError');
+      ),
+    ]);
 
-      component.getSuccess({ target: 10, reward: 1 });
+    expect(fixture.componentInstance.closest()[0].key).toBe(
+      'maitrise-drapeaux',
+    );
+  });
 
-      expect(handleError).toHaveBeenCalled();
-    });
+  it('marque un succes termine', async () => {
+    const fixture = await build([
+      withPlayer(buildPlayer({ friendIds: Array(30).fill('x') })),
+    ]);
+    const page = fixture.componentInstance;
+    const amis = page.views().find((view) => view.key === 'amis')!;
+
+    expect(amis.completed).toBe(true);
+    expect(page.levelKey(amis)).toBe('platine');
+    expect(fixture.nativeElement.textContent).toContain(
+      'tous les paliers débloqués',
+    );
+  });
+
+  it('reste vide sans joueur', async () => {
+    const fixture = await build([withPlayer(null)]);
+    const page = fixture.componentInstance;
+
+    expect(page.views()).toEqual([]);
+    expect(page.medals()).toBe(0);
+    expect(page.completion()).toBe(0);
+    expect(page.closest()).toEqual([]);
+  });
+
+  it('accorde les unites et formate les nombres', async () => {
+    const page = (await build()).componentInstance;
+    const view = page.views()[0];
+
+    expect(page.unitOf(view, 1)).toBe('médaille');
+    expect(page.unitOf(view, 25)).toBe('médailles');
+    expect(page.levelKey(view)).toBe('none');
+    expect(page.format(2000)).toBe((2000).toLocaleString('fr-FR'));
   });
 });

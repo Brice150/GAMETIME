@@ -67,8 +67,11 @@
   font-size: 24px;
 }
 
-.danger-zone {
-  border-color: var(--danger-border);
+.providers {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
 }
 
 app-privacy-card {

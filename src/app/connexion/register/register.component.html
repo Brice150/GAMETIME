@@ -1,0 +1,83 @@
+@if (!sentTo()) {
+  <form class="auth-form" [formGroup]="form" (ngSubmit)="register()">
+    <mat-form-field>
+      <mat-label>Email</mat-label>
+      <input
+        matInput
+        type="email"
+        autocomplete="email"
+        placeholder="vous@exemple.fr"
+        formControlName="email"
+      />
+      <mat-error>{{ fieldError('email') }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Mot de passe</mat-label>
+      <input
+        matInput
+        type="password"
+        autocomplete="new-password"
+        formControlName="password"
+      />
+      <mat-hint>Six caractères au minimum</mat-hint>
+      <mat-error>{{ fieldError('password') }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Confirmer le mot de passe</mat-label>
+      <input
+        matInput
+        type="password"
+        autocomplete="new-password"
+        formControlName="passwordConfirmation"
+      />
+      <mat-error>{{ fieldError('passwordConfirmation') }}</mat-error>
+    </mat-form-field>
+    @if (mismatch()) {
+      <p class="mismatch" role="alert">
+        Les mots de passe ne correspondent pas
+      </p>
+    }
+
+    <button type="submit" class="submit primary" [disabled]="busy()">
+      <i class="bx bxs-rocket" aria-hidden="true"></i>
+      <span>Créer mon compte</span>
+    </button>
+
+    <p class="reassure">
+      <i class="bx bx-check-circle" aria-hidden="true"></i>
+      Gratuit : confirmez votre adresse par le lien reçu, puis jouez.
+    </p>
+  </form>
+} @else {
+  <div class="done">
+    <span class="done-icon">
+      <i class="bx bx-envelope-open" aria-hidden="true"></i>
+    </span>
+    <h2>Vérifiez votre boîte mail</h2>
+    <p>
+      Un lien de confirmation a été envoyé à <strong>{{ sentTo() }}</strong>.
+      Cliquez dessus puis revenez ici.
+    </p>
+    <p class="meta">Pensez à regarder dans vos spams.</p>
+    <button
+      type="button"
+      class="submit primary"
+      [disabled]="busy()"
+      (click)="verified()"
+    >
+      <i class="bx bx-check" aria-hidden="true"></i>
+      <span>J’ai confirmé mon adresse</span>
+    </button>
+    <button
+      type="button"
+      class="submit"
+      [disabled]="busy()"
+      (click)="resendVerification()"
+    >
+      <i class="bx bx-refresh" aria-hidden="true"></i>
+      <span>Renvoyer l’email</span>
+    </button>
+  </div>
+}

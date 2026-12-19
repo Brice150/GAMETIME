@@ -1,72 +1,155 @@
 <section>
   @if (!loading()) {
-    <form>
-      <mat-form-field>
-        <mat-select
-          [ngModel]="gameSelected()"
-          name="game"
-          class="cap"
-          (ngModelChange)="gameSelected.set($event)"
-        >
-          @for (group of gameGroups; track group.category.key) {
-            <mat-optgroup [label]="group.category.label">
-              @for (game of group.games; track game.key) {
-                <mat-option [value]="game.key" class="cap-option">
-                  <div class="flex">
-                    <i class="{{ game.icon }}"></i>
-                    <span class="game">{{ game.label }}</span>
-                  </div>
-                </mat-option>
-              }
-            </mat-optgroup>
+    <div class="overview">
+      <div
+        class="ring"
+        [style.--p]="completion()"
+        role="img"
+        [attr.aria-label]="completion() + ' % des succès débloqués'"
+      >
+        <div class="ring-inner">
+          <strong>{{ format(summary().points) }}</strong>
+          <span>sur {{ format(summary().maxPoints) }} pts</span>
+        </div>
+      </div>
+      <div class="overview-text">
+        <h2>Vos succès</h2>
+        <p>
+          {{ summary().unlockedTiers }} palier(s) sur
+          {{ summary().totalTiers }} · {{ summary().completed }} succès
+          terminé(s) · {{ format(medals()) }} médailles
+        </p>
+        <ul class="tier-counts" aria-label="Paliers débloqués par métal">
+          @for (tier of tierCounts(); track tier.key) {
+            <li [class]="'tier-' + tier.key" [title]="tier.label">
+              <i class="bx bxs-medal"></i>{{ tier.count }}
+            </li>
           }
-        </mat-select>
-      </mat-form-field>
-    </form>
-    <div class="description">
-      <span class="text-description">Vous avez</span>
-      <div class="number">
-        <span>{{ currentMedals() }} médailles</span>
+        </ul>
       </div>
     </div>
-    <div class="success-container">
-      @for (entry of visibleGoals(); track entry.goal.target) {
-        <div class="success">
-          <div class="title">
-            <div class="username">
-              <span>Obtenir {{ entry.goal.target }}</span>
-              <i class="bx bxs-medal"></i>
-            </div>
-            <div class="space">
-              <div class="medals">
-                <span class="victory-number">{{ entry.goal.reward }}</span>
-                <i class="bx bxs-medal"></i>
+
+    @if (closest().length) {
+      <div class="closest">
+        <h3><i class="bx bxs-bolt"></i>À portée de main</h3>
+        <ul>
+          @for (view of closest(); track view.key) {
+            <li>
+              <i class="bx {{ view.icon }}"></i>
+              <div class="closest-text">
+                <span class="closest-label">{{ view.label }}</span>
+                <span class="closest-goal">{{ view.goalText }}</span>
               </div>
+              <span class="closest-left">
+                encore {{ format(view.next!.target - view.current) }}
+              </span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
+    <div class="gt-tabs filters" role="tablist" aria-label="Catégories">
+      <button
+        type="button"
+        role="tab"
+        [class.active]="filter() === 'tous'"
+        [attr.aria-selected]="filter() === 'tous'"
+        (click)="filter.set('tous')"
+        title="Tous les succès"
+      >
+        <i class="bx bxs-grid"></i>
+        <span>Tous</span>
+      </button>
+      @for (category of categories; track category.key) {
+        <button
+          type="button"
+          role="tab"
+          [class.active]="filter() === category.key"
+          [attr.aria-selected]="filter() === category.key"
+          (click)="filter.set(category.key)"
+          [title]="category.label"
+        >
+          <i class="bx {{ category.icon }}"></i>
+          <span>{{ category.label }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="achievements">
+      @for (view of visible(); track view.key; let i = $index) {
+        <article
+          class="achievement"
+          [class]="'level-' + levelKey(view)"
+          [class.completed]="view.completed"
+          [style.--i]="i"
+        >
+          <div class="head">
+            <div class="badge"><i class="bx {{ view.icon }}"></i></div>
+            <div class="head-text">
+              <h3>{{ view.label }}</h3>
+              <p>{{ view.goalText }}</p>
             </div>
+            @if (view.completed) {
+              <i
+                class="bx bxs-check-circle done"
+                title="Succès terminé"
+                aria-label="Succès terminé"
+              ></i>
+            }
           </div>
-          @if (!entry.isReached) {
-            <div class="progress-bar">
-              <div class="progress-fill" [style.width.%]="entry.progress"></div>
+
+          <ol class="tiers" aria-label="Paliers">
+            @for (tier of view.tiers; track tier.key) {
+              <li
+                [class]="'tier-' + tier.key"
+                [class.unlocked]="tier.unlocked"
+                [title]="
+                  tier.label +
+                  ' : ' +
+                  format(tier.target) +
+                  ' ' +
+                  unitOf(view, tier.target) +
+                  ' · ' +
+                  tier.points +
+                  ' pts'
+                "
+              >
+                <i
+                  class="bx {{ tier.unlocked ? 'bxs-medal' : 'bxs-lock' }}"
+                ></i>
+                <span>{{ format(tier.target) }}</span>
+              </li>
+            }
+          </ol>
+
+          @if (view.next; as next) {
+            <div
+              class="progress-bar"
+              role="progressbar"
+              [attr.aria-valuenow]="view.current"
+              [attr.aria-valuemax]="next.target"
+              [attr.aria-label]="view.label"
+            >
+              <div class="progress-fill" [style.width.%]="view.progress"></div>
             </div>
             <span class="progress-info">
-              {{ currentMedals() }} / {{ entry.goal.target }}
+              {{ format(view.current) }} / {{ format(next.target) }}
+              {{ unitOf(view, next.target) }}
+              <span class="reward"
+                >· palier {{ next.label }} +{{ next.points }} pts</span
+              >
             </span>
           } @else {
-            <button
-              type="button"
-              (click)="getSuccess(entry.goal)"
-              [title]="entry.isClaimable ? 'Récupérer' : ''"
-              [disabled]="!entry.isClaimable"
-              [ngClass]="{ disabled: !entry.isClaimable }"
-            >
-              <i class="bx bxs-check-circle"></i>
-              <span class="text">Récupérer</span>
-            </button>
+            <span class="progress-info finished">
+              {{ format(view.current) }} {{ unitOf(view, view.current) }} · tous
+              les paliers débloqués
+            </span>
           }
-        </div>
+        </article>
       }
     </div>
   } @else {
-    <mat-spinner></mat-spinner>
+    <app-page-skeleton layout="cards" [items]="9"></app-page-skeleton>
   }
 </section>

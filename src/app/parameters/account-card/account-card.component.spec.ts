@@ -74,7 +74,7 @@ describe('AccountCardComponent', () => {
       ]);
       const info = vi.spyOn(toastr(), 'info');
 
-      component.link('google');
+      component.linkWithGoogle();
 
       expect(TestBed.inject(UserService).currentUserSig()).toEqual({
         email: 'joueur@example.com',
@@ -84,21 +84,45 @@ describe('AccountCardComponent', () => {
       expect(component.busy()).toBe(false);
     });
 
-    it('lie le compte a GitHub, meme sans adresse', async () => {
+    it('lie le compte a une adresse email saisie dans la fenetre', async () => {
+      const linkWithEmail = vi.fn(() => of({ user: { email: null } }));
       const component = await build([
-        guest({
-          linkAnonymousAccountWithGithub: () => of({ user: { email: null } }),
-        }),
+        guest({ linkAnonymousAccountWithEmail: linkWithEmail }),
       ]);
+      const open = stubDialog(component, {
+        email: 'joueur@example.com',
+        currentPassword: '',
+        password: 'secret1',
+      });
       const info = vi.spyOn(toastr(), 'info');
 
-      component.link('github');
+      component.linkWithEmail();
 
-      expect(info).toHaveBeenCalledWith('Compte lié avec GitHub', 'Compte');
+      expect(open.mock.calls[0][1]?.data).toBe('link');
+      expect(linkWithEmail).toHaveBeenCalledWith({
+        email: 'joueur@example.com',
+        password: 'secret1',
+      });
+      expect(info).toHaveBeenCalledWith(
+        'Compte lié avec votre adresse email',
+        'Compte',
+      );
       expect(TestBed.inject(UserService).currentUserSig()).toEqual({
         email: 'Compte invité',
         isAnonymous: false,
       });
+    });
+
+    it('ne lie rien quand la fenetre est fermee', async () => {
+      const linkWithEmail = vi.fn(() => of(credential));
+      const component = await build([
+        guest({ linkAnonymousAccountWithEmail: linkWithEmail }),
+      ]);
+      stubDialog(component, false);
+
+      component.linkWithEmail();
+
+      expect(linkWithEmail).not.toHaveBeenCalled();
     });
 
     it('signale un echec de liaison', async () => {
@@ -110,7 +134,7 @@ describe('AccountCardComponent', () => {
       ]);
       const handleError = vi.spyOn(toastr(), 'handleError');
 
-      component.link('google');
+      component.linkWithGoogle();
 
       expect(handleError).toHaveBeenCalled();
       expect(component.busy()).toBe(false);
@@ -194,7 +218,92 @@ describe('AccountCardComponent', () => {
     });
   });
 
-  it('ne propose pas de supprimer le compte admin', async () => {
+  describe('mot de passe', () => {
+    const answer = {
+      email: '',
+      currentPassword: 'ancien',
+      password: 'nouveau',
+    };
+
+    it('modifie le mot de passe d un compte email', async () => {
+      const changePassword = vi.fn(() => of(undefined));
+      const component = await build([
+        override(UserService, {
+          isPasswordProvider: () => true,
+          changePassword,
+          auth: {
+            currentUser: {
+              isAnonymous: false,
+              email: 'joueur@example.com',
+              providerData: [{ providerId: 'password' }],
+            },
+          },
+        }),
+      ]);
+      const open = stubDialog(component, answer);
+      const info = vi.spyOn(toastr(), 'info');
+
+      expect(text()).toContain('Modifier le mot de passe');
+      expect(component.providers()).toEqual([
+        { label: 'Email', icon: 'bx-envelope' },
+      ]);
+      component.editPassword();
+
+      expect(open.mock.calls[0][1]?.data).toBe('change');
+      expect(changePassword).toHaveBeenCalledWith('ancien', 'nouveau');
+      expect(info).toHaveBeenCalledWith('Mot de passe modifié', 'Compte');
+    });
+
+    it('definit un mot de passe pour un compte Google', async () => {
+      const setPassword = vi.fn(() => of(undefined));
+      const component = await build([
+        override(UserService, {
+          setPassword,
+          auth: {
+            currentUser: {
+              isAnonymous: false,
+              providerData: [{ providerId: 'google.com' }],
+            },
+          },
+        }),
+      ]);
+      const open = stubDialog(component, answer);
+      const info = vi.spyOn(toastr(), 'info');
+
+      expect(text()).toContain('Définir un mot de passe');
+      expect(component.providers()[0].label).toBe('Google');
+      component.editPassword();
+
+      expect(open.mock.calls[0][1]?.data).toBe('set');
+      expect(setPassword).toHaveBeenCalledWith('nouveau');
+      expect(info).toHaveBeenCalledWith('Mot de passe défini', 'Compte');
+    });
+
+    it('signale un refus de changement', async () => {
+      const component = await build([
+        override(UserService, {
+          setPassword: () => throwError(() => new Error('refus')),
+        }),
+      ]);
+      stubDialog(component, answer);
+      const handleError = vi.spyOn(toastr(), 'handleError');
+
+      component.editPassword();
+
+      expect(handleError).toHaveBeenCalled();
+      expect(component.busy()).toBe(false);
+    });
+
+    it('nomme le compte sans fournisseur connu', async () => {
+      const component = await build();
+
+      expect(component.providers()).toEqual([
+        { label: 'Compte', icon: 'bxs-user' },
+      ]);
+    });
+  });
+
+  it('propose aussi au compte admin de supprimer son compte', async () => {
     await TestBed.configureTestingModule({
       imports: [AccountCardComponent],
       providers: appTestProviders(),
@@ -206,6 +315,7 @@ describe('AccountCardComponent', () => {
     fixture.detectChanges();
 
     expect(text()).toContain('Administrateur');
-    expect(text()).not.toContain('Supprimer mon compte');
+    expect(text()).toContain('Zone de danger');
+    expect(text()).toContain('pensez au transfert');
   });
 });

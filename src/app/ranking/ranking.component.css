@@ -8,17 +8,7 @@ section {
   color: var(--text-1);
 }
 
-/* La page succes apporte deja son propre espacement vertical. */
-section app-success {
-  display: contents;
-}
-
-section.succes-tab {
-  padding-bottom: 0;
-}
-
 .gt-tabs.scope {
-  margin-top: 20px;
   margin-bottom: 4px;
 }
 
@@ -273,11 +263,4 @@ button.me {
 button.me i {
   font-size: 18px;
   color: var(--accent-bright);
-}
-
-mat-spinner {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
 }

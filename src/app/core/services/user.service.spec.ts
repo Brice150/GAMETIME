@@ -1,10 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { Auth, UserCredential } from '@angular/fire/auth';
-import { firstValueFrom, of } from 'rxjs';
+import { firstValueFrom, Observable, of } from 'rxjs';
 import type { Mock } from 'vitest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameApiService } from './game-api.service';
-import { UserService } from './user.service';
+import {
+  EMAIL_ALREADY_VERIFIED,
+  EMAIL_NOT_VERIFIED,
+  UserService,
+} from './user.service';
 
 // Le SDK d'authentification est remplace au niveau du module : le service appelle ses fonctions
 // directement, et aucune fenetre ne peut s'ouvrir sous jsdom.
@@ -18,15 +22,40 @@ const signInAnonymously = vi.fn(() =>
   Promise.resolve({ user: { email: null } }),
 );
 const signOut = vi.fn(() => Promise.resolve());
+const emailUser = (emailVerified: boolean) => ({
+  user: { email: 'joueur@example.com', emailVerified },
+});
+const createUserWithEmailAndPassword = vi.fn(() =>
+  Promise.resolve(emailUser(false)),
+);
+const signInWithEmailAndPassword = vi.fn(() =>
+  Promise.resolve(emailUser(true)),
+);
+const sendEmailVerification = vi.fn(() => Promise.resolve());
+const sendPasswordResetEmail = vi.fn(() => Promise.resolve());
+const linkWithCredential = vi.fn(() =>
+  Promise.resolve({ user: { email: 'lie@example.com' } }),
+);
+const reauthenticateWithCredential = vi.fn(() => Promise.resolve());
+const reauthenticateWithPopup = vi.fn(() => Promise.resolve());
+const updatePassword = vi.fn(() => Promise.resolve());
 
 vi.mock('@angular/fire/auth', () => ({
   Auth: class {},
   GoogleAuthProvider: class {
     id = 'google';
   },
-  GithubAuthProvider: class {
-    id = 'github';
+  EmailAuthProvider: {
+    credential: (email: string, password: string) => ({ email, password }),
   },
+  createUserWithEmailAndPassword: () => createUserWithEmailAndPassword(),
+  signInWithEmailAndPassword: () => signInWithEmailAndPassword(),
+  sendEmailVerification: () => sendEmailVerification(),
+  sendPasswordResetEmail: () => sendPasswordResetEmail(),
+  linkWithCredential: () => linkWithCredential(),
+  reauthenticateWithCredential: () => reauthenticateWithCredential(),
+  reauthenticateWithPopup: () => reauthenticateWithPopup(),
+  updatePassword: () => updatePassword(),
   user: () => of(null),
   signInWithPopup: (auth: unknown, provider: { id: string }) =>
     signInWithPopup(auth, provider),
@@ -62,6 +91,18 @@ describe('UserService', () => {
     linkWithPopup.mockClear();
     signInAnonymously.mockClear();
     signOut.mockClear();
+    for (const mock of [
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      sendEmailVerification,
+      sendPasswordResetEmail,
+      linkWithCredential,
+      reauthenticateWithCredential,
+      reauthenticateWithPopup,
+      updatePassword,
+    ]) {
+      mock.mockClear();
+    }
     linkGuestAccount = vi.fn(() => of({ migrated: true }));
     currentUser = {
       isAnonymous: true,
@@ -81,10 +122,120 @@ describe('UserService', () => {
     expect(providerOf(signInWithPopup)).toBe('google');
   });
 
-  it('ouvre la connexion GitHub', async () => {
-    await firstValueFrom(service.signInWithGithub());
+  describe('compte email', () => {
+    const credentials = { email: 'joueur@example.com', password: 'secret1' };
 
-    expect(providerOf(signInWithPopup)).toBe('github');
+    async function failure(source: Observable<unknown>) {
+      return new Promise<{ code?: string; message?: string }>((resolve) =>
+        source.subscribe({ error: resolve }),
+      );
+    }
+
+    it('inscrit, envoie le lien de confirmation et ferme la session', async () => {
+      await firstValueFrom(service.register(credentials));
+
+      expect(createUserWithEmailAndPassword).toHaveBeenCalled();
+      expect(sendEmailVerification).toHaveBeenCalled();
+      expect(signOut).toHaveBeenCalled();
+    });
+
+    it('connecte un compte dont l adresse est confirmee', async () => {
+      const credential = await firstValueFrom(
+        service.signInWithEmail(credentials),
+      );
+
+      expect(credential.user.email).toBe('joueur@example.com');
+      expect(signOut).not.toHaveBeenCalled();
+    });
+
+    it('refuse une adresse non confirmee et ferme la session', async () => {
+      signInWithEmailAndPassword.mockResolvedValueOnce(emailUser(false));
+
+      const error = await failure(service.signInWithEmail(credentials));
+
+      expect(error.code).toBe(EMAIL_NOT_VERIFIED);
+      expect(signOut).toHaveBeenCalled();
+    });
+
+    it('renvoie le lien de confirmation', async () => {
+      signInWithEmailAndPassword.mockResolvedValueOnce(emailUser(false));
+
+      await firstValueFrom(service.resendVerificationEmail(credentials));
+
+      expect(sendEmailVerification).toHaveBeenCalled();
+      expect(signOut).toHaveBeenCalled();
+    });
+
+    it('signale une adresse deja confirmee', async () => {
+      const error = await failure(service.resendVerificationEmail(credentials));
+
+      expect(error.code).toBe(EMAIL_ALREADY_VERIFIED);
+      expect(sendEmailVerification).not.toHaveBeenCalled();
+    });
+
+    it('envoie le lien de reinitialisation', async () => {
+      await firstValueFrom(service.passwordReset('joueur@example.com'));
+
+      expect(sendPasswordResetEmail).toHaveBeenCalled();
+    });
+
+    it('reconnait un compte a mot de passe', () => {
+      expect(service.isPasswordProvider()).toBe(false);
+      currentUser = { providerData: [{ providerId: 'password' }] };
+      expect(service.isPasswordProvider()).toBe(true);
+    });
+
+    it('change le mot de passe apres avoir verifie l ancien', async () => {
+      currentUser = { email: 'joueur@example.com' };
+
+      await firstValueFrom(service.changePassword('ancien', 'nouveau'));
+
+      expect(reauthenticateWithCredential).toHaveBeenCalled();
+      expect(updatePassword).toHaveBeenCalled();
+    });
+
+    it('ajoute un mot de passe a un compte Google', async () => {
+      currentUser = { email: 'joueur@example.com' };
+
+      await firstValueFrom(service.setPassword('nouveau'));
+
+      expect(linkWithCredential).toHaveBeenCalledTimes(1);
+      expect(reauthenticateWithPopup).not.toHaveBeenCalled();
+    });
+
+    it('reconfirme la connexion Google quand Firebase l exige', async () => {
+      currentUser = { email: 'joueur@example.com' };
+      linkWithCredential.mockRejectedValueOnce({
+        code: 'auth/requires-recent-login',
+      });
+
+      await firstValueFrom(service.setPassword('nouveau'));
+
+      expect(reauthenticateWithPopup).toHaveBeenCalled();
+      expect(linkWithCredential).toHaveBeenCalledTimes(2);
+    });
+
+    it('laisse remonter un autre refus d ajout de mot de passe', async () => {
+      currentUser = { email: 'joueur@example.com' };
+      linkWithCredential.mockRejectedValueOnce({
+        code: 'auth/provider-already-linked',
+      });
+
+      const error = await failure(service.setPassword('nouveau'));
+
+      expect(error.code).toBe('auth/provider-already-linked');
+    });
+
+    it('refuse de toucher au mot de passe sans compte connecte', async () => {
+      currentUser = null;
+
+      expect((await failure(service.changePassword('a', 'b'))).message).toBe(
+        'Aucun utilisateur connecté.',
+      );
+      expect((await failure(service.setPassword('b'))).message).toBe(
+        'Aucun utilisateur connecté.',
+      );
+    });
   });
 
   it('ouvre une session invite', async () => {
@@ -145,10 +296,33 @@ describe('UserService', () => {
       expect(linkGuestAccount).not.toHaveBeenCalled();
     });
 
-    it('rattache aussi via GitHub', async () => {
-      await firstValueFrom(service.linkAnonymousAccountWithGithub());
+    it('rattache une adresse email et envoie le lien de confirmation', async () => {
+      const credential = await firstValueFrom(
+        service.linkAnonymousAccountWithEmail({
+          email: 'lie@example.com',
+          password: 'secret1',
+        }),
+      );
 
-      expect(providerOf(linkWithPopup)).toBe('github');
+      expect(linkWithCredential).toHaveBeenCalled();
+      expect(sendEmailVerification).toHaveBeenCalled();
+      expect((credential as UserCredential).user.email).toBe('lie@example.com');
+    });
+
+    it('bascule sur le compte email existant et fait migrer la progression', async () => {
+      linkWithCredential.mockRejectedValueOnce({
+        code: 'auth/email-already-in-use',
+      });
+
+      await firstValueFrom(
+        service.linkAnonymousAccountWithEmail({
+          email: 'joueur@example.com',
+          password: 'secret1',
+        }),
+      );
+
+      expect(signInWithEmailAndPassword).toHaveBeenCalled();
+      expect(linkGuestAccount).toHaveBeenCalledWith('jeton-invite');
     });
 
     it('refuse quand personne n est connecte', async () => {

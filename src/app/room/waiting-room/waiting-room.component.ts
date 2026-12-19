@@ -6,7 +6,6 @@ import {
   input,
   output,
 } from '@angular/core';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { voteGroups } from '../../../assets/data/games';
 import { JoinChannel, Player } from '../../core/interfaces/player';
 import { Room } from '../../core/interfaces/room';
@@ -15,6 +14,7 @@ import { FlipDirective } from '../../shared/directives/flip.directive';
 import { TotalMedalsNumberPipe } from '../../shared/pipes/total-medals-number.pipe';
 import { VotePanelComponent } from '../vote-panel/vote-panel.component';
 import { AnalyticsService } from '../../core/services/analytics.service';
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 
 const ARRIVALS: Record<JoinChannel | 'host', { icon: string; label: string }> =
   {
@@ -29,7 +29,7 @@ const ARRIVALS: Record<JoinChannel | 'host', { icon: string; label: string }> =
   selector: 'app-waiting-room',
   imports: [
     CommonModule,
-    MatProgressSpinnerModule,
+    SkeletonComponent,
     TotalMedalsNumberPipe,
     VotePanelComponent,
     FlipDirective,

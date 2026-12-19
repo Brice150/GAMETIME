@@ -42,6 +42,12 @@ export const routes: Routes = [
     canActivate: [userGuard, playerAreaGuard],
   },
   {
+    path: 'succes',
+    loadComponent: () =>
+      import('./success/success.component').then((m) => m.SuccessComponent),
+    canActivate: [userGuard, playerAreaGuard],
+  },
+  {
     path: 'room/:id',
     loadComponent: () =>
       import('./room/room.component').then((m) => m.RoomComponent),

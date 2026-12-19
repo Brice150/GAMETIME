@@ -46,3 +46,42 @@
   color: var(--danger);
   text-align: center;
 }
+
+.ends {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  gap: 12px;
+}
+
+.ends mat-form-field {
+  width: 100%;
+}
+
+.ends input[readonly] {
+  cursor: pointer;
+}
+
+.clear {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 4px;
+  margin-top: -8px;
+  padding: 4px 8px;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.clear:hover {
+  color: var(--accent-bright);
+}
+
+@media screen and (max-width: 520px) {
+  .ends {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

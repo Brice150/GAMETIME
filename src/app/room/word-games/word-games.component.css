@@ -59,6 +59,11 @@
   display: none;
 }
 
+/* Silhouette de l'image sur la plaque blanche, dans les deux themes. */
+.container .flag .image-skeleton {
+  background-color: rgba(28, 23, 16, 0.1);
+}
+
 /* Plaque blanche dans les deux themes : couleur figee. */
 .container .flag i {
   font-size: 34px;

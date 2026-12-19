@@ -54,7 +54,7 @@ export const syncAdminClaim = onCall(async (request) => {
 });
 
 /**
- * Transmet l'administration a un autre compte Google ou GitHub. L'ancien
+ * Transmet l'administration a un autre compte Game Time. L'ancien
  * perd son droit au meme moment.
  */
 export const transferAdmin = onCall(async (request) => {
@@ -66,7 +66,7 @@ export const transferAdmin = onCall(async (request) => {
   if (!target || !target.providerData.length) {
     throw new HttpsError(
       'failed-precondition',
-      'Aucun compte Google ou GitHub avec cet email',
+      'Aucun compte Game Time avec cet email',
     );
   }
 

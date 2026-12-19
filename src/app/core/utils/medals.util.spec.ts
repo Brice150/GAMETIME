@@ -20,9 +20,9 @@ function buildPlayer(stats: Player['stats']): Player {
 describe('getTotalMedalsNumber', () => {
   it('additionne les medailles des jeux actifs', () => {
     const player = buildPlayer([
-      { gameName: 'motus', medalsNumber: 7, lastSuccessRetrieved: 0 },
-      { gameName: 'drapeaux', medalsNumber: 3, lastSuccessRetrieved: 0 },
-      { gameName: 'marques', medalsNumber: 1, lastSuccessRetrieved: 0 },
+      { gameName: 'motus', medalsNumber: 7 },
+      { gameName: 'drapeaux', medalsNumber: 3 },
+      { gameName: 'marques', medalsNumber: 1 },
     ]);
 
     expect(getTotalMedalsNumber(player)).toBe(11);
@@ -30,8 +30,8 @@ describe('getTotalMedalsNumber', () => {
 
   it('ignore les jeux retires de l application', () => {
     const player = buildPlayer([
-      { gameName: 'motus', medalsNumber: 4, lastSuccessRetrieved: 0 },
-      { gameName: 'jeu-supprime', medalsNumber: 99, lastSuccessRetrieved: 0 },
+      { gameName: 'motus', medalsNumber: 4 },
+      { gameName: 'jeu-supprime', medalsNumber: 99 },
     ]);
 
     expect(getTotalMedalsNumber(player)).toBe(4);

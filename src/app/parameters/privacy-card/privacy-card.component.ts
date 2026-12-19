@@ -8,16 +8,15 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { RouterLink } from '@angular/router';
 import { ConsentService } from '../../core/services/consent.service';
 import { PlayerService } from '../../core/services/player.service';
 import { ToastrHelperService } from '../../core/services/toastr-helper.service';
 
 @Component({
   selector: 'app-privacy-card',
-  imports: [MatSlideToggleModule, RouterLink],
+  imports: [MatSlideToggleModule],
   templateUrl: './privacy-card.component.html',
-  styleUrls: ['../param-card.css', './privacy-card.component.css'],
+  styleUrl: '../param-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PrivacyCardComponent {

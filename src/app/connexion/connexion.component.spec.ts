@@ -1,5 +1,6 @@
 import { EnvironmentProviders, PLATFORM_ID, Provider } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -101,16 +102,17 @@ describe('ConnexionComponent', () => {
       expect(component.loading()).toBe(false);
     });
 
-    it('entre avec GitHub', async () => {
-      const component = await build([
-        override(UserService, { signInWithGithub: () => of(credential()) }),
-      ]);
-      vi.spyOn(component.router, 'navigateByUrl').mockResolvedValue(true);
-      const info = vi.spyOn(component.toastrHelper, 'info');
+    it('entre apres une connexion par email', async () => {
+      const component = await build();
+      const navigate = vi
+        .spyOn(component.router, 'navigateByUrl')
+        .mockResolvedValue(true);
+      const addPlayer = vi.spyOn(component.playerService, 'addPlayer');
 
-      component.continueWithGithub();
+      component.emailAuthenticated();
 
-      expect(info).toHaveBeenCalledWith('Bienvenue sur Game Time', 'Game Time');
+      expect(addPlayer).toHaveBeenCalled();
+      expect(navigate).toHaveBeenCalledWith('/accueil');
     });
 
     it('nomme « Compte invité » une fiche sans adresse', async () => {
@@ -201,13 +203,67 @@ describe('ConnexionComponent', () => {
     });
   });
 
-  it('affiche un chargement pendant la connexion', async () => {
+  it('bloque les boutons pendant la connexion', async () => {
     const fixture = await buildFixture();
     fixture.componentInstance.loading.set(true);
     fixture.detectChanges();
 
-    expect(
-      (fixture.nativeElement as HTMLElement).querySelector('mat-spinner'),
-    ).toBeTruthy();
+    const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll(
+      '.auth-buttons button',
+    );
+    expect(buttons.length).toBe(2);
+    buttons.forEach((button) =>
+      expect((button as HTMLButtonElement).disabled).toBe(true),
+    );
+  });
+
+  describe('modes', () => {
+    const element = (fixture: { nativeElement: unknown }) =>
+      fixture.nativeElement as HTMLElement;
+
+    it('passe de la connexion a l inscription puis au mot de passe oublie', async () => {
+      const fixture = await buildFixture();
+      const component = fixture.componentInstance;
+      expect(component.heading()).toBe('Prêt à jouer ?');
+      expect(element(fixture).querySelector('app-login')).toBeTruthy();
+
+      (
+        element(fixture).querySelectorAll('.auth-tabs button')[1] as HTMLElement
+      ).click();
+      fixture.detectChanges();
+      expect(component.mode()).toBe('register');
+      expect(component.heading()).toBe('Créer votre compte');
+      expect(element(fixture).querySelector('app-register')).toBeTruthy();
+
+      (
+        element(fixture).querySelectorAll('.auth-tabs button')[0] as HTMLElement
+      ).click();
+      fixture.detectChanges();
+      expect(component.mode()).toBe('login');
+
+      component.mode.set('forgot');
+      fixture.detectChanges();
+      expect(component.heading()).toBe('Mot de passe oublié');
+      expect(component.subtitle()).toContain('lien');
+      expect(element(fixture).querySelector('app-forgot')).toBeTruthy();
+      expect(element(fixture).querySelector('.auth-tabs')).toBeNull();
+      expect(element(fixture).querySelector('.auth-buttons')).toBeNull();
+    });
+
+    it('ouvre l inscription depuis le lien dedie', async () => {
+      const fixture = await buildFixture([
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              queryParamMap: convertToParamMap({ mode: 'inscription' }),
+            },
+          },
+        },
+      ]);
+
+      expect(fixture.componentInstance.mode()).toBe('register');
+      expect(fixture.componentInstance.subtitle()).toContain('email');
+    });
   });
 });

@@ -38,13 +38,14 @@ majoritaire déjà sélectionné.
 
 ## Progression
 
-Chaque manche gagnée rapporte une médaille, comptée par jeu. Des paliers de
-médailles débloquent des succès, et un classement compare les joueurs, tous ou
-seulement ses amis.
+Chaque manche gagnée rapporte une médaille, comptée par jeu. Des succès à
+quatre paliers (bronze, argent, or, platine) suivent la maîtrise de chaque jeu,
+les parties parfaites, la régularité et les parties entre amis. Un classement
+compare les joueurs, tous ou seulement ses amis.
 
 ## Comptes
 
-Connexion avec Google, GitHub ou en invité. Un compte invité peut être lié plus
+Connexion par email et mot de passe, avec Google ou en invité. Un compte invité peut être lié plus
 tard à un compte définitif sans perdre sa progression.
 
 ## Liens

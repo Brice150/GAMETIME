@@ -101,7 +101,7 @@ export const WELCOME_STEPS: WelcomeStep[] = [
   {
     icon: 'bxs-user-circle',
     title: 'Connectez-vous',
-    text: 'Avec Google, GitHub ou en invité : un clic, aucun mot de passe.',
+    text: 'Avec votre email, Google ou en invité : vous jouez en un instant.',
   },
   {
     icon: 'bxs-door-open',
@@ -126,7 +126,7 @@ export const FAQ_ENTRIES: FaqEntry[] = [
     icon: 'bxs-user-circle',
     question: 'Faut-il créer un compte ?',
     answer:
-      'Non : vous pouvez jouer tout de suite en invité. Si vous voulez retrouver votre progression sur un autre appareil, vous liez ensuite un compte Google ou GitHub depuis vos paramètres, sans rien perdre.',
+      'Non : vous pouvez jouer tout de suite en invité. Si vous voulez retrouver votre progression sur un autre appareil, vous liez ensuite une adresse email ou un compte Google depuis vos paramètres, sans rien perdre.',
   },
   {
     icon: 'bxs-group',

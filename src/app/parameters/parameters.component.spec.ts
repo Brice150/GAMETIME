@@ -56,21 +56,21 @@ describe('ParametersComponent', () => {
     await build();
 
     expect(navLabels()).toEqual([
-      'Mon profil',
-      'Compte et sécurité',
       'Apparence',
       'Notifications push',
+      'Mon profil',
       'Amis',
       'Badges',
+      'Compte et sécurité',
       'Sauvegarde des données',
     ]);
   });
 
-  it('ouvre Mon profil par defaut pour un joueur', async () => {
+  it('ouvre la premiere rubrique par defaut pour un joueur', async () => {
     const component = await build();
 
-    expect(component.activeSection().key).toBe('profil');
-    expect(element().querySelector('app-profile-card')).toBeTruthy();
+    expect(component.activeSection().key).toBe('apparence');
+    expect(element().querySelector('app-theme-card')).toBeTruthy();
   });
 
   it('donne a l admin ses rubriques, sans amis, badges ni sauvegarde', async () => {
@@ -82,10 +82,10 @@ describe('ParametersComponent', () => {
     expect(navLabels()).toEqual([
       'Application',
       'Transfert admin',
-      'Mon profil',
-      'Compte et sécurité',
       'Apparence',
       'Notifications push',
+      'Mon profil',
+      'Compte et sécurité',
     ]);
     expect(component.activeSection().key).toBe('application');
     expect(element().textContent).toContain('Administrateur');
@@ -101,7 +101,7 @@ describe('ParametersComponent', () => {
   it('ignore une rubrique reservee a l admin pour un joueur', async () => {
     const component = await build([atSection('transfert')]);
 
-    expect(component.activeSection().key).toBe('profil');
+    expect(component.activeSection().key).toBe('apparence');
   });
 
   it('change de rubrique en remplacant l URL', async () => {
@@ -141,9 +141,7 @@ describe('ParametersComponent', () => {
         }),
       ],
       buildPlayer({
-        stats: [
-          { gameName: 'motus', medalsNumber: 2, lastSuccessRetrieved: 0 },
-        ],
+        stats: [{ gameName: 'motus', medalsNumber: 2 }],
       }),
     );
 

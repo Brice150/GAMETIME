@@ -102,9 +102,9 @@ describe('UserAdminDialogComponent', () => {
     component.confirm();
 
     expect(player.stats).toEqual([
-      { gameName: 'drapeaux', medalsNumber: 2, lastSuccessRetrieved: 0 },
-      { gameName: 'motus', medalsNumber: 1, lastSuccessRetrieved: 0 },
-      { gameName: 'marques', medalsNumber: 3, lastSuccessRetrieved: 0 },
+      { gameName: 'drapeaux', medalsNumber: 2 },
+      { gameName: 'motus', medalsNumber: 1 },
+      { gameName: 'marques', medalsNumber: 3 },
     ]);
   });
 

@@ -31,7 +31,7 @@
     </div>
 
     @if (loadingReport()) {
-      <div class="loading"><mat-spinner></mat-spinner></div>
+      <app-page-skeleton layout="stats" [compact]="true"></app-page-skeleton>
     } @else if (reportError()) {
       <p class="empty">{{ reportError() }}</p>
     } @else if (report()?.configured === false) {

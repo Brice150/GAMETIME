@@ -1,0 +1,142 @@
+/* N'apparait qu'apres un court delai : un chargement servi par le cache
+   ne fait pas clignoter la silhouette. */
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  animation: skeleton-appear 0.2s ease 0.15s both;
+}
+
+:host(.compact) {
+  max-width: none;
+  padding: 0;
+}
+
+@keyframes skeleton-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  padding: 18px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+}
+
+:host(.compact) .card {
+  padding: 12px;
+  border-radius: var(--r-md);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.head,
+.row,
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rows {
+  gap: 0;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.rows .row {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-1);
+}
+
+.rows .row:last-child {
+  border-bottom: none;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 14px;
+}
+
+.stat {
+  align-items: center;
+  gap: 10px;
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.nav {
+  gap: 8px;
+}
+
+.content .center {
+  align-self: center;
+}
+
+.players {
+  flex-direction: row;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 22px;
+}
+
+.player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.board {
+  align-items: center;
+}
+
+@media screen and (max-width: 780px) {
+  :host {
+    padding: 16px 12px;
+  }
+
+  .settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nav {
+    flex-direction: row;
+    overflow: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    animation: none;
+  }
+}

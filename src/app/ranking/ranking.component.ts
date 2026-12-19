@@ -15,7 +15,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { games, gamesByCategory } from '../../assets/data/games';
 import { Player } from '../core/interfaces/player';
@@ -30,10 +29,10 @@ import { ordinalSuffix } from '../core/utils/ordinal.util';
 import { MedalsNumberPipe } from '../shared/pipes/medals-number.pipe';
 import { OrdinalPipe } from '../shared/pipes/ordinal.pipe';
 import { TotalMedalsNumberPipe } from '../shared/pipes/total-medals-number.pipe';
-import { SuccessComponent } from '../success/success.component';
 
 import { AdSlotComponent } from '../shared/components/ad-slot/ad-slot.component';
 import { FlipDirective } from '../shared/directives/flip.directive';
+import { PageSkeletonComponent } from '../shared/components/page-skeleton/page-skeleton.component';
 
 export const PAGE_SIZE = 10;
 
@@ -41,7 +40,7 @@ export const PAGE_SIZE = 10;
   selector: 'app-ranking',
   imports: [
     CommonModule,
-    MatProgressSpinnerModule,
+    PageSkeletonComponent,
     MedalsNumberPipe,
     FormsModule,
     OrdinalPipe,
@@ -49,7 +48,6 @@ export const PAGE_SIZE = 10;
     MatInputModule,
     MatSelectModule,
     TotalMedalsNumberPipe,
-    SuccessComponent,
     AdSlotComponent,
     FlipDirective,
   ],
@@ -65,7 +63,6 @@ export class RankingComponent implements OnInit {
   gameGroups = gamesByCategory();
 
   readonly loading = signal(true);
-  readonly tab = signal<'classement' | 'succes'>('classement');
   readonly gameSelected = signal('general');
   // Le classement entre amis est plus parlant que le classement global : il
   // est propose par defaut des que le joueur a au moins un ami.

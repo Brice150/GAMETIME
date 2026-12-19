@@ -1,0 +1,104 @@
+@switch (layout()) {
+  @case ('list') {
+    <div class="card rows">
+      @for (index of itemList(); track index) {
+        <div class="row">
+          <app-skeleton width="36px" height="36px" shape="circle" />
+          <div class="stack">
+            <app-skeleton [width]="widths[index % widths.length]" />
+            <app-skeleton width="34%" height="11px" />
+          </div>
+          <app-skeleton width="56px" height="22px" shape="pill" />
+        </div>
+      }
+    </div>
+  }
+
+  @case ('stats') {
+    <div class="stats">
+      @for (index of [0, 1, 2, 3]; track index) {
+        <div class="card stat">
+          <app-skeleton width="28px" height="28px" />
+          <app-skeleton width="70px" height="24px" />
+          <app-skeleton width="90px" height="11px" />
+        </div>
+      }
+    </div>
+    <div class="card rows">
+      @for (index of itemList(); track index) {
+        <div class="row">
+          <app-skeleton width="32px" height="32px" shape="circle" />
+          <div class="stack">
+            <app-skeleton [width]="widths[index % widths.length]" />
+            <app-skeleton width="30%" height="11px" />
+          </div>
+          <app-skeleton width="64px" />
+        </div>
+      }
+    </div>
+  }
+
+  @case ('settings') {
+    <div class="card identity">
+      <app-skeleton width="64px" height="64px" shape="circle" />
+      <div class="stack">
+        <app-skeleton width="160px" height="22px" />
+        <app-skeleton width="220px" height="12px" />
+      </div>
+    </div>
+    <div class="settings">
+      <div class="card nav">
+        @for (index of itemList(); track index) {
+          <app-skeleton height="38px" />
+        }
+      </div>
+      <div class="card content">
+        <app-skeleton width="180px" height="24px" />
+        @for (index of [0, 1, 2]; track index) {
+          <div class="row">
+            <div class="stack">
+              <app-skeleton [width]="widths[index]" />
+              <app-skeleton width="50%" height="11px" />
+            </div>
+            <app-skeleton width="80px" />
+          </div>
+        }
+        <app-skeleton class="center" width="180px" height="42px" shape="pill" />
+      </div>
+    </div>
+  }
+
+  @case ('room') {
+    <div class="card players">
+      @for (index of [0, 1, 2, 3]; track index) {
+        <div class="player">
+          <app-skeleton width="48px" height="48px" shape="circle" />
+          <app-skeleton width="64px" height="12px" />
+        </div>
+      }
+    </div>
+    <div class="card board">
+      <app-skeleton width="50%" height="22px" />
+      <app-skeleton height="220px" shape="block" />
+      <app-skeleton width="220px" height="44px" shape="pill" />
+    </div>
+  }
+
+  @default {
+    <div class="grid">
+      @for (index of itemList(); track index) {
+        <div class="card tile">
+          <div class="head">
+            <app-skeleton width="40px" height="40px" />
+            <div class="stack">
+              <app-skeleton width="66%" height="16px" />
+              <app-skeleton width="40%" height="11px" />
+            </div>
+          </div>
+          <app-skeleton width="86%" height="12px" />
+          <app-skeleton width="60%" height="12px" />
+        </div>
+      }
+    </div>
+  }
+}

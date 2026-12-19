@@ -9,7 +9,6 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AnalyticsDay } from '../../core/interfaces/admin';
 import { AdminApiService } from '../../core/services/admin-api.service';
 import { ToastrHelperService } from '../../core/services/toastr-helper.service';
@@ -31,6 +30,7 @@ import {
   dailySeries,
   totalOf,
 } from './analytics-series';
+import { PageSkeletonComponent } from '../../shared/components/page-skeleton/page-skeleton.component';
 
 const SHARING_EVENTS = [
   'invite_sent',
@@ -55,7 +55,7 @@ const PRODUCT_EVENTS = [
 
 @Component({
   selector: 'app-admin-analytics',
-  imports: [MatProgressSpinnerModule, NgTemplateOutlet],
+  imports: [PageSkeletonComponent, NgTemplateOutlet],
   templateUrl: './admin-analytics.component.html',
   styleUrls: ['../admin-shared.css', './admin-analytics.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

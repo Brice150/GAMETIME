@@ -148,5 +148,9 @@
     </div>
   </div>
 } @else {
-  <mat-spinner></mat-spinner>
+  <app-page-skeleton
+    layout="list"
+    [items]="4"
+    [compact]="true"
+  ></app-page-skeleton>
 }

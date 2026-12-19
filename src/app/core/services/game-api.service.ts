@@ -12,11 +12,6 @@ export interface SubmitRoundResult {
 
 export type FriendAction = 'send' | 'cancel' | 'accept' | 'decline' | 'remove';
 
-export interface ClaimGoalResult {
-  reward: number;
-  medalsNumber: number;
-}
-
 // Les medailles ne sont plus ecrites par le client : les regles Firestore
 // interdisent l'ecriture de `stats`, seules ces fonctions les attribuent
 // apres verification.
@@ -41,17 +36,6 @@ export class GameApiService {
     >(this.functions, 'submitRound');
 
     return from(callable({ roomId, stepIndex, answer, durationMs })).pipe(
-      map((result) => result.data),
-    );
-  }
-
-  claimGoal(gameName: string, target: number): Observable<ClaimGoalResult> {
-    const callable = httpsCallable<
-      { gameName: string; target: number },
-      ClaimGoalResult
-    >(this.functions, 'claimGoal');
-
-    return from(callable({ gameName, target })).pipe(
       map((result) => result.data),
     );
   }

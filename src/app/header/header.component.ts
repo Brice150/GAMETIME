@@ -111,6 +111,7 @@ export class HeaderComponent implements OnInit {
     '/accueil': 'Accueil',
     '/parametres': 'Paramètres',
     '/classement': 'Classement',
+    '/succes': 'Succès',
   };
 
   readonly pageTitle = computed(() => {
@@ -178,6 +179,7 @@ export class HeaderComponent implements OnInit {
         icon: 'bxs-trophy',
         exact: true,
       },
+      { path: '/succes', label: 'Succès', icon: 'bxs-medal', exact: true },
     ];
 
     const roomId = this.storedRoomId();

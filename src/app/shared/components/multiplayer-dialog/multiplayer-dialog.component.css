@@ -204,10 +204,6 @@ section .content .friends .empty {
   text-align: center;
 }
 
-section .content mat-spinner {
-  margin: 6px auto;
-}
-
 section .content .share-native {
   display: inline-flex;
   align-items: center;

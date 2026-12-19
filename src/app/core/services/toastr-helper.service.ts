@@ -21,6 +21,13 @@ const MESSAGES: Record<string, string> = {
   'auth/account-exists-with-different-credential':
     'Un compte existe déjà avec une autre méthode de connexion',
   'auth/user-disabled': 'Ce compte a été désactivé',
+  'auth/email-not-verified':
+    'Adresse non confirmée : cliquez sur le lien reçu par email',
+  'auth/email-already-verified':
+    'Adresse déjà confirmée, vous pouvez vous connecter',
+  'auth/credential-already-in-use': 'Ce compte est déjà lié à un autre joueur',
+  'auth/provider-already-linked': 'Un mot de passe est déjà défini',
+  'auth/missing-password': 'Mot de passe requis',
   unavailable: 'Service momentanément indisponible, réessayez',
   unauthenticated: 'Connexion requise',
   'not-found': 'Élément introuvable',

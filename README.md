@@ -16,8 +16,8 @@ Backend/BDD : Firebase
 
 ### 🔐 Connexion
 
-- Connexion avec Google, GitHub ou en invité, sans mot de passe à retenir
-- Un compte invité peut être lié plus tard à Google ou GitHub sans perdre sa progression
+- Connexion par email et mot de passe (adresse confirmée par lien, mot de passe oublié), avec Google ou en invité
+- Un compte invité peut être lié plus tard à une adresse email ou à Google sans perdre sa progression
 - Déconnexion accessible depuis le menu une fois connecté
 
 ---

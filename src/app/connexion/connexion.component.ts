@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   inject,
   OnInit,
@@ -11,13 +12,18 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UserCredential } from '@angular/fire/auth';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Router, RouterLink } from '@angular/router';
-import { map, Observable, switchMap } from 'rxjs';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { map, Observable, of, switchMap } from 'rxjs';
+import { LoadingService } from '../core/services/loading.service';
 import { PlayerService } from '../core/services/player.service';
 import { ToastrHelperService } from '../core/services/toastr-helper.service';
 import { UserService } from '../core/services/user.service';
 import { LetterTilesComponent } from '../shared/components/letter-tiles/letter-tiles.component';
+import { ForgotComponent } from './forgot/forgot.component';
+import { LoginComponent } from './login/login.component';
+import { RegisterComponent } from './register/register.component';
+
+export type AuthMode = 'login' | 'register' | 'forgot';
 
 interface Perk {
   icon: string;
@@ -29,7 +35,13 @@ interface Perk {
 // le compte pret.
 @Component({
   selector: 'app-connexion',
-  imports: [RouterLink, MatProgressSpinnerModule, LetterTilesComponent],
+  imports: [
+    RouterLink,
+    LetterTilesComponent,
+    LoginComponent,
+    RegisterComponent,
+    ForgotComponent,
+  ],
   templateUrl: './connexion.component.html',
   styleUrl: './connexion.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,9 +52,33 @@ export class ConnexionComponent implements OnInit {
   router = inject(Router);
   toastrHelper = inject(ToastrHelperService);
   destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
+  private readonly loadingService = inject(LoadingService);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   readonly loading = signal(false);
+
+  // Comme sur Life Rise : se connecter, s'inscrire, ou retrouver son mot de
+  // passe. `?mode=inscription` ouvre directement l'inscription.
+  readonly mode = signal<AuthMode>(
+    this.route.snapshot.queryParamMap.get('mode') === 'inscription'
+      ? 'register'
+      : 'login',
+  );
+  readonly heading = computed(() =>
+    this.mode() === 'register'
+      ? 'Créer votre compte'
+      : this.mode() === 'forgot'
+        ? 'Mot de passe oublié'
+        : 'Prêt à jouer ?',
+  );
+  readonly subtitle = computed(() =>
+    this.mode() === 'register'
+      ? 'Une adresse email et un mot de passe : votre progression vous suit partout.'
+      : this.mode() === 'forgot'
+        ? 'Nous vous envoyons un lien pour en choisir un nouveau.'
+        : 'Connectez-vous, ou jouez tout de suite en invité : votre progression est sauvegardée.',
+  );
 
   // Le joueur arrive par le lien d'une room : il la rejoindra juste apres.
   readonly roomWaiting = signal(false);
@@ -74,16 +110,19 @@ export class ConnexionComponent implements OnInit {
     this.signIn(this.userService.signInWithGoogle());
   }
 
-  continueWithGithub(): void {
-    this.signIn(this.userService.signInWithGithub());
+  /** Le formulaire email a ouvert la session : reste a preparer la fiche. */
+  emailAuthenticated(): void {
+    this.signIn(of(null));
   }
 
-  // Google et GitHub ne different que par le fournisseur.
-  private signIn(credential$: Observable<UserCredential>): void {
+  // Google ou email : la session ouverte, la fiche du joueur est creee a sa
+  // premiere connexion.
+  private signIn(credential$: Observable<UserCredential | null>): void {
     this.loading.set(true);
     credential$
       .pipe(
         switchMap(() => this.playerService.addPlayer()),
+        this.loadingService.track(),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
@@ -113,6 +152,7 @@ export class ConnexionComponent implements OnInit {
             .addPlayer()
             .pipe(map(() => userCredential.user.isAnonymous)),
         ),
+        this.loadingService.track(),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({

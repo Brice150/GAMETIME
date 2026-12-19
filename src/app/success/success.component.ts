@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -10,79 +9,88 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
-import { gameMap, games, gamesByCategory } from '../../assets/data/games';
-import { goals } from '../../assets/data/goals';
-import { Goal } from '../core/interfaces/goal';
-import { GameApiService } from '../core/services/game-api.service';
+import {
+  ACHIEVEMENT_CATEGORIES,
+  AchievementCategory,
+  achievementSummary,
+  AchievementView,
+  achievementViews,
+  TIERS,
+} from '../core/achievements';
 import { PlayerService } from '../core/services/player.service';
 import { ToastrHelperService } from '../core/services/toastr-helper.service';
+import { getTotalMedalsNumber } from '../core/utils/medals.util';
+import { PageSkeletonComponent } from '../shared/components/page-skeleton/page-skeleton.component';
 
+export type AchievementFilter = 'tous' | AchievementCategory;
+
+/**
+ * Page des succes : chaque succes a jusqu'a quatre paliers (bronze, argent,
+ * or, platine) qui se debloquent seuls, a mesure que le joueur avance. Les
+ * medailles n'en dependent pas : elles comptent les manches gagnees.
+ */
 @Component({
   selector: 'app-success',
-  imports: [
-    CommonModule,
-    MatProgressSpinnerModule,
-    FormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-  ],
+  imports: [PageSkeletonComponent],
   templateUrl: './success.component.html',
   styleUrl: './success.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SuccessComponent implements OnInit {
   playerService = inject(PlayerService);
-  gameApi = inject(GameApiService);
   toastrHelper = inject(ToastrHelperService);
   destroyRef = inject(DestroyRef);
-  games = games;
-  gameGroups = gamesByCategory();
-  drapeauxGameKey = gameMap['drapeaux'].key;
+
+  readonly categories = ACHIEVEMENT_CATEGORIES;
+  readonly tiers = TIERS;
 
   readonly loading = signal(true);
-  readonly gameSelected = signal<string>(this.drapeauxGameKey);
+  readonly filter = signal<AchievementFilter>('tous');
 
-  readonly currentMedals = computed(
-    () =>
-      this.playerService
-        .currentPlayerSig()
-        ?.stats?.find((stat) => stat.gameName === this.gameSelected())
-        ?.medalsNumber ?? 0,
+  readonly views = computed<AchievementView[]>(() => {
+    const player = this.playerService.currentPlayerSig();
+    return player ? achievementViews(player) : [];
+  });
+
+  readonly summary = computed(() => achievementSummary(this.views()));
+
+  readonly medals = computed(() => {
+    const player = this.playerService.currentPlayerSig();
+    return player ? getTotalMedalsNumber(player) : 0;
+  });
+
+  /** Avancee globale, en pourcentage des points a gagner. */
+  readonly completion = computed(() => {
+    const { points, maxPoints } = this.summary();
+    return maxPoints ? Math.round((points / maxPoints) * 100) : 0;
+  });
+
+  /** Paliers debloques, par metal. */
+  readonly tierCounts = computed(() =>
+    this.tiers.map((tier) => ({
+      ...tier,
+      count: this.views().filter((view) =>
+        view.tiers.some((item) => item.key === tier.key && item.unlocked),
+      ).length,
+    })),
   );
 
   /**
-   * Un seul parcours des paliers par changement d'etat. Le template appelait
-   * `isFirstAvailableSuccess` trois fois par palier, et chaque appel
-   * reparcourait toute la liste.
+   * Les trois succes les plus proches de leur palier suivant : ce qu'il
+   * reste a portee, pour donner une raison de relancer une partie.
    */
-  readonly visibleGoals = computed(() => {
-    const medals = this.currentMedals();
-    const lastRetrieved =
-      this.playerService
-        .currentPlayerSig()
-        ?.stats?.find((stat) => stat.gameName === this.gameSelected())
-        ?.lastSuccessRetrieved ?? 0;
+  readonly closest = computed(() =>
+    this.views()
+      .filter((view) => !view.completed)
+      .sort((a, b) => b.progress - a.progress)
+      .slice(0, 3),
+  );
 
-    let firstClaimableFound = false;
-
-    return goals
-      .filter((goal) => lastRetrieved < goal.target)
-      .map((goal) => {
-        const progress = Math.min(100, (medals / goal.target) * 100);
-        const isClaimable = progress === 100 && !firstClaimableFound;
-
-        if (progress === 100) {
-          firstClaimableFound = true;
-        }
-
-        return { goal, progress, isReached: progress === 100, isClaimable };
-      });
+  readonly visible = computed(() => {
+    const filter = this.filter();
+    return filter === 'tous'
+      ? this.views()
+      : this.views().filter((view) => view.category === filter);
   });
 
   ngOnInit(): void {
@@ -97,39 +105,16 @@ export class SuccessComponent implements OnInit {
       });
   }
 
-  medalsFor(gameName: string): number {
-    return (
-      this.playerService
-        .currentPlayerSig()
-        ?.stats?.find((stat) => stat.gameName === gameName)?.medalsNumber ?? 0
-    );
+  /** Metal du dernier palier debloque, pour teinter la carte. */
+  levelKey(view: AchievementView): string {
+    return view.level ? view.tiers[view.level - 1].key : 'none';
   }
 
-  // La recompense est attribuee par le serveur : le palier et son gain sont
-  // verifies la-bas, le client ne fait que demander.
-  getSuccess(goal: Goal): void {
-    const player = this.playerService.currentPlayerSig();
-    const stat = player?.stats.find(
-      (stat) => stat.gameName === this.gameSelected(),
-    );
+  unitOf(view: AchievementView, value: number): string {
+    return value > 1 ? view.unit[1] : view.unit[0];
+  }
 
-    if (!player || !stat) {
-      return;
-    }
-
-    this.gameApi
-      .claimGoal(this.gameSelected(), goal.target)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (result) => {
-          stat.lastSuccessRetrieved = goal.target;
-          stat.medalsNumber = result.medalsNumber;
-          this.playerService.currentPlayerSig.set({ ...player });
-          this.toastrHelper.info('Succès récupéré', 'Succès');
-        },
-        error: (error: HttpErrorResponse) => {
-          this.toastrHelper.handleError(error);
-        },
-      });
+  format(value: number): string {
+    return value.toLocaleString('fr-FR');
   }
 }

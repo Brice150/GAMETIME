@@ -5,7 +5,6 @@ import {
   inject,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
 import { PlayerBadgesService } from '../core/services/player-badges.service';
@@ -20,6 +19,7 @@ import { NotificationsCardComponent } from './notifications-card/notifications-c
 import { ProfileCardComponent } from './profile-card/profile-card.component';
 import { ThemeCardComponent } from './theme-card/theme-card.component';
 import { TransferCardComponent } from './transfer-card/transfer-card.component';
+import { PageSkeletonComponent } from '../shared/components/page-skeleton/page-skeleton.component';
 
 export type ParamSectionKey =
   | 'application'
@@ -46,10 +46,10 @@ export interface ParamSection {
 export const ADMIN_PARAM_SECTIONS: ParamSectionKey[] = [
   'application',
   'transfert',
-  'profil',
-  'compte',
   'apparence',
   'notifications',
+  'profil',
+  'compte',
 ];
 
 /** Rubriques reservees au compte admin. */
@@ -64,7 +64,7 @@ const ADMIN_ONLY: ParamSectionKey[] = ['application', 'transfert'];
 @Component({
   selector: 'app-parameters',
   imports: [
-    MatProgressSpinnerModule,
+    PageSkeletonComponent,
     AccountCardComponent,
     ApplicationCardComponent,
     BackupCardComponent,
@@ -114,13 +114,14 @@ export class ParametersComponent {
     const friends = player?.friendIds?.length ?? 0;
     const requests = player?.friendRequestIds?.length ?? 0;
 
+    // Meme ordre que Life Rise : reglages de l'application, puis le profil
+    // et ses liens, enfin le compte et ses donnees.
     const all: ParamSection[] = [
       { key: 'application', title: 'Application', icon: 'bxs-cog' },
       { key: 'transfert', title: 'Transfert admin', icon: 'bx-transfer' },
-      { key: 'profil', title: 'Mon profil', icon: 'bxs-user-circle' },
-      { key: 'compte', title: 'Compte et sécurité', icon: 'bxs-lock-alt' },
       { key: 'apparence', title: 'Apparence', icon: 'bxs-palette' },
       { key: 'notifications', title: 'Notifications push', icon: 'bxs-bell' },
+      { key: 'profil', title: 'Mon profil', icon: 'bxs-user-circle' },
       {
         key: 'amis',
         title: 'Amis',
@@ -134,6 +135,7 @@ export class ParametersComponent {
         icon: 'bxs-award',
         count: `${earned}/${badges.length}`,
       },
+      { key: 'compte', title: 'Compte et sécurité', icon: 'bxs-lock-alt' },
       { key: 'sauvegarde', title: 'Sauvegarde des données', icon: 'bxs-save' },
     ];
 
@@ -147,7 +149,7 @@ export class ParametersComponent {
   readonly activeSection = computed<ParamSection>(() => {
     const sections = this.sections();
     const requested = this.requested();
-    // Sans rubrique : la premiere, Application pour l'admin, Mon profil
+    // Sans rubrique : la premiere, Application pour l'admin, Apparence
     // pour un joueur.
     return sections.find((section) => section.key === requested) ?? sections[0];
   });

@@ -2,6 +2,7 @@ import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
+import { ThemeService } from '../../../core/services/theme.service';
 import { UserService } from '../../../core/services/user.service';
 import { PublicTopbarComponent } from './public-topbar.component';
 
@@ -36,7 +37,30 @@ describe('PublicTopbarComponent', () => {
       element.querySelectorAll('.topbar-actions a'),
     ).map((link) => link.getAttribute('href'));
 
-    expect(actions).toEqual(['/connexion', '/connexion']);
+    expect(actions).toEqual(['/connexion']);
+  });
+
+  it('bascule entre mode clair et mode sombre', async () => {
+    const element = await build(false);
+    const theme = TestBed.inject(ThemeService);
+    const button = element.querySelector<HTMLButtonElement>(
+      '.topbar-actions button',
+    )!;
+    const before = theme.theme();
+
+    button.click();
+    TestBed.tick();
+
+    expect(theme.theme()).not.toBe(before);
+    expect(button.getAttribute('aria-label')).toBe(
+      theme.theme() === 'dark'
+        ? 'Passer en mode clair'
+        : 'Passer en mode sombre',
+    );
+    expect(button.querySelector('i')!.classList).toContain(
+      theme.theme() === 'dark' ? 'bxs-sun' : 'bxs-moon',
+    );
+    theme.setMode('system');
   });
 
   it('liste les sections de l accueil', async () => {

@@ -11,7 +11,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 import {
   concatMap,
@@ -30,10 +29,11 @@ import { RoomService } from '../../core/services/room.service';
 import { ToastrHelperService } from '../../core/services/toastr-helper.service';
 import { ConfirmationDialogComponent } from '../../shared/components/confirmation-dialog/confirmation-dialog.component';
 import { RoomsCardComponent } from './rooms-card/rooms-card.component';
+import { PageSkeletonComponent } from '../../shared/components/page-skeleton/page-skeleton.component';
 
 @Component({
   selector: 'app-admin-games',
-  imports: [CommonModule, RoomsCardComponent, MatProgressSpinnerModule],
+  imports: [CommonModule, RoomsCardComponent, PageSkeletonComponent],
   templateUrl: './admin-games.component.html',
   styleUrl: './admin-games.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
