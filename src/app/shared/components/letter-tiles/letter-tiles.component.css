@@ -1,0 +1,77 @@
+:host {
+  --tile: 1em;
+  --tile-bg: var(--surface-2);
+  --tile-border: var(--border-2);
+  --tile-color: var(--text-1);
+  display: inline-flex;
+  gap: calc(var(--tile) * 0.1);
+  perspective: 600px;
+}
+
+:host(.tone-accent) {
+  --tile-bg: var(--accent-gradient);
+  --tile-border: transparent;
+  --tile-color: var(--on-accent);
+}
+
+:host(.tone-success) {
+  --tile-bg: var(--success);
+  --tile-border: transparent;
+  --tile-color: var(--on-success);
+}
+
+.tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tile);
+  height: calc(var(--tile) * 1.12);
+  border: 1px solid var(--tile-border);
+  border-radius: calc(var(--tile) * 0.18);
+  background: var(--tile-bg);
+  color: var(--tile-color);
+  font-size: calc(var(--tile) * 0.62);
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: var(--shadow-1);
+  backface-visibility: hidden;
+  /* Retournement a l'arrivee, puis vague reguliere : chaque case part un
+     peu apres la precedente. */
+  animation:
+    tile-flip 0.7s var(--ease) backwards,
+    tile-wave 7s ease-in-out infinite;
+  animation-delay:
+    calc(var(--start, 150ms) + var(--i) * 110ms),
+    calc(var(--start, 150ms) + 2.4s + var(--i) * 90ms);
+}
+
+@keyframes tile-flip {
+  0% {
+    opacity: 0;
+    transform: rotateX(-95deg);
+  }
+  60% {
+    opacity: 1;
+    transform: rotateX(12deg);
+  }
+  100% {
+    transform: rotateX(0);
+  }
+}
+
+@keyframes tile-wave {
+  0%,
+  8%,
+  100% {
+    transform: translateY(0);
+  }
+  4% {
+    transform: translateY(-14%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    animation: none;
+  }
+}

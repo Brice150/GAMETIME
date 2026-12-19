@@ -1,3 +1,5 @@
+<app-public-topbar />
+
 <article class="page">
   <header class="page-head">
     <span class="eyebrow">Informations légales</span>
@@ -41,12 +43,27 @@
     </div>
   </nav>
 
-  <div class="button-container">
-    <a class="back" routerLink="/" title="Retour à l’accueil">
-      <i class="bx bxs-home" aria-hidden="true"></i>
-      <span class="text">Retour à l’accueil</span>
-    </a>
+  <div class="actions">
+    @if (loggedIn()) {
+      <a class="btn" routerLink="/parametres" title="Paramètres">
+        <i class="bx bxs-cog" aria-hidden="true"></i>
+        <span>Paramètres</span>
+      </a>
+      <a class="btn primary" routerLink="/accueil" title="Retour au jeu">
+        <i class="bx bx-play" aria-hidden="true"></i>
+        <span>Retour au jeu</span>
+      </a>
+    } @else {
+      <a class="btn" routerLink="/" title="Retour à l’accueil">
+        <i class="bx bxs-home" aria-hidden="true"></i>
+        <span>Retour à l’accueil</span>
+      </a>
+      <a class="btn primary" routerLink="/connexion" title="Jouer gratuitement">
+        <i class="bx bx-play" aria-hidden="true"></i>
+        <span>Jouer gratuitement</span>
+      </a>
+    }
   </div>
 </article>
 
-<app-legal-footer />
+<app-public-footer />

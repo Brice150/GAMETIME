@@ -12,6 +12,14 @@ export const routes: Routes = [
     canActivate: [noUserGuard],
   },
   {
+    path: 'connexion',
+    loadComponent: () =>
+      import('./connexion/connexion.component').then(
+        (m) => m.ConnexionComponent,
+      ),
+    canActivate: [noUserGuard],
+  },
+  {
     path: 'accueil',
     loadComponent: () =>
       import('./home/home.component').then((m) => m.HomeComponent),

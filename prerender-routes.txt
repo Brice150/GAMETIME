@@ -1,4 +1,5 @@
 /
+/connexion
 /infos/mentions-legales
 /infos/cgu
 /infos/confidentialite

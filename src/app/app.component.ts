@@ -46,7 +46,14 @@ export const SHELL_LOADER_TIMEOUT_MS = 8000;
 
 export function isOpenDuringMaintenance(url: string): boolean {
   const path = url.split(/[?#]/)[0];
-  return path === '/' || path === '' || path.startsWith('/infos/');
+  // La connexion reste ouverte : l'administrateur doit pouvoir entrer pour
+  // lever la maintenance.
+  return (
+    path === '/' ||
+    path === '' ||
+    path === '/connexion' ||
+    path.startsWith('/infos/')
+  );
 }
 
 @Component({

@@ -1,17 +1,72 @@
 :host {
+  display: block;
   width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
 }
 
-section {
+.welcome {
   display: flex;
-  justify-content: center;
-  align-items: center;
   flex-direction: column;
+  align-items: center;
   width: min(1120px, 92%);
+  margin: 0 auto;
+}
+
+.section {
+  width: 100%;
+  margin-bottom: 72px;
+  /* La barre du haut reste collee : l'ancre ne doit pas glisser dessous. */
+  scroll-margin-top: 84px;
+}
+
+/* ------------------------------------------------------------ Boutons --- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-pill);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform var(--speed) var(--ease),
+    background var(--speed) var(--ease),
+    border-color var(--speed) var(--ease),
+    box-shadow var(--speed) var(--ease);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-2);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-1);
+}
+
+.btn i {
+  font-size: 20px;
+}
+
+.btn.lg {
+  height: 52px;
+  padding: 0 24px;
+  font-size: 16px;
+}
+
+.btn.primary {
+  border-color: transparent;
+  background: var(--accent-gradient);
+  color: var(--on-accent);
+}
+
+.btn.primary:hover {
+  box-shadow: var(--shadow-glow);
 }
 
 /* --------------------------------------------------------------- Hero --- */
@@ -19,13 +74,18 @@ section {
 .hero {
   position: relative;
   isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
+  width: 100%;
+  padding: 64px 0 56px;
+}
+
+.hero-copy {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  /* Le haut de page n'a plus le choix du theme, desormais dans les
-     parametres : la marge le remplace. */
-  padding: 64px 0 40px;
+  align-items: flex-start;
 }
 
 /* Les pastilles et les cartes de cette page repondent toutes au survol de la
@@ -35,14 +95,15 @@ section {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 16px;
+  padding: 7px 14px 7px 16px;
   border: 1px solid var(--border-1);
   border-radius: var(--r-pill);
   background: var(--surface-1);
   color: var(--text-2);
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
+  text-decoration: none;
   transition:
     transform var(--speed) var(--ease),
     border-color var(--speed) var(--ease),
@@ -51,7 +112,7 @@ section {
 
 .badge:hover {
   transform: translateY(-2px);
-  border-color: var(--border-2);
+  border-color: var(--accent-border);
   background: var(--surface-2);
 }
 
@@ -60,90 +121,57 @@ section {
   color: var(--accent-bright);
 }
 
-/* Angular retire les espaces entre elements : l'ecart entre les deux mots
-   vient donc du `gap` et non d'une espace dans le gabarit. */
-.hero h1 {
+.badge i:last-child {
+  transition: transform var(--speed) var(--ease);
+}
+
+.badge:hover i:last-child {
+  transform: translateX(3px);
+}
+
+.hero-title {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.22em;
-  margin: 20px 0 0;
-  font-size: clamp(44px, 11vw, 84px);
-  font-weight: 700;
+  gap: 0.28em;
+  margin: 22px 0 0;
+  font-size: clamp(40px, 6.4vw, 70px);
   line-height: 1;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  color: var(--text-1);
 }
 
-.hero h1 .accent {
-  color: var(--accent-bright);
-}
-
-.hero h2 {
-  margin: 14px 0 0;
-  max-width: 520px;
-  font-size: clamp(17px, 3.4vw, 21px);
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--text-2);
-}
-
-.hero-tags {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 26px;
-}
-
-.hero-tags .tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 16px;
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-pill);
-  background: var(--surface-1);
-  color: var(--text-1);
-  font-size: 14px;
+.hero-tagline {
+  margin: 20px 0 0;
+  font-size: clamp(18px, 2.4vw, 22px);
   font-weight: 500;
-  transition:
-    transform var(--speed) var(--ease),
-    border-color var(--speed) var(--ease),
-    background var(--speed) var(--ease);
-}
-
-.hero-tags .tag:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent-border);
-  background: var(--accent-soft);
-}
-
-.hero-tags .tag i {
-  font-size: 18px;
-  color: var(--accent-bright);
+  color: var(--text-1);
 }
 
 .hero-text {
-  max-width: 640px;
-  margin-top: 14px;
+  max-width: 540px;
+  margin: 12px 0 0;
   font-size: 17px;
   line-height: 1.7;
   color: var(--text-2);
 }
 
+.hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
 .hero-trust {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 10px 22px;
-  margin-top: 20px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
   font-size: 14px;
   color: var(--text-2);
 }
 
-.hero-trust span {
+.hero-trust li {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -154,10 +182,76 @@ section {
   color: var(--success);
 }
 
+.hero-visual {
+  position: relative;
+  padding: 28px 18px;
+}
+
+.hero-frame {
+  padding: 10px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-xl);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.float-chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-pill);
+  background: var(--surface-solid);
+  box-shadow: var(--shadow-2);
+  color: var(--text-1);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.float-chip i {
+  font-size: 19px;
+  color: var(--accent-bright);
+}
+
+.float-chip strong {
+  letter-spacing: 0.12em;
+}
+
+.chip-code {
+  top: 0;
+  left: -6px;
+}
+
+.chip-medal {
+  top: 38%;
+  right: -10px;
+}
+
+.chip-medal i {
+  color: var(--gold);
+}
+
+.chip-time {
+  bottom: 2px;
+  left: 18%;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Place reservee a l'animation tant qu'elle n'est pas chargee : meme
+   hauteur, pour que rien ne saute a son arrivee. */
+.motion-placeholder {
+  height: 290px;
+  border-radius: var(--r-md);
+  background: var(--bg-base);
+}
+
 /* ------------------------------------------------------- Blocs reveles --- */
 
-/* Les blocs qui ne sont pas des fonctionnalites partagent la meme apparition
-   au defilement, sans le glissement lateral propre aux cartes. */
 .reveal {
   opacity: 0;
   transform: translateY(24px);
@@ -185,7 +279,7 @@ section {
   justify-content: center;
   gap: 12px;
   width: 100%;
-  margin-bottom: 56px;
+  margin-bottom: 72px;
 }
 
 .stat {
@@ -212,8 +306,6 @@ section {
   box-shadow: var(--shadow-1);
 }
 
-/* Les cartes du bandeau arrivent l'une apres l'autre, une fois le bandeau
-   revele. */
 .stats-band.visible .stat {
   animation: welcome-in 0.6s var(--ease) backwards;
 }
@@ -253,11 +345,17 @@ section {
   align-items: center;
   gap: 12px;
   max-width: 640px;
-  margin-bottom: 32px;
+  margin: 0 auto 32px;
   text-align: center;
 }
 
-.section-head .eyebrow {
+.section-head.left {
+  align-items: flex-start;
+  margin: 0 0 24px;
+  text-align: left;
+}
+
+.eyebrow {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.18em;
@@ -265,14 +363,16 @@ section {
   color: var(--accent-bright);
 }
 
-.section-head h3 {
-  font-size: 27px;
+.section-head h2 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 30px);
   font-weight: 600;
   line-height: 1.3;
   color: var(--text-1);
 }
 
 .section-head p {
+  margin: 0;
   font-size: 16px;
   line-height: 1.7;
   color: var(--text-2);
@@ -285,7 +385,6 @@ section {
   flex-direction: column;
   gap: 22px;
   width: 100%;
-  margin-bottom: 48px;
 }
 
 .feature {
@@ -350,7 +449,8 @@ section {
   font-size: 17px;
 }
 
-.feature-text h4 {
+.feature-text h3 {
+  margin: 0;
   font-size: 21px;
   font-weight: 600;
   line-height: 1.35;
@@ -367,57 +467,6 @@ section {
   hyphens: auto;
 }
 
-/* Les jeux sont enumeres une seule fois, en pastilles : une carte par jeu
-   aurait fait autant de blocs a faire defiler. */
-.game-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.game-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 13px;
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-pill);
-  background: var(--surface-2);
-  color: var(--text-2);
-  font-size: 14px;
-  font-weight: 500;
-  transition:
-    transform var(--speed) var(--ease),
-    border-color var(--speed) var(--ease),
-    background var(--speed) var(--ease),
-    color var(--speed) var(--ease);
-}
-
-.game-pill:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent-border);
-  background: var(--accent-soft);
-  color: var(--accent-bright);
-}
-
-.feature.visible .game-pill {
-  animation: welcome-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
-  animation-delay: calc(var(--reveal-delay, 0s) + 0.5s + var(--i, 0) * 70ms);
-}
-
-@keyframes welcome-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.7);
-  }
-}
-
-.game-pill i {
-  font-size: 17px;
-  color: var(--accent-bright);
-}
-
 .feature-visual {
   flex: 0 1 360px;
   padding: 8px;
@@ -426,14 +475,6 @@ section {
   background: var(--surface-1);
   transform: translateX(-60px);
   transition: transform 0.9s var(--ease) var(--reveal-delay, 0s);
-}
-
-/* Place reservee a l'animation tant qu'elle n'est pas chargee : meme
-   hauteur, pour que rien ne saute a son arrivee. */
-.motion-placeholder {
-  height: 290px;
-  border-radius: var(--r-md);
-  background: var(--bg-base);
 }
 
 .feature.reverse .feature-text {
@@ -449,144 +490,67 @@ section {
   transform: translateX(0);
 }
 
-/* --------------------------------------------------------------- Auth --- */
+/* ---------------------------------------------------- Retour en haut --- */
 
-.welcome-auth {
-  display: flex;
-  justify-content: center;
+.scroll-top {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 15;
+  display: inline-flex;
   align-items: center;
-  flex-direction: column;
-  width: 100%;
-  max-width: 460px;
-  padding: 32px 28px;
-  margin-bottom: 56px;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
   border: 1px solid var(--border-1);
-  border-radius: var(--r-xl);
-  background: var(--surface-1);
+  border-radius: 50%;
+  background: var(--surface-solid);
   box-shadow: var(--shadow-2);
-  opacity: 0;
-  transition:
-    opacity 0.8s var(--ease) var(--reveal-delay, 0s),
-    border-color var(--speed) var(--ease),
-    box-shadow var(--speed) var(--ease);
-}
-
-/* Halo accentue plutot qu'une ombre plus marquee : la carte en porte deja une
-   forte au repos, la renforcer ne se verrait pas. */
-.welcome-auth:hover {
-  border-color: var(--accent-border);
-  box-shadow: var(--shadow-glow);
-}
-
-.welcome-auth.visible {
-  opacity: 1;
-}
-
-.welcome-auth h3 {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 600;
   color: var(--text-1);
+  font-size: 24px;
+  cursor: pointer;
+  animation: welcome-in 0.35s var(--ease);
+  transition:
+    transform var(--speed) var(--ease),
+    border-color var(--speed) var(--ease),
+    color var(--speed) var(--ease);
 }
 
-.welcome-auth p {
-  margin: 8px 0 0;
-  font-size: 15px;
-  color: var(--text-2);
-  text-align: center;
-}
-
-.welcome-auth .legal-notice {
-  margin-top: 20px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--text-3);
-}
-
-.legal-notice a {
-  color: var(--text-2);
-  text-decoration: underline;
-}
-
-.legal-notice a:hover {
+.scroll-top:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-border);
   color: var(--accent-bright);
 }
 
-.auth-buttons {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: stretch;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 24px;
-}
+/* ---------------------------------------------------------- Ecrans --- */
 
-.auth-buttons button {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  min-height: 50px;
-  padding: 0 18px;
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  color: var(--text-1);
-  cursor: pointer;
-  transition:
-    transform var(--speed) var(--ease),
-    background var(--speed) var(--ease),
-    border-color var(--speed) var(--ease),
-    box-shadow var(--speed) var(--ease);
-}
+@media screen and (max-width: 980px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-top: 48px;
+    text-align: center;
+  }
 
-.auth-buttons button:hover {
-  transform: translateY(-2px);
-  background: var(--surface-3);
-  border-color: var(--border-2);
-  box-shadow: var(--shadow-1);
-}
+  .hero-copy {
+    align-items: center;
+  }
 
-.auth-buttons button.guest {
-  background: var(--accent-gradient);
-  border-color: transparent;
-  color: var(--on-accent);
-}
+  .hero-title,
+  .hero-cta,
+  .hero-trust {
+    justify-content: center;
+  }
 
-.auth-buttons button.guest:hover {
-  box-shadow: var(--shadow-glow);
-}
+  .hero-text {
+    margin-inline: auto;
+  }
 
-.welcome-auth.visible .auth-buttons button {
-  animation: welcome-in 0.6s var(--ease) backwards;
-  animation-delay: calc(var(--reveal-delay, 0s) + 0.2s);
-}
-
-.welcome-auth.visible .auth-buttons button:nth-child(2) {
-  animation-delay: calc(var(--reveal-delay, 0s) + 0.3s);
-}
-
-.welcome-auth.visible .auth-buttons button:nth-child(3) {
-  animation-delay: calc(var(--reveal-delay, 0s) + 0.4s);
-}
-
-.auth-buttons button i {
-  font-size: 24px;
-}
-
-.auth-buttons button svg {
-  flex-shrink: 0;
-}
-
-.auth-buttons button .text {
-  font-size: 16px;
-  font-weight: 500;
-  font-family: Roboto, 'Helvetica Neue', sans-serif;
-}
-
-mat-spinner {
-  margin-top: 24px;
+  .hero-visual {
+    width: min(460px, 100%);
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
 }
 
 @media screen and (max-width: 900px) {
@@ -611,13 +575,36 @@ mat-spinner {
   }
 }
 
+@media screen and (max-width: 600px) {
+  .section {
+    margin-bottom: 56px;
+  }
+}
+
 @media screen and (max-width: 550px) {
   .hero {
-    padding: 44px 0 32px;
+    padding: 36px 0 32px;
   }
 
   .hero-text {
     font-size: 16px;
+  }
+
+  .hero-cta {
+    width: 100%;
+  }
+
+  .hero-cta .btn {
+    flex: 1 1 100%;
+  }
+
+  .float-chip {
+    padding: 7px 11px;
+    font-size: 13px;
+  }
+
+  .chip-medal {
+    right: 0;
   }
 
   .stat {
@@ -629,15 +616,7 @@ mat-spinner {
     font-size: 25px;
   }
 
-  .section-head h3 {
-    font-size: 22px;
-  }
-
-  .feature-text h4 {
+  .feature-text h3 {
     font-size: 19px;
-  }
-
-  .welcome-auth {
-    padding: 26px 20px;
   }
 }

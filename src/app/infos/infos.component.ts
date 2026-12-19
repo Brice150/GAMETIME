@@ -12,7 +12,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { getEntreprise } from '../../assets/data/entreprise';
-import { LegalFooterComponent } from '../shared/components/legal-footer/legal-footer.component';
+import { UserService } from '../core/services/user.service';
+import { PublicFooterComponent } from '../shared/components/public-footer/public-footer.component';
+import { PublicTopbarComponent } from '../shared/components/public-topbar/public-topbar.component';
 import { CguComponent } from './cgu/cgu.component';
 import { CookiesComponent } from './cookies/cookies.component';
 import { LEGAL_DOCUMENTS, LEGAL_LAST_UPDATE } from './legal-documents';
@@ -27,7 +29,8 @@ import { PrivacyComponent } from './privacy/privacy.component';
     CookiesComponent,
     MentionsLegalesComponent,
     PrivacyComponent,
-    LegalFooterComponent,
+    PublicTopbarComponent,
+    PublicFooterComponent,
   ],
   templateUrl: './infos.component.html',
   styleUrl: './infos.component.css',
@@ -37,11 +40,15 @@ export class InfosComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly title = inject(Title);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly userService = inject(UserService);
   private previousTitle = '';
 
   readonly enterprise = getEntreprise();
   readonly lastUpdate = LEGAL_LAST_UPDATE;
   readonly infoType = signal(LEGAL_DOCUMENTS[0].key);
+  // Les documents restent lisibles une fois connecte : l'appel a jouer
+  // ramene alors au jeu plutot qu'a la connexion.
+  readonly loggedIn = computed(() => !!this.userService.currentUserSig());
 
   // Une adresse inconnue affiche les mentions legales plutot qu'une page
   // vide.

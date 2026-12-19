@@ -1,6 +1,7 @@
 @if (shown().length) {
-  <div class="reviews">
-    <h3>Ils jouent déjà</h3>
+  <section class="reviews" id="avis" aria-labelledby="avis-title">
+    <span class="eyebrow">Avis des joueurs</span>
+    <h2 id="avis-title">Ils jouent déjà</h2>
     <p class="average">
       <i class="bx bxs-star" aria-hidden="true"></i>
       {{ average() }} / 5 · {{ reviews().length }} avis
@@ -42,5 +43,5 @@
         </figure>
       }
     </div>
-  </div>
+  </section>
 }

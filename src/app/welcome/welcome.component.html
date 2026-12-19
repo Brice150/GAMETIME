@@ -1,58 +1,85 @@
-<section>
-  <div class="hero">
-    <span class="badge">
-      <i class="bx bxs-medal" aria-hidden="true"></i>
-      Jeux de réflexion multijoueur
-    </span>
-    <h1>
-      <span class="word">Game</span>
-      <span class="word accent">
-        Time
-        <svg
-          class="underline"
-          viewBox="0 0 200 20"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path d="M4 14 C 50 4, 120 4, 196 10" pathLength="1" />
-        </svg>
-      </span>
-    </h1>
-    <h2>Quand réfléchir devient amusant !</h2>
-    <p class="hero-text">
-      Six jeux, une seule mécanique : trouvez le mot, lettre après lettre, en
-      six essais. Ouvrez un salon, donnez son code à vos amis, et voyez qui
-      trouve le plus vite.
-    </p>
-    <div class="hero-tags">
-      <span class="tag">
-        <i class="bx bx-font" aria-hidden="true"></i> Mots
-      </span>
-      <span class="tag">
-        <i class="bx bxs-map-alt" aria-hidden="true"></i> Géographie
-      </span>
-      <span class="tag">
-        <i class="bx bxs-star" aria-hidden="true"></i> Culture
-      </span>
-    </div>
-    <div class="hero-trust">
-      <span>
-        <i class="bx bx-check-circle" aria-hidden="true"></i> Entièrement
-        gratuit
-      </span>
-      <span>
-        <i class="bx bx-check-circle" aria-hidden="true"></i> Rien à installer
-      </span>
-      <span>
-        <i class="bx bx-check-circle" aria-hidden="true"></i> Jouable en invité
-      </span>
-    </div>
+<app-public-topbar />
+
+<main class="welcome">
+  <section class="hero" aria-labelledby="hero-title">
     <div class="hero-aurora" aria-hidden="true">
       <span></span>
       <span></span>
       <span></span>
     </div>
-  </div>
+
+    <div class="hero-copy">
+      <a class="badge" routerLink="/" fragment="jeux">
+        <i class="bx bxs-medal" aria-hidden="true"></i>
+        Six jeux de réflexion multijoueur
+        <i class="bx bx-right-arrow-alt" aria-hidden="true"></i>
+      </a>
+      <h1 id="hero-title" class="hero-title">
+        <app-letter-tiles word="Game" />
+        <app-letter-tiles word="Time" tone="accent" [offset]="4" />
+      </h1>
+      <p class="hero-tagline">Quand réfléchir devient amusant !</p>
+      <p class="hero-text">
+        Une seule mécanique : trouvez le mot, lettre après lettre, en six
+        essais. Ouvrez un salon, donnez son code à vos amis, et voyez qui trouve
+        le plus vite.
+      </p>
+      <div class="hero-cta">
+        <a
+          class="btn primary lg shine"
+          routerLink="/connexion"
+          title="Jouer gratuitement"
+        >
+          <i class="bx bx-play" aria-hidden="true"></i>
+          <span>Jouer gratuitement</span>
+        </a>
+        <a
+          class="btn lg"
+          routerLink="/"
+          fragment="jeux"
+          title="Découvrir les jeux"
+        >
+          <i class="bx bxs-joystick" aria-hidden="true"></i>
+          <span>Découvrir les jeux</span>
+        </a>
+      </div>
+      <ul class="hero-trust">
+        <li>
+          <i class="bx bx-check-circle" aria-hidden="true"></i> Entièrement
+          gratuit
+        </li>
+        <li>
+          <i class="bx bx-check-circle" aria-hidden="true"></i> Rien à installer
+        </li>
+        <li>
+          <i class="bx bx-check-circle" aria-hidden="true"></i> Jouable en
+          invité
+        </li>
+      </ul>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-frame">
+        @defer (on viewport; prefetch on idle) {
+          <app-motion-grid></app-motion-grid>
+        } @placeholder {
+          <div class="motion-placeholder"></div>
+        }
+      </div>
+      <span class="float-chip chip-code" aria-hidden="true">
+        <i class="bx bxs-key"></i>
+        Salon <strong>K7QX</strong>
+      </span>
+      <span class="float-chip chip-medal" aria-hidden="true">
+        <i class="bx bxs-medal"></i>
+        +1 médaille
+      </span>
+      <span class="float-chip chip-time" aria-hidden="true">
+        <i class="bx bx-time-five"></i>
+        00:42
+      </span>
+    </div>
+  </section>
 
   <div class="stats-band reveal" #reveal>
     <div class="stat">
@@ -75,253 +102,282 @@
     </div>
   </div>
 
-  <div class="section-head reveal" #reveal>
-    <span class="eyebrow">Fonctionnalités</span>
-    <h3>Tout ce qu’il faut pour jouer entre amis</h3>
-    <p>
-      Une partie se lance en deux clics, et tout le reste se règle à plusieurs.
-    </p>
-  </div>
-
-  <div class="features">
-    <div class="feature" #reveal>
-      <div class="feature-visual">
-        @defer (on viewport; prefetch on idle) {
-          <app-motion-race></app-motion-race>
-        } @placeholder {
-          <div class="motion-placeholder"></div>
-        }
-      </div>
-      <div class="feature-text">
-        <span class="feature-label">
-          <i class="bx bxs-group" aria-hidden="true"></i>
-          Multijoueur
-        </span>
-        <h4>Tout le monde joue la même manche, en même temps</h4>
-        <span>
-          Un chronomètre partagé, un classement qui bouge à chaque lettre
-          trouvée : vous suivez l’avance de vos amis sans quitter votre grille.
-          Personne n’attend son tour, et la partie se termine quand le dernier a
-          rendu sa réponse.
-        </span>
-      </div>
+  <section class="section" id="jeux" aria-labelledby="jeux-title">
+    <div class="section-head reveal" #reveal>
+      <span class="eyebrow">Les jeux</span>
+      <h2 id="jeux-title">Six jeux, une règle qu’on apprend une fois</h2>
+      <p>
+        Vert si la lettre est bien placée, rouge si elle est ailleurs. Seul
+        l’énoncé change d’un jeu à l’autre.
+      </p>
     </div>
 
-    <div class="feature reverse" #reveal>
-      <div class="feature-text">
-        <span class="feature-label">
-          <i class="bx bxs-key" aria-hidden="true"></i>
-          Salons privés
-        </span>
-        <h4>Un salon, un code à quatre caractères</h4>
-        <span>
-          Créez un salon en un clic et lisez son code à voix haute : ni O ni I,
-          rien qui prête à confusion. Vos amis le saisissent, ou rejoignent d’un
-          simple lien. Un retardataire peut même entrer en cours de partie.
-        </span>
-      </div>
-      <div class="feature-visual">
-        @defer (on viewport; prefetch on idle) {
-          <app-motion-lobby></app-motion-lobby>
-        } @placeholder {
-          <div class="motion-placeholder"></div>
-        }
-      </div>
+    <ul class="games">
+      @for (game of games; track game.name) {
+        <li class="game-card reveal" #reveal>
+          <div class="game-top">
+            <span class="game-icon">
+              <i class="bx {{ game.icon }}" aria-hidden="true"></i>
+            </span>
+            <span class="game-universe">{{ game.universe }}</span>
+          </div>
+          <h3>{{ game.name }}</h3>
+          <p>{{ game.text }}</p>
+          <div class="game-example">
+            <span class="game-clue">
+              <span class="game-clue-label">Énoncé</span>
+              {{ game.clue }}
+            </span>
+            @defer (on viewport) {
+              <app-letter-tiles
+                class="game-answer"
+                [word]="game.answer"
+                tone="success"
+                [start]="250"
+              />
+            } @placeholder {
+              <span class="game-answer-placeholder"></span>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section
+    class="section"
+    id="fonctionnalites"
+    aria-labelledby="fonctionnalites-title"
+  >
+    <div class="section-head reveal" #reveal>
+      <span class="eyebrow">Fonctionnalités</span>
+      <h2 id="fonctionnalites-title">
+        Tout ce qu’il faut pour jouer entre amis
+      </h2>
+      <p>
+        Une partie se lance en deux clics, et tout le reste se règle à
+        plusieurs.
+      </p>
     </div>
 
-    <div class="feature" #reveal>
-      <div class="feature-visual">
-        @defer (on viewport; prefetch on idle) {
-          <app-motion-vote></app-motion-vote>
-        } @placeholder {
-          <div class="motion-placeholder"></div>
-        }
+    <div class="features">
+      <div class="feature" #reveal>
+        <div class="feature-visual">
+          @defer (on viewport; prefetch on idle) {
+            <app-motion-race></app-motion-race>
+          } @placeholder {
+            <div class="motion-placeholder"></div>
+          }
+        </div>
+        <div class="feature-text">
+          <span class="feature-label">
+            <i class="bx bxs-group" aria-hidden="true"></i>
+            Multijoueur
+          </span>
+          <h3>Tout le monde joue la même manche, en même temps</h3>
+          <span>
+            Un chronomètre partagé, un classement qui bouge à chaque lettre
+            trouvée : vous suivez l’avance de vos amis sans quitter votre
+            grille. Personne n’attend son tour, et la partie se termine quand le
+            dernier a rendu sa réponse.
+          </span>
+        </div>
       </div>
-      <div class="feature-text">
-        <span class="feature-label">
-          <i class="bx bx-list-check" aria-hidden="true"></i>
-          Vote
-        </span>
-        <h4>C’est le vote qui décide du prochain jeu</h4>
-        <span>
-          Avant chaque partie, chacun donne sa voix. L’hôte n’a plus qu’à lancer
-          : la fenêtre s’ouvre déjà réglée sur le jeu majoritaire, avec les
-          réglages de la partie précédente. Ceux qui n’ont pas d’avis votent «
-          peu importe » et laissent faire.
-        </span>
-      </div>
-    </div>
 
-    <div class="feature reverse" #reveal>
-      <div class="feature-text">
-        <span class="feature-label">
-          <i class="bx bxs-trophy" aria-hidden="true"></i>
-          Progression
-        </span>
-        <h4>Des médailles, des succès et un classement</h4>
-        <span>
-          Chaque manche gagnée rapporte une médaille, comptée jeu par jeu.
-          Franchissez les paliers pour décrocher des succès et leurs
-          récompenses, puis mesurez-vous au classement général — ou seulement à
-          vos amis.
-        </span>
+      <div class="feature reverse" #reveal>
+        <div class="feature-text">
+          <span class="feature-label">
+            <i class="bx bxs-key" aria-hidden="true"></i>
+            Salons privés
+          </span>
+          <h3>Un salon, un code à quatre caractères</h3>
+          <span>
+            Créez un salon en un clic et lisez son code à voix haute : ni O ni
+            I, rien qui prête à confusion. Vos amis le saisissent, ou rejoignent
+            d’un simple lien. Un retardataire peut même entrer en cours de
+            partie.
+          </span>
+        </div>
+        <div class="feature-visual">
+          @defer (on viewport; prefetch on idle) {
+            <app-motion-lobby></app-motion-lobby>
+          } @placeholder {
+            <div class="motion-placeholder"></div>
+          }
+        </div>
       </div>
-      <div class="feature-visual">
-        @defer (on viewport; prefetch on idle) {
-          <app-motion-ranking></app-motion-ranking>
-        } @placeholder {
-          <div class="motion-placeholder"></div>
-        }
-      </div>
-    </div>
 
-    <div class="feature" #reveal>
-      <div class="feature-visual">
-        @defer (on viewport; prefetch on idle) {
-          <app-motion-grid></app-motion-grid>
-        } @placeholder {
-          <div class="motion-placeholder"></div>
-        }
+      <div class="feature" #reveal>
+        <div class="feature-visual">
+          @defer (on viewport; prefetch on idle) {
+            <app-motion-vote></app-motion-vote>
+          } @placeholder {
+            <div class="motion-placeholder"></div>
+          }
+        </div>
+        <div class="feature-text">
+          <span class="feature-label">
+            <i class="bx bx-list-check" aria-hidden="true"></i>
+            Vote
+          </span>
+          <h3>C’est le vote qui décide du prochain jeu</h3>
+          <span>
+            Avant chaque partie, chacun donne sa voix. L’hôte n’a plus qu’à
+            lancer : la fenêtre s’ouvre déjà réglée sur le jeu majoritaire, avec
+            les réglages de la partie précédente. Ceux qui n’ont pas d’avis
+            votent « peu importe » et laissent faire.
+          </span>
+        </div>
       </div>
-      <div class="feature-text">
-        <span class="feature-label">
-          <i class="bx bxs-category" aria-hidden="true"></i>
-          Catalogue
-        </span>
-        <h4>Six jeux, une mécanique qu’on apprend une fois</h4>
-        <span>
-          Devinez un mot en six essais : vert si la lettre est bien placée,
-          rouge si elle est ailleurs. Seul l’énoncé change d’un jeu à l’autre —
-          un drapeau, un logo, un symbole chimique, des lettres mélangées, ou
-          rien du tout.
-        </span>
-        <div class="game-pills">
-          <span class="game-pill" style="--i: 0">
-            <i class="bx bxs-objects-horizontal-left" aria-hidden="true"></i>
-            Motus
+
+      <div class="feature reverse" #reveal>
+        <div class="feature-text">
+          <span class="feature-label">
+            <i class="bx bxs-trophy" aria-hidden="true"></i>
+            Progression
           </span>
-          <span class="game-pill" style="--i: 1">
-            <i class="bx bx-shuffle" aria-hidden="true"></i> Anagrammes
+          <h3>Des médailles, des succès et un classement</h3>
+          <span>
+            Chaque manche gagnée rapporte une médaille, comptée jeu par jeu.
+            Franchissez les paliers pour décrocher des succès et leurs
+            récompenses, puis mesurez-vous au classement général — ou seulement
+            à vos amis.
           </span>
-          <span class="game-pill" style="--i: 2">
-            <i class="bx bxs-flag" aria-hidden="true"></i> Drapeaux
+        </div>
+        <div class="feature-visual">
+          @defer (on viewport; prefetch on idle) {
+            <app-motion-ranking></app-motion-ranking>
+          } @placeholder {
+            <div class="motion-placeholder"></div>
+          }
+        </div>
+      </div>
+
+      <div class="feature" #reveal>
+        <div class="feature-visual">
+          @defer (on viewport; prefetch on idle) {
+            <app-motion-install></app-motion-install>
+          } @placeholder {
+            <div class="motion-placeholder"></div>
+          }
+        </div>
+        <div class="feature-text">
+          <span class="feature-label">
+            <i class="bx bxs-download" aria-hidden="true"></i>
+            Installation
           </span>
-          <span class="game-pill" style="--i: 3">
-            <i class="bx bxs-landmark" aria-hidden="true"></i> Capitales
-          </span>
-          <span class="game-pill" style="--i: 4">
-            <i class="bx bxs-package" aria-hidden="true"></i> Marques
-          </span>
-          <span class="game-pill" style="--i: 5">
-            <i class="bx bx-atom" aria-hidden="true"></i> Éléments
+          <h3>Sur votre écran d’accueil, comme une vraie application</h3>
+          <span>
+            Ajoutez Game Time à votre téléphone : elle s’ouvre en plein écran,
+            se lance instantanément et vous prévient quand un ami vous invite.
+            Thème clair ou sombre selon votre humeur, et rien à télécharger sur
+            un magasin d’applications.
           </span>
         </div>
       </div>
     </div>
+  </section>
 
-    <div class="feature reverse" #reveal>
-      <div class="feature-text">
-        <span class="feature-label">
-          <i class="bx bxs-download" aria-hidden="true"></i>
-          Installation
-        </span>
-        <h4>Sur votre écran d’accueil, comme une vraie application</h4>
-        <span>
-          Ajoutez Game Time à votre téléphone : elle s’ouvre en plein écran, se
-          lance instantanément et vous prévient quand un ami vous invite. Thème
-          clair ou sombre selon votre humeur, et rien à télécharger sur un
-          magasin d’applications.
-        </span>
-      </div>
-      <div class="feature-visual">
-        @defer (on viewport; prefetch on idle) {
-          <app-motion-install></app-motion-install>
-        } @placeholder {
-          <div class="motion-placeholder"></div>
-        }
-      </div>
+  <section class="section" id="comment" aria-labelledby="comment-title">
+    <div class="section-head reveal" #reveal>
+      <span class="eyebrow">Comment jouer</span>
+      <h2 id="comment-title">Votre première partie en trois étapes</h2>
     </div>
-  </div>
+    <ol class="steps reveal" #reveal>
+      @for (step of steps; track step.title) {
+        <li class="step" [style.--i]="$index">
+          <span class="step-number" aria-hidden="true">{{ $index + 1 }}</span>
+          <span class="step-icon">
+            <i class="bx {{ step.icon }}" aria-hidden="true"></i>
+          </span>
+          <span class="step-title">{{ step.title }}</span>
+          <span class="step-text">{{ step.text }}</span>
+        </li>
+      }
+    </ol>
+  </section>
 
   <app-welcome-reviews></app-welcome-reviews>
 
-  <div class="welcome-auth" #reveal>
-    <h3>Commencez maintenant</h3>
-    <p>Aucune installation, votre progression est sauvegardée.</p>
-    @if (!loading()) {
-      <div class="auth-buttons">
-        <button
-          type="button"
-          title="Connexion avec Google"
-          class="google"
-          (click)="continueWithGoogle()"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 48 48"
-            width="24px"
-            height="24px"
-            aria-hidden="true"
-          >
-            <path
-              fill="#EA4335"
-              d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
-            />
-            <path
-              fill="#4285F4"
-              d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-            />
-            <path
-              fill="#FBBC05"
-              d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
-            />
-            <path
-              fill="#34A853"
-              d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-            />
-            <path fill="none" d="M0 0h48v48H0z" />
-          </svg>
-          <span class="text">Connexion avec Google</span>
-        </button>
-        <button
-          type="button"
-          title="Connexion avec GitHub"
-          class="github"
-          (click)="continueWithGithub()"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            width="24px"
-            height="24px"
-            aria-hidden="true"
-          >
-            <path
-              fill="currentColor"
-              d="M12 .5C5.648.5.5 5.648.5 12c0 5.083 3.292 9.395 7.862 10.916.575.106.785-.249.785-.554 0-.273-.01-.997-.016-1.957-3.197.695-3.872-1.541-3.872-1.541-.523-1.33-1.278-1.684-1.278-1.684-1.045-.714.079-.7.079-.7 1.156.081 1.764 1.188 1.764 1.188 1.028 1.761 2.697 1.253 3.354.958.104-.744.402-1.254.731-1.542-2.552-.29-5.238-1.276-5.238-5.682 0-1.255.448-2.281 1.183-3.085-.119-.29-.512-1.457.112-3.038 0 0 .965-.309 3.162 1.179.917-.255 1.9-.383 2.877-.387.977.004 1.96.132 2.879.387 2.194-1.488 3.157-1.179 3.157-1.179.626 1.581.233 2.748.114 3.038.737.804 1.182 1.83 1.182 3.085 0 4.417-2.691 5.389-5.255 5.673.414.356.783 1.058.783 2.134 0 1.54-.014 2.782-.014 3.16 0 .308.207.665.79.553C20.211 21.391 23.5 17.082 23.5 12 23.5 5.648 18.352.5 12 .5z"
-            />
-          </svg>
-          <span class="text">Connexion avec GitHub</span>
-        </button>
-        <button
-          type="button"
-          title="Continuer en invité"
-          class="guest shine"
-          (click)="continueAsGuest()"
-        >
-          <i class="bx bxs-user-circle" aria-hidden="true"></i>
-          <span class="text">Continuer en invité</span>
-        </button>
+  <section class="section" id="questions" aria-labelledby="questions-title">
+    <div class="faq-layout">
+      <div class="faq-aside reveal" #reveal>
+        <div class="section-head left">
+          <span class="eyebrow">Questions fréquentes</span>
+          <h2 id="questions-title">Tout ce que vous voulez savoir</h2>
+        </div>
+        <div class="faq-contact">
+          <span class="faq-contact-icon">
+            <i class="bx bx-help-circle" aria-hidden="true"></i>
+          </span>
+          <span class="faq-contact-title">Une autre question ?</span>
+          <span class="faq-contact-text">
+            Écrivez-nous, nous répondons dans les meilleurs délais.
+          </span>
+          <a class="btn" [href]="'mailto:' + contactEmail" title="Nous écrire">
+            <i class="bx bx-envelope" aria-hidden="true"></i>
+            <span>Nous écrire</span>
+          </a>
+        </div>
       </div>
-    } @else {
-      <mat-spinner></mat-spinner>
-    }
-    <p class="legal-notice">
-      En continuant, vous acceptez les
-      <a routerLink="/infos/cgu">conditions d’utilisation</a> et reconnaissez
-      avoir pris connaissance de la
-      <a routerLink="/infos/confidentialite">politique de confidentialité</a>.
-    </p>
-  </div>
-</section>
-<app-legal-footer></app-legal-footer>
+
+      <div class="faq-list reveal" #reveal>
+        @for (entry of faq; track entry.question) {
+          <details class="faq-item">
+            <summary>
+              <span class="faq-icon">
+                <i class="bx {{ entry.icon }}" aria-hidden="true"></i>
+              </span>
+              <span class="faq-question">{{ entry.question }}</span>
+              <i class="bx bx-chevron-down faq-chevron" aria-hidden="true"></i>
+            </summary>
+            <p>{{ entry.answer }}</p>
+          </details>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="cta-card reveal" #reveal>
+      <div class="cta-letters" aria-hidden="true">
+        <span style="--x: 6%; --y: 18%; --d: 0s">G</span>
+        <span style="--x: 16%; --y: 70%; --d: -2s">A</span>
+        <span style="--x: 84%; --y: 22%; --d: -4s">M</span>
+        <span style="--x: 92%; --y: 66%; --d: -1s">E</span>
+        <span style="--x: 28%; --y: 8%; --d: -3s">T</span>
+        <span style="--x: 72%; --y: 84%; --d: -5s">I</span>
+      </div>
+      <span class="eyebrow">Prêt à jouer ?</span>
+      <h2>Votre prochaine partie commence maintenant</h2>
+      <p>
+        Connectez-vous en un clic ou jouez en invité, ouvrez un salon et envoyez
+        le code à vos amis.
+      </p>
+      <div class="hero-cta">
+        <a
+          class="btn primary lg shine"
+          routerLink="/connexion"
+          title="Jouer gratuitement"
+        >
+          <i class="bx bx-play" aria-hidden="true"></i>
+          <span>Jouer gratuitement</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<app-public-footer />
+
+@if (showScrollTop()) {
+  <button
+    class="scroll-top"
+    type="button"
+    (click)="scrollToTop()"
+    title="Retour en haut"
+    aria-label="Retour en haut"
+  >
+    <i class="bx bx-up-arrow-alt" aria-hidden="true"></i>
+  </button>
+}

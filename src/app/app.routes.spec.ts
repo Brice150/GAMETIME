@@ -11,8 +11,9 @@ const routeFor = (path: string): Route =>
   routes.find((route) => route.path === path)!;
 
 describe('routes', () => {
-  it('reserve l accueil de connexion aux visiteurs', () => {
+  it('reserve l accueil et la connexion aux visiteurs', () => {
     expect(routeFor('').canActivate).toEqual([noUserGuard]);
+    expect(routeFor('connexion').canActivate).toEqual([noUserGuard]);
   });
 
   it('demande un compte pour les pages de jeu', () => {
@@ -58,7 +59,7 @@ describe('routes', () => {
       .map((route) => route.loadComponent)
       .filter((load): load is () => Promise<Type<unknown>> => !!load);
 
-    expect(loaders.length).toBe(7);
+    expect(loaders.length).toBe(8);
 
     for (const load of loaders) {
       expect(await load()).toBeTruthy();
