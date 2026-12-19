@@ -75,5 +75,11 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./infos/infos.component').then((m) => m.InfosComponent),
   },
+  // Ouverte a tous, connecte ou non, comme les documents legaux.
+  {
+    path: 'contact',
+    loadComponent: () =>
+      import('./contact/contact.component').then((m) => m.ContactComponent),
+  },
   { path: '**', redirectTo: 'accueil', pathMatch: 'full' },
 ];

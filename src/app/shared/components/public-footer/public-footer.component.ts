@@ -5,7 +5,6 @@ import {
   inject,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { getEntreprise } from '../../../../assets/data/entreprise';
 import { ConsentService } from '../../../core/services/consent.service';
 import { UserService } from '../../../core/services/user.service';
 import { LEGAL_DOCUMENTS } from '../../../infos/legal-documents';
@@ -27,7 +26,6 @@ export class PublicFooterComponent {
 
   readonly sections = PUBLIC_SECTIONS;
   readonly documents = LEGAL_DOCUMENTS;
-  readonly contactEmail = getEntreprise().email;
   readonly year = new Date().getFullYear();
   readonly loggedIn = computed(() => !!this.userService.currentUserSig());
 }

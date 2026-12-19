@@ -18,6 +18,55 @@ import {
 
 export const TICKET_TYPES = ['improvement', 'correction', 'game'];
 
+const CONTACT_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Message laisse depuis la page Contact, ouverte sans compte. Il est range
+ * dans `contactMessages`, lu par l'admin dans Support > Messages, qui y
+ * repond par e-mail : le projet n'envoie pas de courriel lui-meme.
+ */
+export const sendContactMessage = onCall(async (request) => {
+  const name = boundedText(request.data?.name, 2, 50);
+  const email = boundedText(request.data?.email, 3, 254);
+  const subject = boundedText(request.data?.subject, 2, 80);
+  const message = boundedText(request.data?.message, 10, 2000);
+  if (!CONTACT_EMAIL_PATTERN.test(email)) {
+    throw new HttpsError('invalid-argument', 'E-mail invalide');
+  }
+
+  // Sans compte, l'adresse IP tient lieu d'identifiant ; le plafond global
+  // borne un envoi en masse depuis plusieurs adresses.
+  const uid = request.auth?.uid ?? null;
+  const sender = uid ?? request.rawRequest?.ip ?? 'unknown';
+  await enforceRateLimit(
+    `contact_${String(sender).replace(/[^\w.-]/g, '_')}`,
+    5,
+    HOUR_MS,
+  );
+  await enforceRateLimit('contactMessages', 60, HOUR_MS);
+
+  const ref = db.collection('contactMessages').doc();
+  const now = Date.now();
+  await ref.set({
+    id: ref.id,
+    userId: uid,
+    name,
+    email,
+    subject,
+    message,
+    status: 'new',
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  await notifyAdmin(
+    `Nouveau message : ${subject}`,
+    '/admin/support/messages',
+  ).catch((error) => logger.error('notifyAdmin contact', error));
+
+  return { id: ref.id };
+});
+
 export const TICKET_STATUS_LABELS: Record<string, string> = {
   pending: 'À valider',
   analysis: 'En analyse',

@@ -26,10 +26,17 @@ export class AdminSupportComponent {
     this.support.allReviews().pipe(catchError(() => of([]))),
     { initialValue: [] },
   );
+  private readonly messages = toSignal(
+    this.support.allMessages().pipe(catchError(() => of([]))),
+    { initialValue: [] },
+  );
   readonly pendingTickets = computed(
     () => this.tickets().filter((ticket) => ticket.status === 'pending').length,
   );
   readonly pendingReviews = computed(
     () => this.reviews().filter((review) => review.status === 'pending').length,
+  );
+  readonly newMessages = computed(
+    () => this.messages().filter((message) => message.status === 'new').length,
   );
 }

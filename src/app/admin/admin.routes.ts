@@ -61,6 +61,13 @@ export const ADMIN_ROUTES: Routes = [
             (m) => m.AdminReviewsComponent,
           ),
       },
+      {
+        path: 'messages',
+        loadComponent: () =>
+          import('./admin-support/admin-messages.component').then(
+            (m) => m.AdminMessagesComponent,
+          ),
+      },
     ],
   },
   {

@@ -77,3 +77,26 @@ export const REVIEW_STATUS_LABELS: Record<ReviewStatus, string> = {
 
 export const REVIEW_MIN_LENGTH = 10;
 export const REVIEW_MAX_LENGTH = 600;
+
+export type ContactMessageStatus = 'new' | 'done';
+
+/** Message laisse depuis la page Contact, avec ou sans compte. */
+export interface ContactMessage {
+  id: string;
+  userId: string | null;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  status: ContactMessageStatus;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export const CONTACT_MESSAGE_STATUS_LABELS: Record<
+  ContactMessageStatus,
+  string
+> = {
+  new: 'À traiter',
+  done: 'Traités',
+};

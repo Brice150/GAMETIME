@@ -521,6 +521,7 @@ export const cleanupStaleRooms = onSchedule('every 24 hours', async () => {
 
 const ERROR_LOG_MAX_AGE_MS = 182 * 24 * 60 * 60 * 1000;
 const INACTIVE_GUEST_MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
+const CONTACT_MESSAGE_MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
 
 /**
  * Droit a l'effacement. Tout est fait ici avec le SDK Admin : cote client,
@@ -599,7 +600,8 @@ export const exportMyData = onCall(async (request) => {
 
 /**
  * Durees de conservation annoncees dans la politique de confidentialite :
- * journal des erreurs 6 mois, compte invite inactif 12 mois.
+ * journal des erreurs 6 mois, compte invite inactif 12 mois, message de
+ * contact 12 mois.
  */
 export const purgeExpiredData = onSchedule('every 24 hours', async () => {
   const errorCutoff = Timestamp.fromMillis(Date.now() - ERROR_LOG_MAX_AGE_MS);
@@ -608,8 +610,14 @@ export const purgeExpiredData = onSchedule('every 24 hours', async () => {
     .where('createdAt', '<', errorCutoff)
     .get();
 
+  const oldMessages = await db
+    .collection('contactMessages')
+    .where('createdAt', '<', Date.now() - CONTACT_MESSAGE_MAX_AGE_MS)
+    .get();
+
   const writer = db.bulkWriter();
   oldErrors.docs.forEach((errorDoc) => writer.delete(errorDoc.ref));
+  oldMessages.docs.forEach((messageDoc) => writer.delete(messageDoc.ref));
   await writer.close();
 
   const guestCutoff = Date.now() - INACTIVE_GUEST_MAX_AGE_MS;
@@ -643,6 +651,6 @@ export const purgeExpiredData = onSchedule('every 24 hours', async () => {
   }
 
   logger.info(
-    `${oldErrors.size} erreurs et ${inactiveGuests.length} comptes invites expires supprimes.`,
+    `${oldErrors.size} erreurs, ${oldMessages.size} messages et ${inactiveGuests.length} comptes invites expires supprimes.`,
   );
 });

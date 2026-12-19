@@ -115,7 +115,8 @@ Backend/BDD : Firebase
 - **Analytics** : visites, inscriptions, joueurs actifs, parties, actions clés, par jour
 - **Marketing** : générateur de liens UTM et QR codes, cohortes par origine et campagne
 - **Publicité** : activation AdSense en direct, blocs, revenus et audience
-- **Support** : tableau des suggestions par statut, modération des avis
+- **Support** : tableau des suggestions par statut, modération des avis, messages
+  de la page Contact
 - **Santé** : erreurs regroupées par message, résolution
 - **Système** : annonce, maintenance programmée, transfert du droit admin, journal d'audit
 

@@ -1,0 +1,94 @@
+.messages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 14px;
+}
+
+.messages .empty {
+  grid-column: 1 / -1;
+}
+
+.message {
+  min-width: 0;
+}
+
+.message header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.subject {
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+.message header .muted {
+  flex-shrink: 0;
+  font-size: 13px;
+}
+
+.from {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 14px;
+}
+
+.name {
+  font-weight: 600;
+  color: var(--text-1);
+  text-decoration: none;
+}
+
+a.name:hover {
+  text-decoration: underline;
+}
+
+.email {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+.email:hover {
+  color: var(--accent-bright);
+}
+
+.email i {
+  flex-shrink: 0;
+  font-size: 16px;
+}
+
+.text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.message footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gt-tabs .chip {
+  padding: 0 7px;
+}

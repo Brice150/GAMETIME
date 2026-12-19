@@ -12,6 +12,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const INDEXED_ROUTES = [
   { path: '', changefreq: 'weekly' },
   { path: '/connexion', changefreq: 'monthly' },
+  { path: '/contact', changefreq: 'yearly' },
   { path: '/infos/mentions-legales', changefreq: 'yearly' },
   { path: '/infos/cgu', changefreq: 'yearly' },
   { path: '/infos/confidentialite', changefreq: 'yearly' },

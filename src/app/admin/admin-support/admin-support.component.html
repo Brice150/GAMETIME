@@ -1,7 +1,10 @@
 <div class="support">
   <div class="support-head">
     <h2><i class="bx bxs-message-dots" aria-hidden="true"></i>Support</h2>
-    <p>Suggestions à valider et à suivre, avis des joueurs.</p>
+    <p>
+      Suggestions à valider et à suivre, avis des joueurs, messages de la page
+      Contact.
+    </p>
   </div>
   <nav class="gt-tabs" aria-label="Support">
     <a routerLink="suggestions" routerLinkActive="active">
@@ -16,6 +19,13 @@
       <span>Avis</span>
       @if (pendingReviews()) {
         <span class="tab-badge">{{ pendingReviews() }}</span>
+      }
+    </a>
+    <a routerLink="messages" routerLinkActive="active">
+      <i class="bx bxs-envelope" aria-hidden="true"></i>
+      <span>Messages</span>
+      @if (newMessages()) {
+        <span class="tab-badge">{{ newMessages() }}</span>
       }
     </a>
   </nav>

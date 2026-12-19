@@ -80,7 +80,7 @@
             @for (row of table.rows; track row['DATE']) {
               <span
                 class="col"
-                [class.empty]="!num(row, 'ESTIMATED_EARNINGS')"
+                [class.zero]="!num(row, 'ESTIMATED_EARNINGS')"
                 [style.height]="
                   barWidth(num(row, 'ESTIMATED_EARNINGS'), earningsMax())
                 "

@@ -1,23 +1,38 @@
-<nav class="gt-tabs view-tabs" aria-label="Joueurs et parties">
-  <a
-    routerLink="."
-    [queryParams]="{}"
-    [class.active]="view() === 'joueurs'"
-    [attr.aria-current]="view() === 'joueurs' ? 'page' : null"
-  >
-    <i class="bx bxs-user-detail" aria-hidden="true"></i>
-    <span>Joueurs</span>
-  </a>
-  <a
-    routerLink="."
-    [queryParams]="{ vue: 'parties' }"
-    [class.active]="view() === 'parties'"
-    [attr.aria-current]="view() === 'parties' ? 'page' : null"
-  >
-    <i class="bx bxs-joystick" aria-hidden="true"></i>
-    <span>Parties</span>
-  </a>
-</nav>
+<div class="view-bar">
+  <nav class="gt-tabs view-tabs" aria-label="Joueurs et parties">
+    <a
+      routerLink="."
+      [queryParams]="{}"
+      [class.active]="view() === 'joueurs'"
+      [attr.aria-current]="view() === 'joueurs' ? 'page' : null"
+    >
+      <i class="bx bxs-user-detail" aria-hidden="true"></i>
+      <span>Joueurs</span>
+    </a>
+    <a
+      routerLink="."
+      [queryParams]="{ vue: 'parties' }"
+      [class.active]="view() === 'parties'"
+      [attr.aria-current]="view() === 'parties' ? 'page' : null"
+    >
+      <i class="bx bxs-joystick" aria-hidden="true"></i>
+      <span>Parties</span>
+    </a>
+  </nav>
+  @if (view() === 'joueurs') {
+    <button
+      type="button"
+      class="pill refresh"
+      title="Actualiser"
+      aria-label="Actualiser"
+      [disabled]="loading()"
+      (click)="load()"
+    >
+      <i class="bx bx-refresh" [class.bx-spin]="loading()"></i>
+      <span>Actualiser</span>
+    </button>
+  }
+</div>
 
 @if (view() === 'parties') {
   <app-admin-games></app-admin-games>
@@ -101,15 +116,6 @@
               <mat-option value="name">Pseudo</mat-option>
             </mat-select>
           </mat-form-field>
-          <button
-            type="button"
-            class="pill icon"
-            title="Actualiser"
-            aria-label="Actualiser"
-            (click)="load()"
-          >
-            <i class="bx bx-refresh"></i>
-          </button>
         </div>
       </div>
 

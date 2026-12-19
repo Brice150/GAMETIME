@@ -75,7 +75,7 @@
         @for (point of series(); track point.day) {
           <span
             class="col"
-            [class.empty]="!point.value"
+            [class.zero]="!point.value"
             [style.height]="barWidth(point.value, seriesMax())"
             [title]="dayLabel(point.day) + ' : ' + point.value"
           ></span>

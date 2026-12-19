@@ -214,6 +214,16 @@ service cloud.firestore {
         || isAdmin();
     }
 
+    // Messages de la page Contact : ecrits par la fonction
+    // `sendContactMessage`, lus et classes par l'admin seul.
+    match /contactMessages/{messageId} {
+      allow read, delete: if isAdmin();
+      allow create: if false;
+      allow update: if isAdmin()
+        && changedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['new', 'done'];
+    }
+
     // Configuration publique : bannière ou maintenance, publicite. Ecrite
     // par les fonctions admin, qui en gardent la trace.
     match /config/{configId} {

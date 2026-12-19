@@ -59,7 +59,7 @@ describe('routes', () => {
       .map((route) => route.loadComponent)
       .filter((load): load is () => Promise<Type<unknown>> => !!load);
 
-    expect(loaders.length).toBe(9);
+    expect(loaders.length).toBe(10);
 
     for (const load of loaders) {
       expect(await load()).toBeTruthy();
@@ -78,7 +78,7 @@ describe('routes', () => {
       .map((route) => route.loadComponent)
       .filter((load): load is () => Promise<Type<unknown>> => !!load);
 
-    expect(loaders.length).toBe(9);
+    expect(loaders.length).toBe(10);
     for (const load of loaders) {
       expect(await load()).toBeTruthy();
     }

@@ -10,7 +10,7 @@ import {
   overrideProvider as override,
 } from '../../testing/test-providers';
 import { Player } from '../core/interfaces/player';
-import { Review, Ticket } from '../core/interfaces/support';
+import { ContactMessage, Review, Ticket } from '../core/interfaces/support';
 import { SupportService } from '../core/services/support.service';
 import { LocalStorageService } from '../core/services/local-storage.service';
 import { HeaderComponent } from './header.component';
@@ -147,6 +147,8 @@ describe('HeaderComponent', () => {
               { status: 'todo' },
             ] as unknown as Ticket[]),
           allReviews: () => of([{ status: 'pending' }] as Review[]),
+          allMessages: () =>
+            of([{ status: 'new' }, { status: 'done' }] as ContactMessage[]),
         }),
       ]);
       const component = fixture.componentInstance;
@@ -160,12 +162,12 @@ describe('HeaderComponent', () => {
         '/admin/sante',
         '/parametres',
       ]);
-      expect(component.pendingSupport()).toBe(2);
+      expect(component.pendingSupport()).toBe(3);
       expect(
         component.navLinks().find((link) => link.path === '/admin/support')
           ?.badge,
-      ).toBe(2);
-      expect(component.menuBadge()).toBe(2);
+      ).toBe(3);
+      expect(component.menuBadge()).toBe(3);
       fixture.detectChanges();
       expect(
         fixture.nativeElement.querySelector('.nav-desktop.admin'),
