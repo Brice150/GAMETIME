@@ -4,6 +4,7 @@ Allow: /
 Disallow: /accueil
 Disallow: /parametres
 Disallow: /classement
+Disallow: /succes
 Disallow: /room
 Disallow: /admin
 

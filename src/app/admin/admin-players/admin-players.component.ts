@@ -11,7 +11,6 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
@@ -27,6 +26,7 @@ import {
   sourceLabel,
 } from '../admin-format';
 import { AdminGamesComponent } from '../admin-games/admin-games.component';
+import { PageSkeletonComponent } from '../../shared/components/page-skeleton/page-skeleton.component';
 
 /** Sous-onglets de Joueurs : la liste des comptes, ou les rooms en cours. */
 export type PlayersView = 'joueurs' | 'parties';
@@ -44,7 +44,7 @@ const PAGE_SIZE = 50;
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
-    MatProgressSpinnerModule,
+    PageSkeletonComponent,
     RouterLink,
     AdminGamesComponent,
   ],

@@ -249,6 +249,33 @@ describe('AdminHealthComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Aucune erreur');
   });
 
+  it('migre les succes apres confirmation, et signale un refus', async () => {
+    const migrateAchievements = vi
+      .fn()
+      .mockReturnValueOnce(of({ migrated: 4, total: 9 }))
+      .mockReturnValueOnce(throwError(() => new Error('refus')));
+    const fixture = await render(AdminHealthComponent, {
+      migrateAchievements,
+    });
+    const page = fixture.componentInstance;
+
+    answer(page.dialog, false);
+    page.migrateAchievements();
+    expect(migrateAchievements).not.toHaveBeenCalled();
+
+    vi.restoreAllMocks();
+    answer(page.dialog, true);
+    page.migrateAchievements();
+    fixture.detectChanges();
+    expect(page.migration()).toEqual({ migrated: 4, total: 9 });
+    expect(fixture.nativeElement.textContent).toContain(
+      '4 fiche(s) migrée(s) sur 9',
+    );
+
+    page.migrateAchievements();
+    expect(page.migrating()).toBe(false);
+  });
+
   it('signale les refus', async () => {
     const fixture = await render(AdminHealthComponent, {
       errors: () => throwError(() => new Error('refus')),
@@ -335,7 +362,7 @@ describe('ApplicationCardComponent', () => {
     const fixture = TestBed.createComponent(ApplicationCardComponent);
     fixture.detectChanges();
     expect(fixture.componentInstance.mode()).toBe('maintenance');
-    expect(fixture.componentInstance.endsAt()).not.toBe('');
+    expect(fixture.componentInstance.endsAt()).not.toBeNull();
   });
 
   it('demande confirmation avant une maintenance', async () => {
@@ -345,12 +372,12 @@ describe('ApplicationCardComponent', () => {
     page.mode.set('maintenance');
     fixture.detectChanges();
 
-    page.endsAt.set('2000-01-01T10:00');
+    page.endsAt.set(new Date(2000, 0, 1, 10));
     expect(page.error()).toContain('futur');
     page.save();
     expect(setAppConfig).not.toHaveBeenCalled();
 
-    page.endsAt.set('');
+    page.endsAt.set(null);
     answer(page.dialog, false);
     page.save();
     expect(setAppConfig).not.toHaveBeenCalled();
@@ -364,6 +391,32 @@ describe('ApplicationCardComponent', () => {
       maintenanceEndsAt: null,
     });
     expect(TestBed.inject(AppConfigService).maintenance()).toBe(true);
+  });
+
+  it('compose la fin de maintenance avec le calendrier et l horloge', async () => {
+    const fixture = await render(ApplicationCardComponent, {});
+    const page = fixture.componentInstance;
+    page.mode.set('maintenance');
+    fixture.detectChanges();
+
+    page.setTime(null);
+    expect(page.endsAt()).toBeNull();
+
+    page.setDay(new Date(2030, 0, 2));
+    expect(page.endsAt()).toEqual(new Date(2030, 0, 2, 9, 0));
+
+    page.setTime(new Date(1999, 5, 5, 18, 45));
+    expect(page.endsAt()).toEqual(new Date(2030, 0, 2, 18, 45));
+
+    page.setDay(new Date(2030, 0, 5));
+    expect(page.endsAt()).toEqual(new Date(2030, 0, 5, 18, 45));
+    fixture.detectChanges();
+
+    page.clearEnd();
+    expect(page.endsAt()).toBeNull();
+    page.setDay(new Date(2030, 0, 5));
+    page.setDay(null);
+    expect(page.endsAt()).toBeNull();
   });
 
   it('enregistre le mode normal et signale un refus', async () => {

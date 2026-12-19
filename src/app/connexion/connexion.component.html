@@ -17,11 +17,8 @@
   <div class="auth-grid">
     <div class="auth-card">
       <header class="auth-head">
-        <h1>Prêt à jouer ?</h1>
-        <p>
-          Connectez-vous en un clic, ou jouez tout de suite en invité : votre
-          progression est sauvegardée.
-        </p>
+        <h1>{{ heading() }}</h1>
+        <p>{{ subtitle() }}</p>
       </header>
 
       @if (roomWaiting()) {
@@ -31,12 +28,57 @@
         </p>
       }
 
-      @if (!loading()) {
+      @if (mode() !== 'forgot') {
+        <div class="gt-tabs auth-tabs" role="tablist" aria-label="Connexion">
+          <button
+            type="button"
+            role="tab"
+            [class.active]="mode() === 'login'"
+            [attr.aria-selected]="mode() === 'login'"
+            (click)="mode.set('login')"
+          >
+            <i class="bx bx-user-circle" aria-hidden="true"></i>
+            <span>Se connecter</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            [class.active]="mode() === 'register'"
+            [attr.aria-selected]="mode() === 'register'"
+            (click)="mode.set('register')"
+          >
+            <i class="bx bx-pencil" aria-hidden="true"></i>
+            <span>S’inscrire</span>
+          </button>
+        </div>
+      }
+
+      <div class="auth-body">
+        @switch (mode()) {
+          @case ('register') {
+            <app-register (authenticated)="emailAuthenticated()" />
+          }
+          @case ('forgot') {
+            <app-forgot (back)="mode.set('login')" />
+          }
+          @default {
+            <app-login
+              (authenticated)="emailAuthenticated()"
+              (forgotten)="mode.set('forgot')"
+            />
+          }
+        }
+      </div>
+
+      @if (mode() !== 'forgot') {
+        <div class="separator"><span>ou</span></div>
+
         <div class="auth-buttons">
           <button
             type="button"
-            title="Connexion avec Google"
+            title="Continuer avec Google"
             class="google"
+            [disabled]="loading()"
             (click)="continueWithGoogle()"
           >
             <svg
@@ -64,40 +106,19 @@
               />
               <path fill="none" d="M0 0h48v48H0z" />
             </svg>
-            <span class="text">Connexion avec Google</span>
-          </button>
-          <button
-            type="button"
-            title="Connexion avec GitHub"
-            class="github"
-            (click)="continueWithGithub()"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              width="24px"
-              height="24px"
-              aria-hidden="true"
-            >
-              <path
-                fill="currentColor"
-                d="M12 .5C5.648.5.5 5.648.5 12c0 5.083 3.292 9.395 7.862 10.916.575.106.785-.249.785-.554 0-.273-.01-.997-.016-1.957-3.197.695-3.872-1.541-3.872-1.541-.523-1.33-1.278-1.684-1.278-1.684-1.045-.714.079-.7.079-.7 1.156.081 1.764 1.188 1.764 1.188 1.028 1.761 2.697 1.253 3.354.958.104-.744.402-1.254.731-1.542-2.552-.29-5.238-1.276-5.238-5.682 0-1.255.448-2.281 1.183-3.085-.119-.29-.512-1.457.112-3.038 0 0 .965-.309 3.162 1.179.917-.255 1.9-.383 2.877-.387.977.004 1.96.132 2.879.387 2.194-1.488 3.157-1.179 3.157-1.179.626 1.581.233 2.748.114 3.038.737.804 1.182 1.83 1.182 3.085 0 4.417-2.691 5.389-5.255 5.673.414.356.783 1.058.783 2.134 0 1.54-.014 2.782-.014 3.16 0 .308.207.665.79.553C20.211 21.391 23.5 17.082 23.5 12 23.5 5.648 18.352.5 12 .5z"
-              />
-            </svg>
-            <span class="text">Connexion avec GitHub</span>
+            <span class="text">Continuer avec Google</span>
           </button>
           <button
             type="button"
             title="Continuer en invité"
             class="guest shine"
+            [disabled]="loading()"
             (click)="continueAsGuest()"
           >
             <i class="bx bxs-user-circle" aria-hidden="true"></i>
             <span class="text">Continuer en invité</span>
           </button>
         </div>
-      } @else {
-        <mat-spinner diameter="44"></mat-spinner>
       }
 
       <p class="legal-notice">
@@ -129,8 +150,8 @@
 
       <p class="guest-hint">
         <i class="bx bx-info-circle" aria-hidden="true"></i>
-        En invité, vous pourrez lier un compte Google ou GitHub plus tard,
-        depuis vos paramètres, sans rien perdre.
+        En invité, vous pourrez lier une adresse email ou un compte Google plus
+        tard, depuis vos paramètres, sans rien perdre.
       </p>
     </aside>
   </div>
@@ -142,7 +163,7 @@
     </a>
     <span>
       <i class="bx bx-lock-alt" aria-hidden="true"></i>
-      Aucun mot de passe à retenir
+      Adresse email confirmée
     </span>
     <span>
       <i class="bx bx-gift" aria-hidden="true"></i>

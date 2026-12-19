@@ -16,14 +16,14 @@ const alice = buildPlayer({
   id: 'p1',
   userId: 'u1',
   username: 'Alice',
-  stats: [{ gameName: 'motus', medalsNumber: 10, lastSuccessRetrieved: 0 }],
+  stats: [{ gameName: 'motus', medalsNumber: 10 }],
 });
 
 const bob = buildPlayer({
   id: 'p2',
   userId: 'u2',
   username: 'Bob',
-  stats: [{ gameName: 'motus', medalsNumber: 2, lastSuccessRetrieved: 0 }],
+  stats: [{ gameName: 'motus', medalsNumber: 2 }],
 });
 
 /** Une page peuplee : sous deux joueurs, la page reste en chargement. */

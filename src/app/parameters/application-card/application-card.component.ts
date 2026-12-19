@@ -8,10 +8,13 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { provideNativeDateAdapter } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatTimepickerModule } from '@angular/material/timepicker';
 import { filter } from 'rxjs';
 import {
   AppConfig,
@@ -26,34 +29,39 @@ import { callableMessage } from '../../admin/admin-format';
 
 export const BANNER_MAX_LENGTH = 280;
 
-/** `AAAA-MM-JJTHH:MM` local, la valeur d'un champ datetime-local. */
-export function toLocalInput(time: number | null): string {
-  if (!time) return '';
-  const date = new Date(time);
-  const pad = (value: number) => String(value).padStart(2, '0');
-  return (
-    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
-    `T${pad(date.getHours())}:${pad(date.getMinutes())}`
-  );
+/** Date du calendrier et de l'horloge, `null` sans fin prevue. */
+export function toEndsDate(time: number | null): Date | null {
+  return time ? new Date(time) : null;
 }
 
 export function buildAppConfig(
   mode: AppMode,
   text: string,
   level: BannerLevel,
-  endsAt: string,
+  endsAt: Date | null,
 ): AppConfig {
   return {
     mode,
     banner: mode === 'banner' ? { text: text.trim(), level } : null,
     maintenanceEndsAt:
-      mode === 'maintenance' && endsAt ? new Date(endsAt).getTime() : null,
+      mode === 'maintenance' && endsAt ? endsAt.getTime() : null,
   };
 }
 
 @Component({
   selector: 'app-application-card',
-  imports: [FormsModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [
+    FormsModule,
+    MatDatepickerModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatTimepickerModule,
+  ],
+  // Calendrier et horloge de Material plutot que le champ natif
+  // `datetime-local`, illisible dans le theme et different d'un navigateur a
+  // l'autre.
+  providers: [provideNativeDateAdapter()],
   templateUrl: './application-card.component.html',
   styleUrls: ['../param-card.css', './application-card.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -76,7 +84,11 @@ export class ApplicationCardComponent {
   readonly mode = signal<AppMode>(this.current.mode);
   readonly text = signal(this.current.banner?.text ?? '');
   readonly level = signal<BannerLevel>(this.current.banner?.level ?? 'info');
-  readonly endsAt = signal(toLocalInput(this.current.maintenanceEndsAt));
+  readonly endsAt = signal<Date | null>(
+    toEndsDate(this.current.maintenanceEndsAt),
+  );
+  /** Pas de fin dans le passe : le calendrier commence aujourd'hui. */
+  readonly today = new Date(new Date().setHours(0, 0, 0, 0));
   readonly saving = signal(false);
 
   readonly error = computed(() => {
@@ -85,13 +97,41 @@ export class ApplicationCardComponent {
     }
     if (
       this.mode() === 'maintenance' &&
-      this.endsAt() &&
-      new Date(this.endsAt()).getTime() <= Date.now()
+      (this.endsAt()?.getTime() ?? Infinity) <= Date.now()
     ) {
       return 'La fin de maintenance doit être dans le futur.';
     }
     return null;
   });
+
+  /**
+   * Le jour choisi garde l'heure deja saisie ; sans heure, la fin tombe a
+   * 9 h, le plus souvent ce qu'on veut pour une remise en route.
+   */
+  setDay(day: Date | null): void {
+    if (!day) {
+      this.endsAt.set(null);
+      return;
+    }
+    const previous = this.endsAt();
+    const next = new Date(day);
+    next.setHours(previous?.getHours() ?? 9, previous?.getMinutes() ?? 0, 0, 0);
+    this.endsAt.set(next);
+  }
+
+  /** L'heure choisie s'applique au jour deja saisi, aujourd'hui sinon. */
+  setTime(time: Date | null): void {
+    if (!time) {
+      return;
+    }
+    const next = new Date(this.endsAt() ?? new Date());
+    next.setHours(time.getHours(), time.getMinutes(), 0, 0);
+    this.endsAt.set(next);
+  }
+
+  clearEnd(): void {
+    this.endsAt.set(null);
+  }
 
   save(): void {
     if (this.error()) {

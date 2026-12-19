@@ -1,3 +1,4 @@
+import { nextStreak } from './achievements';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import {
@@ -78,7 +79,7 @@ export const ANALYTICS_REFERRERS = new Set([
   'other',
 ]);
 
-export const SIGNUP_PROVIDERS = new Set(['google', 'github', 'guest']);
+export const SIGNUP_PROVIDERS = new Set(['email', 'google', 'github', 'guest']);
 
 /** Une inscription n'est attribuee que juste apres la creation du compte. */
 const SIGNUP_WINDOW_MS = HOUR_MS;
@@ -198,11 +199,14 @@ export const recordSignup = onCall(async (request) => {
   }
 
   const providerId = account.providerData[0]?.providerId ?? '';
-  const provider = providerId.startsWith('google')
-    ? 'google'
-    : providerId.startsWith('github')
-      ? 'github'
-      : 'guest';
+  const provider =
+    providerId === 'password'
+      ? 'email'
+      : providerId.startsWith('google')
+        ? 'google'
+        : providerId.startsWith('github')
+          ? 'github'
+          : 'guest';
   const attribution = sanitizeAttribution(request.data?.attribution);
   const day = parisDay();
   const ref = db.doc(`acquisitions/${uid}`);
@@ -274,11 +278,22 @@ export async function recordGameFinished(
   ];
 
   if (player) {
+    // Succes « Fidele au poste » : jours d'affilee avec une partie terminee.
+    const streak = nextStreak(
+      player.get('lastPlayedDay'),
+      day,
+      Number(player.get('progress.streak') ?? 0),
+    );
     writes.push(
       player.ref.update({
         gamesPlayed: FieldValue.increment(1),
         lastPlayedAt: Timestamp.now(),
         lastPlayedDay: day,
+        'progress.streak': streak,
+        'progress.bestStreak': Math.max(
+          streak,
+          Number(player.get('progress.bestStreak') ?? 0),
+        ),
       }),
     );
   }

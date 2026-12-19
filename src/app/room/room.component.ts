@@ -12,7 +12,6 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Timestamp } from '@angular/fire/firestore';
 import { MatDialog } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   combineLatest,
@@ -28,8 +27,8 @@ import {
   timer,
 } from 'rxjs';
 import { anyGameVoteKey, voteMap } from '../../assets/data/games';
-import { goals } from '../../assets/data/goals';
 
+import { formatGoal, masteryTierReached } from '../core/achievements';
 import { JoinChannel, Player } from '../core/interfaces/player';
 import { Room } from '../core/interfaces/room';
 import { RoomForm } from '../core/interfaces/room-form';
@@ -52,6 +51,7 @@ import { ResultsBoardComponent } from './results-board/results-board.component';
 import { WaitingRoomComponent } from './waiting-room/waiting-room.component';
 import { WordGamesComponent } from './word-games/word-games.component';
 import { AnalyticsService } from '../core/services/analytics.service';
+import { PageSkeletonComponent } from '../shared/components/page-skeleton/page-skeleton.component';
 
 @Component({
   selector: 'app-room',
@@ -60,7 +60,7 @@ import { AnalyticsService } from '../core/services/analytics.service';
     WaitingRoomComponent,
     ResultsBoardComponent,
     LiveStandingsComponent,
-    MatProgressSpinnerModule,
+    PageSkeletonComponent,
     AdSlotComponent,
   ],
   templateUrl: './room.component.html',
@@ -87,7 +87,6 @@ export class RoomComponent implements OnInit {
   userLeft = false;
   userKickedOut = false;
   readonly isFinishing = signal(false);
-  goals = goals;
   // Absente hors partie lancee.
   readonly wordGamesComponent = viewChild(WordGamesComponent);
   // Canal d'arrivee, transmis par la page d'ou vient le joueur. Une adresse
@@ -410,15 +409,18 @@ export class RoomComponent implements OnInit {
       return;
     }
 
-    const goal = goals.find((goal) => goal.target === medalsNumber);
+    const reached = masteryTierReached(this.room.gameName, medalsNumber);
 
-    if (!goal) {
+    if (!reached) {
       return;
     }
 
     this.toastrHelper.info(
-      'Vous avez obtenu le succès : Obtenir ' + goal.target + ' médailles',
-      this.room.gameName.charAt(0).toUpperCase() + this.room.gameName.slice(1),
+      `Palier ${reached.tier.label} débloqué : ${formatGoal(
+        reached.achievement,
+        medalsNumber,
+      )}`,
+      reached.achievement.label,
     );
   }
 

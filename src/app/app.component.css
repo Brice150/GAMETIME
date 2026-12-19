@@ -1,0 +1,55 @@
+/* Barre de chargement du haut, indeterminee : deux traits qui se suivent. */
+.global-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1100;
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.global-progress-bar::before,
+.global-progress-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--accent-gradient);
+}
+
+.global-progress-bar::before {
+  animation: progress-long 2.1s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
+}
+
+.global-progress-bar::after {
+  animation: progress-short 2.1s cubic-bezier(0.165, 0.84, 0.44, 1) 1.15s
+    infinite;
+}
+
+@keyframes progress-long {
+  0% {
+    left: -35%;
+    right: 100%;
+  }
+
+  60%,
+  100% {
+    left: 100%;
+    right: -90%;
+  }
+}
+
+@keyframes progress-short {
+  0% {
+    left: -200%;
+    right: 100%;
+  }
+
+  60%,
+  100% {
+    left: 107%;
+    right: -8%;
+  }
+}

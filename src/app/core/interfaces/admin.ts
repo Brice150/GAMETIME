@@ -1,6 +1,6 @@
 import { AdsConfig, AppConfig } from './app-config';
 
-export type AccountProvider = 'google' | 'github' | 'guest' | 'other';
+export type AccountProvider = 'email' | 'google' | 'github' | 'guest' | 'other';
 
 /** Une ligne de la liste Admin > Joueurs. */
 export interface PlayerRow {

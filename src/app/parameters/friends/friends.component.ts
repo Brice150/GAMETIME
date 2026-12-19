@@ -14,7 +14,6 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 import { distinctUntilChanged, map, Observable, switchMap } from 'rxjs';
 import { Player } from '../../core/interfaces/player';
@@ -25,6 +24,7 @@ import { PlayerService } from '../../core/services/player.service';
 import { RoomService } from '../../core/services/room.service';
 import { ToastrHelperService } from '../../core/services/toastr-helper.service';
 import { TotalMedalsNumberPipe } from '../../shared/pipes/total-medals-number.pipe';
+import { PageSkeletonComponent } from '../../shared/components/page-skeleton/page-skeleton.component';
 
 @Component({
   selector: 'app-friends',
@@ -33,7 +33,7 @@ import { TotalMedalsNumberPipe } from '../../shared/pipes/total-medals-number.pi
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
-    MatProgressSpinnerModule,
+    PageSkeletonComponent,
     TotalMedalsNumberPipe,
   ],
   templateUrl: './friends.component.html',

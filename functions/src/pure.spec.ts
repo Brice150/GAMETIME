@@ -7,10 +7,19 @@ vi.mock('firebase-admin/auth', () => ({ getAuth: vi.fn(() => ({})) }));
 vi.mock('firebase-admin/messaging', () => ({ getMessaging: vi.fn() }));
 vi.mock('firebase-admin/firestore', () => ({
   getFirestore: vi.fn(() => ({})),
-  FieldValue: { increment: vi.fn(), serverTimestamp: vi.fn() },
+  FieldValue: {
+    increment: vi.fn((value: number) => ({ increment: value })),
+    serverTimestamp: vi.fn(),
+  },
   Timestamp: class {},
 }));
 
+import {
+  finishedGameProgress,
+  mergeProgress,
+  migratedPlayer,
+  nextStreak,
+} from './achievements';
 import { buildAdsTxt, parseAdsConfig, toTable } from './admin/ads';
 import { buildCohorts } from './admin/marketing';
 import { providerOf } from './admin/players';
@@ -217,6 +226,9 @@ describe('providerOf', () => {
     ).toBe('github');
     expect(
       providerOf({ providerData: [{ providerId: 'password' }] } as never),
+    ).toBe('email');
+    expect(
+      providerOf({ providerData: [{ providerId: 'apple.com' }] } as never),
     ).toBe('other');
   });
 });
@@ -238,5 +250,74 @@ describe('buildAdsTxt', () => {
   it('ne declare aucun vendeur sans editeur valide', () => {
     expect(buildAdsTxt(null)).not.toContain('google.com');
     expect(buildAdsTxt('pub-123')).not.toContain('google.com');
+  });
+});
+
+describe('succes', () => {
+  it('compte les jours d affilee', () => {
+    expect(nextStreak(undefined, '2026-12-19', 0)).toBe(1);
+    expect(nextStreak('2026-12-19', '2026-12-19', 4)).toBe(4);
+    expect(nextStreak('2026-12-19', '2026-12-19', 0)).toBe(1);
+    expect(nextStreak('2026-12-18', '2026-12-19', 4)).toBe(5);
+    expect(nextStreak('2026-12-31', '2027-01-01', 2)).toBe(3);
+    expect(nextStreak('2026-12-10', '2026-12-19', 9)).toBe(1);
+  });
+
+  it('compte les parties parfaites et a plusieurs', () => {
+    expect(finishedGameProgress([true, true], 2)).toEqual({
+      'progress.perfectGames': { increment: 1 },
+      'progress.multiplayerGames': { increment: 1 },
+    });
+    expect(finishedGameProgress([true, false], 1)).toEqual({});
+    expect(finishedGameProgress([], 1)).toEqual({});
+  });
+
+  it('garde le meilleur des deux comptes a la liaison d un invite', () => {
+    expect(
+      mergeProgress(
+        { perfectGames: 3, streak: 1, bestStreak: 'x' },
+        { perfectGames: 1, multiplayerGames: 2, bestStreak: 5 },
+      ),
+    ).toEqual({
+      perfectGames: 3,
+      multiplayerGames: 2,
+      streak: 1,
+      bestStreak: 5,
+    });
+    expect(mergeProgress(null, undefined)).toEqual({
+      perfectGames: 0,
+      multiplayerGames: 0,
+      streak: 0,
+      bestStreak: 0,
+    });
+  });
+
+  it('oublie les anciens paliers sans toucher aux medailles', () => {
+    expect(
+      migratedPlayer({
+        stats: [
+          { gameName: 'motus', medalsNumber: 120, lastSuccessRetrieved: 100 },
+          { gameName: 'drapeaux' },
+        ],
+      }),
+    ).toEqual({
+      stats: [
+        { gameName: 'motus', medalsNumber: 120 },
+        { gameName: 'drapeaux', medalsNumber: 0 },
+      ],
+      progress: {
+        perfectGames: 0,
+        multiplayerGames: 0,
+        streak: 0,
+        bestStreak: 0,
+      },
+    });
+    expect(
+      migratedPlayer({
+        stats: [{ gameName: 'motus', medalsNumber: 3 }],
+        progress: { perfectGames: 2 },
+      }),
+    ).toBeNull();
+    expect(migratedPlayer({ progress: {} })).toBeNull();
   });
 });

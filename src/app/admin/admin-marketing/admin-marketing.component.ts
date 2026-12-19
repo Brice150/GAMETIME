@@ -12,7 +12,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { SafeUrl } from '@angular/platform-browser';
 import { QRCodeComponent } from 'angularx-qrcode';
@@ -33,6 +32,7 @@ import {
   slugify,
   SOURCE_PRESETS,
 } from './utm-link';
+import { PageSkeletonComponent } from '../../shared/components/page-skeleton/page-skeleton.component';
 
 export type CohortView = 'source' | 'campaign' | 'provider';
 
@@ -43,7 +43,7 @@ export type CohortView = 'source' | 'campaign' | 'provider';
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
-    MatProgressSpinnerModule,
+    PageSkeletonComponent,
     QRCodeComponent,
   ],
   templateUrl: './admin-marketing.component.html',

@@ -22,7 +22,11 @@
 @if (view() === 'parties') {
   <app-admin-games></app-admin-games>
 } @else if (loading()) {
-  <div class="loading"><mat-spinner></mat-spinner></div>
+  <app-page-skeleton
+    layout="stats"
+    [items]="8"
+    [compact]="true"
+  ></app-page-skeleton>
 } @else {
   <div class="page gt-rise">
     <div class="overview">
@@ -79,6 +83,7 @@
               (ngModelChange)="setFilter($event)"
             >
               <mat-option value="all">Tous</mat-option>
+              <mat-option value="email">Email</mat-option>
               <mat-option value="google">Google</mat-option>
               <mat-option value="github">GitHub</mat-option>
               <mat-option value="guest">Invités</mat-option>

@@ -8,7 +8,6 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router, RouterModule } from '@angular/router';
 import { switchMap, take } from 'rxjs';
 import { gamesByCategory } from '../../assets/data/games';
@@ -22,12 +21,13 @@ import { JoinRoomComponent } from './join-room/join-room.component';
 
 import { AdSlotComponent } from '../shared/components/ad-slot/ad-slot.component';
 import { AnalyticsService } from '../core/services/analytics.service';
+import { PageSkeletonComponent } from '../shared/components/page-skeleton/page-skeleton.component';
 @Component({
   selector: 'app-home',
   imports: [
     RouterModule,
     CommonModule,
-    MatProgressSpinnerModule,
+    PageSkeletonComponent,
     MedalsNumberPipe,
     JoinRoomComponent,
     AdSlotComponent,

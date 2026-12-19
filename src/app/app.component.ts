@@ -16,6 +16,7 @@ import {
   NavigationCancel,
   NavigationEnd,
   NavigationError,
+  NavigationStart,
   Router,
   RouterOutlet,
 } from '@angular/router';
@@ -37,6 +38,7 @@ import { AnalyticsService } from './core/services/analytics.service';
 import { AdminAccessService } from './core/services/admin-access.service';
 import { SystemBannerComponent } from './shared/components/system-banner/system-banner.component';
 import { MaintenanceComponent } from './shared/components/maintenance/maintenance.component';
+import { LoadingService } from './core/services/loading.service';
 
 // Duree du fondu de l'ecran de chargement, alignee sur index.html.
 export const SHELL_FADE_MS = 320;
@@ -86,6 +88,7 @@ export class AppComponent implements OnInit {
   appConfig = inject(AppConfigService);
   private readonly analytics = inject(AnalyticsService);
   private readonly adminAccess = inject(AdminAccessService);
+  readonly loadingService = inject(LoadingService);
 
   // La maintenance masque l'application a tous, sauf a l'admin qui doit
   // pouvoir la lever depuis son espace.
@@ -108,6 +111,8 @@ export class AppComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((event) => this.url.set(event.urlAfterRedirects));
+
+    this.trackNavigations();
 
     // Mise a jour et installation ne concernent qu'un vrai navigateur ; au
     // prerendu, l'ecoute de session ne rendra jamais de compte connecte, et la
@@ -166,6 +171,36 @@ export class AppComponent implements OnInit {
           this.toastrHelper.handleError(error);
         },
       });
+  }
+
+  // Une page chargee a la demande s'annonce par la barre du haut : le clic
+  // repond tout de suite, meme sur une connexion lente.
+  private trackNavigations(): void {
+    let pending = false;
+    const settle = () => {
+      if (pending) {
+        pending = false;
+        this.loadingService.hide();
+      }
+    };
+
+    this.router.events
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((event) => {
+        if (event instanceof NavigationStart) {
+          if (!pending) {
+            pending = true;
+            this.loadingService.show();
+          }
+        } else if (
+          event instanceof NavigationEnd ||
+          event instanceof NavigationCancel ||
+          event instanceof NavigationError
+        ) {
+          settle();
+        }
+      });
+    this.destroyRef.onDestroy(settle);
   }
 
   // L'écran de chargement inline (index.html) reste affiché tant que Firebase

@@ -8,7 +8,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { catchError, filter, of, switchMap } from 'rxjs';
 import {
   Ticket,
@@ -26,6 +25,7 @@ import {
   SuggestionDialogComponent,
   SuggestionDraft,
 } from './suggestion-dialog.component';
+import { PageSkeletonComponent } from '../../shared/components/page-skeleton/page-skeleton.component';
 
 export type SuggestionTab = 'open' | 'progress' | 'done' | 'mine';
 
@@ -67,7 +67,7 @@ function reason(error: unknown): string {
 
 @Component({
   selector: 'app-suggestions',
-  imports: [MatProgressSpinnerModule],
+  imports: [PageSkeletonComponent],
   templateUrl: './suggestions.component.html',
   styleUrl: './suggestions.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

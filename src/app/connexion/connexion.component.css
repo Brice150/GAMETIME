@@ -262,10 +262,6 @@
   font-weight: 500;
 }
 
-mat-spinner {
-  margin: 28px 0 6px;
-}
-
 .legal-notice {
   margin: 22px 0 0;
   font-size: 12px;
@@ -281,6 +277,44 @@ mat-spinner {
 
 .legal-notice a:hover {
   color: var(--accent-bright);
+}
+
+.auth-tabs {
+  align-self: center;
+  margin-top: 22px;
+}
+
+.auth-body {
+  width: 100%;
+  margin-top: 22px;
+}
+
+.separator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.separator::before,
+.separator::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-1);
+}
+
+.separator + .auth-buttons {
+  margin-top: 16px;
+}
+
+.auth-buttons button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
 }
 
 /* ------------------------------------------------------ Argumentaire --- */

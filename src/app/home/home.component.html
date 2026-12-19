@@ -49,7 +49,7 @@
       <app-join-room (joinRoomEvent)="joinRoom($event)"></app-join-room>
     </div>
   } @else {
-    <mat-spinner></mat-spinner>
+    <app-page-skeleton layout="cards" [items]="6"></app-page-skeleton>
   }
 </section>
 <app-ad-slot placement="home"></app-ad-slot>

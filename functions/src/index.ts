@@ -23,31 +23,12 @@ import {
 } from './shared';
 import { deleteUserData, exportDocs, toPlain } from './account-data';
 import { recordGameFinished } from './analytics';
+import { finishedGameProgress, mergeProgress } from './achievements';
 
+export * from './achievements';
 export * from './admin';
 export * from './analytics';
 export * from './support';
-
-// Copie de src/assets/data/goals.ts : la recompense doit etre decidee ici,
-// pas par le client.
-const GOALS: { target: number; reward: number }[] = [
-  { target: 10, reward: 1 },
-  { target: 25, reward: 2 },
-  { target: 50, reward: 3 },
-  { target: 100, reward: 5 },
-  { target: 300, reward: 8 },
-  { target: 600, reward: 10 },
-  { target: 1000, reward: 20 },
-  { target: 2000, reward: 20 },
-  { target: 3000, reward: 20 },
-  { target: 4000, reward: 20 },
-  { target: 5000, reward: 50 },
-  { target: 6000, reward: 20 },
-  { target: 7000, reward: 20 },
-  { target: 8000, reward: 20 },
-  { target: 9000, reward: 20 },
-  { target: 10000, reward: 100 },
-];
 
 // Marge de tolerance sur le chrono envoye par le client : le temps mesure
 // localement demarre a l'affichage de la question, donc apres le lancement
@@ -58,7 +39,6 @@ const STALE_ROOM_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 interface Stat {
   gameName: string;
   medalsNumber: number;
-  lastSuccessRetrieved: number;
 }
 
 /**
@@ -160,10 +140,7 @@ export const submitRound = onCall(async (request) => {
     // fiche n'attribuait aucune medaille, sans erreur visible.
     const knownStats = currentStats.some((stat) => stat.gameName === gameName)
       ? currentStats
-      : [
-          ...currentStats,
-          { gameName, medalsNumber: 0, lastSuccessRetrieved: 0 },
-        ];
+      : [...currentStats, { gameName, medalsNumber: 0 }];
 
     const stats = knownStats.map((stat) =>
       won && stat.gameName === gameName
@@ -195,6 +172,14 @@ export const submitRound = onCall(async (request) => {
             ? elapsedMs
             : Math.min(reported, elapsedMs + DURATION_TOLERANCE_MS);
       update['isReady'] = true;
+      // Succes : partie parfaite, partie a plusieurs.
+      Object.assign(
+        update,
+        finishedGameProgress(
+          updatedWins,
+          ((room['playerIds'] as string[]) ?? []).length,
+        ),
+      );
     }
 
     transaction.update(playerDoc.ref, update);
@@ -224,60 +209,6 @@ export const submitRound = onCall(async (request) => {
     finished: result.finished,
     medalsNumber: result.medalsNumber,
   };
-});
-
-/**
- * Recupere la recompense d'un succes. Le palier et la recompense sont lus
- * dans la table serveur, pas dans la requete.
- */
-export const claimGoal = onCall(async (request) => {
-  const uid = requireUid(request.auth);
-  const { gameName, target } = request.data ?? {};
-
-  if (typeof gameName !== 'string' || !GAME_KEYS.includes(gameName)) {
-    throw new HttpsError('invalid-argument', 'Jeu inconnu.');
-  }
-
-  const goal = GOALS.find((item) => item.target === target);
-
-  if (!goal) {
-    throw new HttpsError('invalid-argument', 'Palier inconnu.');
-  }
-
-  return db.runTransaction(async (transaction) => {
-    const playerQuery = db
-      .collection('players')
-      .where('userId', '==', uid)
-      .limit(1);
-    const playerSnapshot = await transaction.get(playerQuery);
-
-    if (playerSnapshot.empty) {
-      throw new HttpsError('not-found', 'Joueur introuvable.');
-    }
-
-    const playerDoc = playerSnapshot.docs[0];
-    const stats = ((playerDoc.data()['stats'] as Stat[]) ?? []).map((stat) => ({
-      ...stat,
-    }));
-    const stat = stats.find((item) => item.gameName === gameName);
-
-    if (!stat) {
-      throw new HttpsError('failed-precondition', 'Statistique absente.');
-    }
-    if ((stat.medalsNumber ?? 0) < goal.target) {
-      throw new HttpsError('failed-precondition', 'Palier non atteint.');
-    }
-    if ((stat.lastSuccessRetrieved ?? 0) >= goal.target) {
-      throw new HttpsError('failed-precondition', 'Succes deja recupere.');
-    }
-
-    stat.lastSuccessRetrieved = goal.target;
-    stat.medalsNumber = (stat.medalsNumber ?? 0) + goal.reward;
-
-    transaction.update(playerDoc.ref, { stats });
-
-    return { reward: goal.reward, medalsNumber: stat.medalsNumber };
-  });
 });
 
 const FRIEND_ACTIONS = ['send', 'cancel', 'accept', 'decline', 'remove'];
@@ -434,15 +365,15 @@ export const linkGuestAccount = onCall(async (request) => {
             existing?.medalsNumber ?? 0,
             stat.medalsNumber ?? 0,
           ),
-          lastSuccessRetrieved: Math.max(
-            existing?.lastSuccessRetrieved ?? 0,
-            stat.lastSuccessRetrieved ?? 0,
-          ),
         });
       });
 
       await targetPlayer.ref.update({
         stats: Array.from(byGame.values()),
+        progress: mergeProgress(
+          guestPlayer.data()['progress'],
+          targetPlayer.data()['progress'],
+        ),
         isAdmin:
           targetPlayer.data()['isAdmin'] === true ||
           guestPlayer.data()['isAdmin'] === true,

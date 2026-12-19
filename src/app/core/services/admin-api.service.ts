@@ -72,6 +72,11 @@ export class AdminApiService {
     return this.call('adminDeletePlayer', { uid });
   }
 
+  /** Migration ponctuelle vers les nouveaux succes ; rejouable sans risque. */
+  migrateAchievements(): Observable<{ migrated: number; total: number }> {
+    return this.call('migrateAchievements');
+  }
+
   setAppConfig(config: AppConfig): Observable<void> {
     return this.call('adminSetAppConfig', config);
   }

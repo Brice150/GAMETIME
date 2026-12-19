@@ -144,10 +144,6 @@
   font-size: 15px;
 }
 
-mat-spinner {
-  margin: 20px auto;
-}
-
 /* Un ami deja dans une room : le bouton dit ce qu'il fait, la variante
    `live` signale que la partie a demarre. */
 .actions .join {

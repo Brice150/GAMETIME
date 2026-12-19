@@ -27,4 +27,18 @@ export interface Player {
   // fiches creees avant ce reglage restent visibles.
   shareActivity?: boolean;
   joinedVia?: JoinChannel | null;
+  // Tenus par le serveur, jamais ecrits par le client.
+  gamesPlayed?: number;
+  progress?: PlayerProgress;
+}
+
+/** Compteurs des succes tenus par le serveur, absents des fiches anciennes. */
+export interface PlayerProgress {
+  /** Parties terminees sans aucune manche perdue. */
+  perfectGames?: number;
+  /** Parties terminees a deux joueurs ou plus. */
+  multiplayerGames?: number;
+  /** Jours d'affilee avec au moins une partie terminee. */
+  streak?: number;
+  bestStreak?: number;
 }

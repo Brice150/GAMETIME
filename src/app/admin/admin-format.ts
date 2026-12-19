@@ -64,6 +64,7 @@ export function money(
 }
 
 export const PROVIDER_LABELS: Record<AccountProvider, string> = {
+  email: 'Email',
   google: 'Google',
   github: 'GitHub',
   guest: 'Invité',
@@ -71,6 +72,7 @@ export const PROVIDER_LABELS: Record<AccountProvider, string> = {
 };
 
 export const PROVIDER_ICONS: Record<AccountProvider, string> = {
+  email: 'bx-envelope',
   google: 'bxl-google',
   github: 'bxl-github',
   guest: 'bxs-user-x',

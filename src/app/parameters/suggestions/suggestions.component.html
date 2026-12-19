@@ -37,7 +37,11 @@
   </div>
 
   @if (loading()) {
-    <mat-spinner></mat-spinner>
+    <app-page-skeleton
+      layout="list"
+      [items]="4"
+      [compact]="true"
+    ></app-page-skeleton>
   } @else {
     <div class="list">
       @for (ticket of visible(); track ticket.id) {

@@ -16,8 +16,8 @@ import { PlayerService } from '../core/services/player.service';
 import { RankingComponent } from './ranking.component';
 
 const stats = (motus: number, drapeaux: number) => [
-  { gameName: 'motus', medalsNumber: motus, lastSuccessRetrieved: 0 },
-  { gameName: 'drapeaux', medalsNumber: drapeaux, lastSuccessRetrieved: 0 },
+  { gameName: 'motus', medalsNumber: motus },
+  { gameName: 'drapeaux', medalsNumber: drapeaux },
 ];
 
 const me = buildPlayer({
@@ -314,15 +314,5 @@ describe('RankingComponent', () => {
       expect(component.pageCount()).toBe(1);
       expect(component.pagedPlayers().length).toBe(3);
     });
-  });
-
-  it('bascule entre classement et succes', async () => {
-    const component = await build([withPlayers(me)]);
-
-    expect(component.tab()).toBe('classement');
-
-    component.tab.set('succes');
-
-    expect(component.tab()).toBe('succes');
   });
 });

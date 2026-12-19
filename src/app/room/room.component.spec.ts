@@ -669,11 +669,11 @@ describe('RoomComponent', () => {
       started(component);
       const info = vi.spyOn(component.toastrHelper, 'info');
 
-      component.announceGoal(10, true);
+      component.announceGoal(25, true);
 
       expect(info).toHaveBeenCalledWith(
-        'Vous avez obtenu le succès : Obtenir 10 médailles',
-        'Motus',
+        'Palier Bronze débloqué : Gagner 25 manches de Motus',
+        'Maître du Motus',
       );
     });
 
@@ -682,8 +682,8 @@ describe('RoomComponent', () => {
       started(component);
       const info = vi.spyOn(component.toastrHelper, 'info');
 
-      component.announceGoal(10, false);
-      component.announceGoal(11, true);
+      component.announceGoal(25, false);
+      component.announceGoal(26, true);
 
       expect(info).not.toHaveBeenCalled();
     });
@@ -1282,7 +1282,9 @@ describe('RoomComponent', () => {
       const fixture = await buildFixture();
 
       expect(
-        (fixture.nativeElement as HTMLElement).querySelector('mat-spinner'),
+        (fixture.nativeElement as HTMLElement).querySelector(
+          'app-page-skeleton',
+        ),
       ).toBeTruthy();
     });
 

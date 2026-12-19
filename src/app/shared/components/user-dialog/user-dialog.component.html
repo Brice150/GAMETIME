@@ -1,12 +1,7 @@
 <section mat-dialog-content>
-  <h1>{{ canRename ? 'Modifier mon profil' : 'Modifier mon avatar' }}</h1>
+  <h1>Modifier mon profil</h1>
   <form [formGroup]="userForm" class="content" (ngSubmit)="confirm()">
-    @if (!canRename) {
-      <p class="note">
-        Le compte administrateur garde son nom : seul l’avatar se change.
-      </p>
-    }
-    <mat-form-field [hidden]="!canRename">
+    <mat-form-field>
       <mat-label>Nom</mat-label>
       <input matInput formControlName="username" />
       @if (userForm.get('username')!.invalid) {

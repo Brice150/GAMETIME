@@ -34,10 +34,10 @@ service cloud.firestore {
         && data.get('vote', null) == null;
     }
 
-    // Compteurs de parties tenus par `submitRound` : le joueur ne les ecrit
-    // jamais lui-meme.
+    // Compteurs de parties et de succes tenus par `submitRound` : le joueur
+    // ne les ecrit jamais lui-meme.
     function SERVER_PLAYER_FIELDS() {
-      return ['gamesPlayed', 'lastPlayedAt', 'lastPlayedDay'];
+      return ['gamesPlayed', 'lastPlayedAt', 'lastPlayedDay', 'progress'];
     }
 
     match /players/{playerId} {

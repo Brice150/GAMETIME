@@ -129,13 +129,6 @@ section {
   min-width: 170px;
 }
 
-mat-spinner {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
 @media (min-width: 781px) {
   /* Les categories passent en colonnes, centrees : une categorie de deux
      jeux laissait sinon un vide a droite de sa bande, et les cartes

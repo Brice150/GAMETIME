@@ -1,18 +1,43 @@
 import { inject, Injectable, signal } from '@angular/core';
 import {
   Auth,
-  GithubAuthProvider,
+  createUserWithEmailAndPassword,
+  EmailAuthProvider,
   GoogleAuthProvider,
+  linkWithCredential,
   linkWithPopup,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
+  sendEmailVerification,
+  sendPasswordResetEmail,
   signInAnonymously,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
+  updatePassword,
   user,
   UserCredential,
 } from '@angular/fire/auth';
 import { firstValueFrom, from, Observable, throwError } from 'rxjs';
-import { User } from '../interfaces/user';
+import { Credentials, User } from '../interfaces/user';
 import { GameApiService } from './game-api.service';
+
+/** Erreur levee quand l'adresse d'un compte email n'est pas confirmee. */
+export const EMAIL_NOT_VERIFIED = 'auth/email-not-verified';
+/** Erreur levee quand on redemande la confirmation d'une adresse confirmee. */
+export const EMAIL_ALREADY_VERIFIED = 'auth/email-already-verified';
+
+function authError(code: string): Error & { code: string } {
+  return Object.assign(new Error(code), { code });
+}
+
+// Codes rendus quand le compte vise par une liaison existe deja : on bascule
+// alors dessus et le serveur y reprend la progression de l'invite.
+const EXISTING_ACCOUNT_CODES = [
+  'auth/credential-already-in-use',
+  'auth/account-exists-with-different-credential',
+  'auth/email-already-in-use',
+];
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
@@ -59,9 +84,111 @@ export class UserService {
     return from(promise);
   }
 
-  signInWithGithub(): Observable<UserCredential> {
-    const provider = new GithubAuthProvider();
-    const promise = signInWithPopup(this.auth, provider);
+  /**
+   * Inscription par email, comme sur Life Rise : le compte est cree, un lien
+   * de confirmation part, puis la session est fermee. Le joueur n'entre
+   * qu'une fois son adresse confirmee, par `signInWithEmail`.
+   */
+  register(credentials: Credentials): Observable<void> {
+    const promise = createUserWithEmailAndPassword(
+      this.auth,
+      credentials.email,
+      credentials.password,
+    ).then(async (response) => {
+      await sendEmailVerification(response.user);
+      await signOut(this.auth);
+    });
+    return from(promise);
+  }
+
+  /** Connexion par email ; refusee tant que l'adresse n'est pas confirmee. */
+  signInWithEmail(credentials: Credentials): Observable<UserCredential> {
+    const promise = signInWithEmailAndPassword(
+      this.auth,
+      credentials.email,
+      credentials.password,
+    ).then(async (response) => {
+      if (!response.user.emailVerified) {
+        await signOut(this.auth);
+        throw authError(EMAIL_NOT_VERIFIED);
+      }
+      return response;
+    });
+    return from(promise);
+  }
+
+  /**
+   * Renvoie le lien de confirmation. Il faut une session pour l'envoyer :
+   * elle est ouverte le temps de l'envoi, puis refermee.
+   */
+  resendVerificationEmail(credentials: Credentials): Observable<void> {
+    const promise = signInWithEmailAndPassword(
+      this.auth,
+      credentials.email,
+      credentials.password,
+    ).then(async (response) => {
+      const alreadyVerified = response.user.emailVerified;
+      if (!alreadyVerified) {
+        await sendEmailVerification(response.user);
+      }
+      await signOut(this.auth);
+      if (alreadyVerified) {
+        throw authError(EMAIL_ALREADY_VERIFIED);
+      }
+    });
+    return from(promise);
+  }
+
+  passwordReset(email: string): Observable<void> {
+    return from(sendPasswordResetEmail(this.auth, email));
+  }
+
+  /** Le compte se connecte (aussi) par email et mot de passe. */
+  isPasswordProvider(): boolean {
+    return !!this.auth.currentUser?.providerData?.some(
+      (provider) => provider.providerId === 'password',
+    );
+  }
+
+  /**
+   * Change le mot de passe d'un compte email, apres avoir verifie l'ancien :
+   * Firebase exige une connexion recente pour cette operation.
+   */
+  changePassword(current: string, next: string): Observable<void> {
+    const currentUser = this.auth.currentUser;
+    if (!currentUser?.email) {
+      return throwError(() => new Error('Aucun utilisateur connecté.'));
+    }
+    const credential = EmailAuthProvider.credential(currentUser.email, current);
+    const promise = reauthenticateWithCredential(currentUser, credential).then(
+      () => updatePassword(currentUser, next),
+    );
+    return from(promise);
+  }
+
+  /**
+   * Ajoute un mot de passe a un compte Google, pour se connecter aussi par
+   * email. Firebase exige une connexion recente : a defaut, la fenetre Google
+   * revient le temps de la confirmer.
+   */
+  setPassword(password: string): Observable<void> {
+    const currentUser = this.auth.currentUser;
+    if (!currentUser?.email) {
+      return throwError(() => new Error('Aucun utilisateur connecté.'));
+    }
+    const credential = EmailAuthProvider.credential(
+      currentUser.email,
+      password,
+    );
+    const promise = linkWithCredential(currentUser, credential)
+      .catch(async (error: { code?: string }) => {
+        if (error.code !== 'auth/requires-recent-login') {
+          throw error;
+        }
+        await reauthenticateWithPopup(currentUser, new GoogleAuthProvider());
+        return linkWithCredential(currentUser, credential);
+      })
+      .then(() => undefined);
     return from(promise);
   }
 
@@ -74,13 +201,50 @@ export class UserService {
     return this.linkAnonymousAccountWithProvider(provider);
   }
 
-  linkAnonymousAccountWithGithub(): Observable<UserCredential> {
-    const provider = new GithubAuthProvider();
-    return this.linkAnonymousAccountWithProvider(provider);
+  /**
+   * Lie un compte invite a une adresse email. Le joueur reste connecte et
+   * garde tout ; un lien de confirmation part pour ses prochaines connexions.
+   */
+  linkAnonymousAccountWithEmail(
+    credentials: Credentials,
+  ): Observable<UserCredential> {
+    const credential = EmailAuthProvider.credential(
+      credentials.email,
+      credentials.password,
+    );
+    return this.linkAnonymousAccount(
+      (currentUser) =>
+        linkWithCredential(currentUser, credential).then(async (result) => {
+          await sendEmailVerification(result.user);
+          return result;
+        }),
+      () =>
+        signInWithEmailAndPassword(
+          this.auth,
+          credentials.email,
+          credentials.password,
+        ),
+    );
   }
 
   private linkAnonymousAccountWithProvider(
-    provider: GoogleAuthProvider | GithubAuthProvider,
+    provider: GoogleAuthProvider,
+  ): Observable<UserCredential> {
+    return this.linkAnonymousAccount(
+      (currentUser) => linkWithPopup(currentUser, provider),
+      () => signInWithPopup(this.auth, provider),
+    );
+  }
+
+  /**
+   * Liaison d'un compte invite. Si le compte vise existe deja, on bascule
+   * dessus (`signInExisting`) et le serveur y reprend la progression.
+   */
+  private linkAnonymousAccount(
+    link: (
+      currentUser: NonNullable<Auth['currentUser']>,
+    ) => Promise<UserCredential>,
+    signInExisting: () => Promise<UserCredential>,
   ): Observable<UserCredential> {
     const currentUser = this.auth.currentUser;
 
@@ -98,18 +262,11 @@ export class UserService {
     // c'est la seule preuve que la fonction de migration acceptera ensuite.
     const guestIdTokenPromise = currentUser.getIdToken();
 
-    const promise = linkWithPopup(currentUser, provider)
+    const promise = link(currentUser)
       .catch(async (error: { code?: string; message?: string }) => {
-        if (
-          error.code === 'auth/credential-already-in-use' ||
-          error.code === 'auth/account-exists-with-different-credential' ||
-          error.code === 'auth/email-already-in-use'
-        ) {
+        if (error.code && EXISTING_ACCOUNT_CODES.includes(error.code)) {
           const guestIdToken = await guestIdTokenPromise;
-          const existingAccountCredential = await signInWithPopup(
-            this.auth,
-            provider,
-          );
+          const existingAccountCredential = await signInExisting();
 
           // La reprise de progression se fait cote serveur : le client n'a
           // plus le droit d'ecrire sur la fiche du compte invite.

@@ -10,27 +10,34 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
-import { catchError, filter, Observable, of, switchMap } from 'rxjs';
 import { UserCredential } from '@angular/fire/auth';
+import { catchError, filter, Observable, of, switchMap } from 'rxjs';
 import { AnalyticsService } from '../../core/services/analytics.service';
 import { GameApiService } from '../../core/services/game-api.service';
+import { LoadingService } from '../../core/services/loading.service';
 import { LocalStorageService } from '../../core/services/local-storage.service';
 import { PlayerService } from '../../core/services/player.service';
 import { ToastrHelperService } from '../../core/services/toastr-helper.service';
 import { UserService } from '../../core/services/user.service';
 import { ConfirmationDialogComponent } from '../../shared/components/confirmation-dialog/confirmation-dialog.component';
+import {
+  PasswordDialogComponent,
+  PasswordDialogMode,
+  PasswordDialogResult,
+} from '../../shared/components/password-dialog/password-dialog.component';
 import { PrivacyCardComponent } from '../privacy-card/privacy-card.component';
 
-type LinkProvider = 'google' | 'github';
-
 const PROVIDERS: Record<string, { label: string; icon: string }> = {
+  password: { label: 'Email', icon: 'bx-envelope' },
   'google.com': { label: 'Google', icon: 'bxl-google' },
+  // Comptes ouverts avant le retrait de GitHub : toujours reconnus.
   'github.com': { label: 'GitHub', icon: 'bxl-github' },
 };
 
 /**
- * Rubrique Compte et securite : connexion du compte, liaison d'un compte
- * invite, confidentialite et suppression du compte.
+ * Rubrique Compte et securite, comme sur Life Rise : adresse, connexion et
+ * mot de passe, liaison d'un compte invite, confidentialite, puis la zone de
+ * danger pour supprimer le compte.
  */
 @Component({
   selector: 'app-account-card',
@@ -44,6 +51,7 @@ export class AccountCardComponent {
   private readonly playerService = inject(PlayerService);
   private readonly gameApi = inject(GameApiService);
   private readonly localStorageService = inject(LocalStorageService);
+  private readonly loadingService = inject(LoadingService);
   private readonly analytics = inject(AnalyticsService);
   private readonly toastr = inject(ToastrHelperService);
   private readonly router = inject(Router);
@@ -51,6 +59,8 @@ export class AccountCardComponent {
   readonly dialog = inject(MatDialog);
 
   readonly busy = signal(false);
+  /** Relu apres un ajout de mot de passe, sans recharger la page. */
+  private readonly revision = signal(0);
 
   readonly isGuest = computed(
     () =>
@@ -67,48 +77,117 @@ export class AccountCardComponent {
         this.userService.auth.currentUser?.email ??
         '—'),
   );
-  readonly provider = computed(() => {
-    // Relu a chaque changement de l'utilisateur : une liaison change le
-    // fournisseur sans recharger la page.
+  readonly hasPassword = computed(() => {
+    this.revision();
+    this.userService.currentUserSig();
+    return this.userService.isPasswordProvider();
+  });
+  /** Fournisseurs du compte : une liaison en ajoute sans recharger. */
+  readonly providers = computed(() => {
+    this.revision();
     this.userService.currentUserSig();
     if (this.isGuest()) {
-      return { label: 'Invité', icon: 'bxs-user-x' };
+      return [{ label: 'Invité', icon: 'bxs-user-x' }];
     }
-    const id = this.userService.auth.currentUser?.providerData[0]?.providerId;
-    return (id && PROVIDERS[id]) || { label: 'Compte', icon: 'bxs-user' };
+    const found = (this.userService.auth.currentUser?.providerData ?? [])
+      .map((provider) => PROVIDERS[provider.providerId])
+      .filter((provider) => !!provider);
+    return found.length ? found : [{ label: 'Compte', icon: 'bxs-user' }];
   });
 
   constructor() {
-    // Lier un compte invite passe par la meme fenetre que la connexion :
-    // elle a besoin de la meme avance.
+    // Lier un compte invite a Google passe par la meme fenetre que la
+    // connexion : elle a besoin de la meme avance.
     if (this.isGuest()) {
       this.userService.warmUpSignInPopup();
     }
   }
 
-  link(provider: LinkProvider): void {
-    const link$: Observable<UserCredential> =
-      provider === 'google'
-        ? this.userService.linkAnonymousAccountWithGoogle()
-        : this.userService.linkAnonymousAccountWithGithub();
-    const label = provider === 'google' ? 'Google' : 'GitHub';
+  linkWithGoogle(): void {
+    this.link(this.userService.linkAnonymousAccountWithGoogle(), 'Google');
+  }
 
+  linkWithEmail(): void {
+    this.openPasswordDialog('link').subscribe((result) =>
+      this.link(
+        this.userService.linkAnonymousAccountWithEmail({
+          email: result.email,
+          password: result.password,
+        }),
+        'votre adresse email',
+      ),
+    );
+  }
+
+  private link(link$: Observable<UserCredential>, label: string): void {
     this.busy.set(true);
-    link$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (credential) => {
-        this.busy.set(false);
-        this.userService.currentUserSig.set({
-          email: credential.user.email ?? 'Compte invité',
-          isAnonymous: false,
-        });
-        this.analytics.track('guest_linked');
-        this.toastr.info(`Compte lié avec ${label}`, 'Compte');
-      },
-      error: (error: HttpErrorResponse) => {
-        this.busy.set(false);
-        this.toastr.handleError(error);
-      },
-    });
+    link$
+      .pipe(this.loadingService.track(), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (credential) => {
+          this.busy.set(false);
+          this.revision.update((value) => value + 1);
+          this.userService.currentUserSig.set({
+            email: credential.user.email ?? 'Compte invité',
+            isAnonymous: false,
+          });
+          this.analytics.track('guest_linked');
+          this.toastr.info(`Compte lié avec ${label}`, 'Compte');
+        },
+        error: (error: HttpErrorResponse) => {
+          this.busy.set(false);
+          this.toastr.handleError(error);
+        },
+      });
+  }
+
+  /** Modifier le mot de passe, ou en definir un pour un compte Google. */
+  editPassword(): void {
+    const change = this.hasPassword();
+    this.openPasswordDialog(change ? 'change' : 'set')
+      .pipe(
+        switchMap((result) => {
+          this.busy.set(true);
+          const save$ = change
+            ? this.userService.changePassword(
+                result.currentPassword,
+                result.password,
+              )
+            : this.userService.setPassword(result.password);
+          return save$.pipe(this.loadingService.track());
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => {
+          this.busy.set(false);
+          this.revision.update((value) => value + 1);
+          this.toastr.info(
+            change ? 'Mot de passe modifié' : 'Mot de passe défini',
+            'Compte',
+          );
+        },
+        error: (error: HttpErrorResponse) => {
+          this.busy.set(false);
+          this.toastr.handleError(error);
+        },
+      });
+  }
+
+  private openPasswordDialog(
+    mode: PasswordDialogMode,
+  ): Observable<PasswordDialogResult> {
+    return this.dialog
+      .open<
+        PasswordDialogComponent,
+        PasswordDialogMode,
+        PasswordDialogResult | false
+      >(PasswordDialogComponent, { data: mode })
+      .afterClosed()
+      .pipe(
+        filter((result): result is PasswordDialogResult => !!result),
+        takeUntilDestroyed(this.destroyRef),
+      );
   }
 
   deleteAccount(): void {

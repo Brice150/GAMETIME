@@ -46,7 +46,12 @@
             />
           }
           @if (loading()) {
-            <mat-spinner diameter="34"></mat-spinner>
+            <app-skeleton
+              class="image-skeleton"
+              width="100%"
+              height="84px"
+              shape="block"
+            ></app-skeleton>
           } @else if (imageError()) {
             <i class="bx bx-image-alt" title="Image indisponible"></i>
           }

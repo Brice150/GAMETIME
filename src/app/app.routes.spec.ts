@@ -17,7 +17,7 @@ describe('routes', () => {
   });
 
   it('demande un compte pour les pages de jeu', () => {
-    for (const path of ['accueil', 'classement']) {
+    for (const path of ['accueil', 'classement', 'succes']) {
       expect(routeFor(path).canActivate, path).toEqual([
         userGuard,
         playerAreaGuard,
@@ -59,7 +59,7 @@ describe('routes', () => {
       .map((route) => route.loadComponent)
       .filter((load): load is () => Promise<Type<unknown>> => !!load);
 
-    expect(loaders.length).toBe(8);
+    expect(loaders.length).toBe(9);
 
     for (const load of loaders) {
       expect(await load()).toBeTruthy();

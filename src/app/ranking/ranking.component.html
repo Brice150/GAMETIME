@@ -1,28 +1,5 @@
-<section [class.succes-tab]="tab() === 'succes'">
-  <div class="gt-tabs">
-    <button
-      type="button"
-      [class.active]="tab() === 'classement'"
-      (click)="tab.set('classement')"
-      title="Classement"
-    >
-      <i class="bx bxs-trophy"></i>
-      <span>Classement</span>
-    </button>
-    <button
-      type="button"
-      [class.active]="tab() === 'succes'"
-      (click)="tab.set('succes')"
-      title="Succès"
-    >
-      <i class="bx bxs-medal"></i>
-      <span>Succès</span>
-    </button>
-  </div>
-
-  @if (tab() === 'succes') {
-    <app-success></app-success>
-  } @else if (!loading()) {
+<section>
+  @if (!loading()) {
     <div class="gt-tabs scope">
       <button
         type="button"
@@ -210,7 +187,7 @@
       }
     }
   } @else {
-    <mat-spinner></mat-spinner>
+    <app-page-skeleton layout="list" [items]="8"></app-page-skeleton>
   }
 </section>
 <app-ad-slot placement="ranking"></app-ad-slot>

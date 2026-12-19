@@ -21,7 +21,7 @@ import { UserDialogComponent } from '../../shared/components/user-dialog/user-di
 
 /**
  * Rubrique Mon profil : un seul profil par compte, son nom et son avatar.
- * Le compte admin ne change que son avatar.
+ * Le compte admin se renomme comme les autres, comme sur Life Rise.
  */
 @Component({
   selector: 'app-profile-card',
@@ -54,7 +54,6 @@ export class ProfileCardComponent {
   /** Pseudo a proposer a la place de celui demande, `null` s'il est libre. */
   private conflict(wanted: string): Observable<string | null> {
     if (
-      this.player().isAdmin ||
       normalizeUsername(wanted) === normalizeUsername(this.player().username)
     ) {
       return of(null);
@@ -86,10 +85,7 @@ export class ProfileCardComponent {
         filter((result): result is Player => !!result),
         switchMap((formValue) => {
           this.saving.set(true);
-          // Le nom du compte admin ne bouge pas, quoi que renvoie le dialogue.
-          const username = current.isAdmin
-            ? current.username
-            : formValue.username.trim();
+          const username = formValue.username.trim();
           return this.conflict(username).pipe(
             switchMap((suggestion) =>
               suggestion

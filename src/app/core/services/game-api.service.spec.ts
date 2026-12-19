@@ -69,19 +69,6 @@ describe('GameApiService', () => {
     expect(sent()['durationMs']).toBeNull();
   });
 
-  it('reclame un palier et rend la recompense', async () => {
-    const reward = { reward: 3, medalsNumber: 12 };
-    callable.mockResolvedValueOnce({ data: reward });
-
-    const result = await new Promise((resolve) =>
-      service.claimGoal('motus', 10).subscribe(resolve),
-    );
-
-    expect(lastName).toBe('claimGoal');
-    expect(sent()).toEqual({ gameName: 'motus', target: 10 });
-    expect(result).toBe(reward);
-  });
-
   it('transmet une action d amitie et ne rend rien', async () => {
     callable.mockResolvedValueOnce({ data: { ok: true } });
 

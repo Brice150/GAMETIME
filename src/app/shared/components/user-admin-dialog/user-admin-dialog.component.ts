@@ -113,7 +113,7 @@ export class UserAdminDialogComponent implements OnInit {
     if (stat) {
       stat.medalsNumber = medalsNumber;
     } else {
-      const newStat: Stat = { gameName, medalsNumber, lastSuccessRetrieved: 0 };
+      const newStat: Stat = { gameName, medalsNumber };
       this.player!.stats.push(newStat);
     }
   }

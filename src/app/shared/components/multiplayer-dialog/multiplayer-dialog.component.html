@@ -42,7 +42,11 @@
           }
         </div>
       } @else {
-        <mat-spinner diameter="34"></mat-spinner>
+        <app-page-skeleton
+          layout="list"
+          [items]="3"
+          [compact]="true"
+        ></app-page-skeleton>
       }
     </div>
 

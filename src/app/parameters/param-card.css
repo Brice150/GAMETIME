@@ -171,6 +171,35 @@ label.param-row {
   box-shadow: 0 8px 24px var(--danger-glow);
 }
 
+/* Zone de danger, comme sur Life Rise : un encadre rouge en fin de rubrique. */
+.param-danger {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--r-md);
+  background: var(--danger-soft);
+}
+
+.param-danger-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.param-danger-title i {
+  font-size: 20px;
+}
+
+.param-danger .param-text {
+  margin: 0;
+}
+
 .chip {
   display: inline-flex;
   align-items: center;

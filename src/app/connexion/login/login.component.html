@@ -1,0 +1,64 @@
+<form
+  class="auth-form"
+  [class.is-invalid]="invalid()"
+  [formGroup]="form"
+  (ngSubmit)="login()"
+>
+  <mat-form-field>
+    <mat-label>Email</mat-label>
+    <input
+      matInput
+      type="email"
+      autocomplete="email"
+      placeholder="vous@exemple.fr"
+      formControlName="email"
+    />
+    <mat-error>{{ fieldError('email') }}</mat-error>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Mot de passe</mat-label>
+    <input
+      matInput
+      [type]="showPassword() ? 'text' : 'password'"
+      autocomplete="current-password"
+      formControlName="password"
+    />
+    <button
+      matIconSuffix
+      type="button"
+      class="link reveal"
+      [attr.aria-label]="
+        showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
+      "
+      (click)="showPassword.set(!showPassword())"
+    >
+      <i
+        class="bx {{ showPassword() ? 'bx-hide' : 'bx-show' }}"
+        aria-hidden="true"
+      ></i>
+    </button>
+    <mat-error>{{ fieldError('password') }}</mat-error>
+  </mat-form-field>
+
+  <div class="form-links">
+    @if (emailNotVerified()) {
+      <button
+        type="button"
+        class="link"
+        [disabled]="busy()"
+        (click)="resendVerification()"
+      >
+        Renvoyer l’email de confirmation
+      </button>
+    }
+    <button type="button" class="link" (click)="forgotten.emit()">
+      Mot de passe oublié ?
+    </button>
+  </div>
+
+  <button type="submit" class="submit primary" [disabled]="busy()">
+    <i class="bx bxs-log-in" aria-hidden="true"></i>
+    <span>Se connecter</span>
+  </button>
+</form>

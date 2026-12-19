@@ -3,11 +3,15 @@
     <div class="guest">
       <h3>Compte temporaire</h3>
       <p>
-        Votre compte est en mode invité. Liez-le avec Google ou GitHub pour
-        conserver votre progression sur un compte permanent.
+        Votre compte est en mode invité. Liez-le à une adresse email ou à Google
+        pour conserver votre progression sur un compte permanent.
       </p>
       <div class="link-buttons">
-        <button type="button" [disabled]="busy()" (click)="link('google')">
+        <button type="button" [disabled]="busy()" (click)="linkWithEmail()">
+          <i class="bx bx-envelope" aria-hidden="true"></i>
+          <span>Lier une adresse email</span>
+        </button>
+        <button type="button" [disabled]="busy()" (click)="linkWithGoogle()">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 48 48"
@@ -35,10 +39,6 @@
           </svg>
           <span>Lier avec Google</span>
         </button>
-        <button type="button" [disabled]="busy()" (click)="link('github')">
-          <i class="bx bxl-github" aria-hidden="true"></i>
-          <span>Lier avec GitHub</span>
-        </button>
       </div>
     </div>
   }
@@ -57,16 +57,41 @@
         <span class="param-row-hint">
           @if (isGuest()) {
             Un compte invité se perd avec les données du navigateur.
+          } @else if (hasPassword()) {
+            Email et mot de passe{{
+              providers().length > 1 ? ', ou l’autre méthode liée' : ''
+            }}.
           } @else {
-            Aucun mot de passe : la sécurité est celle de ce compte.
+            Sans mot de passe : la sécurité est celle de ce compte.
           }
         </span>
       </span>
-      <span class="chip" [class.accent]="!isGuest()">
-        <i class="bx {{ provider().icon }}" aria-hidden="true"></i>
-        {{ provider().label }}
+      <span class="providers">
+        @for (provider of providers(); track provider.label) {
+          <span class="chip" [class.accent]="!isGuest()">
+            <i class="bx {{ provider.icon }}" aria-hidden="true"></i>
+            {{ provider.label }}
+          </span>
+        }
       </span>
     </div>
+    @if (!isGuest()) {
+      <div class="param-row">
+        <span class="param-row-text">
+          <span class="param-row-label">Mot de passe</span>
+          <span class="param-row-hint">
+            @if (hasPassword()) {
+              Six caractères au minimum.
+            } @else {
+              Ajoutez-en un pour vous connecter aussi par email.
+            }
+          </span>
+        </span>
+        <span class="param-row-value">{{
+          hasPassword() ? '••••••••••' : 'Aucun'
+        }}</span>
+      </div>
+    }
     @if (isAdmin()) {
       <div class="param-row">
         <span class="param-row-text">
@@ -83,30 +108,50 @@
     }
   </div>
 
-  <app-privacy-card></app-privacy-card>
-
-  @if (!isAdmin()) {
-    <h3 class="param-subtitle">Zone sensible</h3>
-    <div class="param-rows danger-zone">
-      <div class="param-row">
-        <span class="param-row-text">
-          <span class="param-row-label">Supprimer mon compte</span>
-          <span class="param-row-hint"
-            >Médailles, amis, avis et suggestions sont effacés
-            définitivement.</span
-          >
-        </span>
-        <button
-          type="button"
-          class="btn danger"
-          [disabled]="busy()"
-          (click)="deleteAccount()"
-          title="Supprimer mon compte"
-        >
-          <i class="bx bxs-trash" aria-hidden="true"></i>
-          <span>Supprimer</span>
-        </button>
-      </div>
+  @if (!isGuest()) {
+    <div class="param-actions">
+      <button
+        type="button"
+        class="btn primary"
+        [disabled]="busy()"
+        (click)="editPassword()"
+      >
+        <i class="bx bxs-edit-alt" aria-hidden="true"></i>
+        <span>{{
+          hasPassword() ? 'Modifier le mot de passe' : 'Définir un mot de passe'
+        }}</span>
+      </button>
     </div>
   }
+
+  <app-privacy-card></app-privacy-card>
+
+  <div class="param-danger">
+    <span class="param-danger-title">
+      <i class="bx bxs-error" aria-hidden="true"></i>
+      <span>Zone de danger</span>
+    </span>
+    <p class="param-text">
+      @if (isAdmin()) {
+        Suppression définitive du compte administrateur. Les droits reviennent
+        au compte de la même adresse s’il est recréé : pensez au transfert
+        avant. Cette action est irréversible.
+      } @else {
+        Suppression définitive du compte et de toutes ses données : médailles,
+        succès, amis, avis et suggestions. Cette action est irréversible.
+      }
+    </p>
+    <div class="param-actions">
+      <button
+        type="button"
+        class="btn danger"
+        [disabled]="busy()"
+        (click)="deleteAccount()"
+        title="Supprimer le compte"
+      >
+        <i class="bx bxs-trash" aria-hidden="true"></i>
+        <span>Supprimer le compte</span>
+      </button>
+    </div>
+  </div>
 </div>

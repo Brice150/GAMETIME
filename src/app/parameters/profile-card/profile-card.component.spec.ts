@@ -82,16 +82,14 @@ describe('ProfileCardComponent', () => {
     expect(open.mock.calls[1][1]?.data).toMatchObject({ username: 'Pris2' });
   });
 
-  it('garde le nom du compte admin et ne change que son avatar', async () => {
-    const admin = buildPlayer({ isAdmin: true, username: 'Admin' });
+  it('laisse le compte admin changer de nom, comme les autres', async () => {
+    const admin = buildPlayer({ isAdmin: true, username: 'User' });
     const component = await build(admin);
-    stubDialog(component, { username: 'Pirate', animal: '🐙' });
-    const all = vi.spyOn(playerService(), 'getAllPlayers');
+    stubDialog(component, { username: 'Admin', animal: '🐙' });
     const update = vi.spyOn(playerService(), 'updatePlayerFields');
 
     component.edit();
 
-    expect(all).not.toHaveBeenCalled();
     expect(update).toHaveBeenCalledWith('p1', {
       username: 'Admin',
       animal: '🐙',

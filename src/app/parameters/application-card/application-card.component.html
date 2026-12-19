@@ -52,15 +52,49 @@
           Le jeu est remplacé par un écran de pause pour tous, sauf pour vous.
           La page de connexion et les documents légaux restent accessibles.
         </p>
-        <mat-form-field>
-          <mat-label>Fin prévue (facultatif)</mat-label>
-          <input
-            matInput
-            type="datetime-local"
-            [ngModel]="endsAt()"
-            (ngModelChange)="endsAt.set($event)"
-          />
-        </mat-form-field>
+        <div class="ends">
+          <mat-form-field>
+            <mat-label>Fin prévue (facultatif)</mat-label>
+            <input
+              matInput
+              readonly
+              placeholder="Choisir un jour"
+              [matDatepicker]="dayPicker"
+              [min]="today"
+              [ngModel]="endsAt()"
+              (ngModelChange)="setDay($event)"
+              (click)="dayPicker.open()"
+            />
+            <mat-datepicker-toggle
+              matIconSuffix
+              [for]="dayPicker"
+            ></mat-datepicker-toggle>
+            <mat-datepicker #dayPicker></mat-datepicker>
+          </mat-form-field>
+          <mat-form-field class="time">
+            <mat-label>Heure</mat-label>
+            <input
+              matInput
+              readonly
+              [disabled]="!endsAt()"
+              [matTimepicker]="timePicker"
+              [ngModel]="endsAt()"
+              (ngModelChange)="setTime($event)"
+              (click)="timePicker.open()"
+            />
+            <mat-timepicker-toggle
+              matIconSuffix
+              [for]="timePicker"
+            ></mat-timepicker-toggle>
+            <mat-timepicker #timePicker interval="15min"></mat-timepicker>
+          </mat-form-field>
+        </div>
+        @if (endsAt()) {
+          <button type="button" class="link clear" (click)="clearEnd()">
+            <i class="bx bx-x" aria-hidden="true"></i>
+            <span>Sans fin prévue</span>
+          </button>
+        }
         <span class="counter">Le jeu rouvre seul à cette heure.</span>
       }
       @default {

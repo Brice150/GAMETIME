@@ -106,18 +106,19 @@ describe('HeaderComponent', () => {
     });
 
     it('reprend l URL pour une page sans titre declare', async () => {
-      atUrl('/succes');
-      expect((await build()).pageTitle()).toBe('succes');
+      atUrl('/inconnue');
+      expect((await build()).pageTitle()).toBe('inconnue');
     });
   });
 
   describe('navigation', () => {
-    it('propose accueil, classement et parametres', async () => {
+    it('propose accueil, classement, succes et parametres', async () => {
       const component = await build();
 
       expect(component.navLinks().map((link) => link.path)).toEqual([
         '/accueil',
         '/classement',
+        '/succes',
         '/parametres',
       ]);
     });
@@ -130,6 +131,7 @@ describe('HeaderComponent', () => {
       expect(component.navLinks().map((link) => link.path)).toEqual([
         '/accueil',
         '/classement',
+        '/succes',
         '/room/r1',
         '/parametres',
       ]);

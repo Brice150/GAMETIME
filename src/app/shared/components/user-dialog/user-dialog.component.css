@@ -39,11 +39,14 @@ section .content mat-form-field {
 .note {
   margin: 0;
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.5;
   color: var(--text-2);
   text-align: center;
 }
 
-mat-form-field[hidden] {
-  display: none;
+.mismatch {
+  align-self: flex-start;
+  margin: -14px 0 0 16px;
+  font-size: 14px;
+  color: var(--danger);
 }

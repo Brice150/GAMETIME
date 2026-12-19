@@ -40,13 +40,10 @@ export class UserDialogComponent implements OnInit {
   data = inject<Player>(MAT_DIALOG_DATA);
   player?: Player;
   animals = animalsWithEmojis;
-  /** Le compte admin garde son nom : seul son avatar se change. */
-  canRename = true;
 
   ngOnInit(): void {
     if (this.data) {
       this.player = this.data;
-      this.canRename = !this.data.isAdmin;
     }
 
     this.userForm = this.fb.group({

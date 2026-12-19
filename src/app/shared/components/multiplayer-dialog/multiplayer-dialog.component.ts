@@ -10,7 +10,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { QRCodeComponent } from 'angularx-qrcode';
 import { take } from 'rxjs';
 import { Player } from '../../../core/interfaces/player';
@@ -19,10 +18,11 @@ import { InvitationService } from '../../../core/services/invitation.service';
 import { PlayerService } from '../../../core/services/player.service';
 import { ToastrHelperService } from '../../../core/services/toastr-helper.service';
 import { AnalyticsService } from '../../../core/services/analytics.service';
+import { PageSkeletonComponent } from '../page-skeleton/page-skeleton.component';
 
 @Component({
   selector: 'app-multiplayer-dialog',
-  imports: [CommonModule, QRCodeComponent, MatProgressSpinnerModule],
+  imports: [CommonModule, QRCodeComponent, PageSkeletonComponent],
   templateUrl: './multiplayer-dialog.component.html',
   styleUrl: './multiplayer-dialog.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -11,7 +11,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import {
@@ -37,6 +36,7 @@ import {
   ratio,
   sumCounters,
 } from '../admin-format';
+import { PageSkeletonComponent } from '../../shared/components/page-skeleton/page-skeleton.component';
 
 export const PLACEMENT_LABELS: Record<AdPlacement, string> = {
   home: 'Accueil',
@@ -83,7 +83,7 @@ function num(
     MatInputModule,
     MatSelectModule,
     MatSlideToggleModule,
-    MatProgressSpinnerModule,
+    PageSkeletonComponent,
   ],
   templateUrl: './admin-ads.component.html',
   styleUrls: ['../admin-shared.css', './admin-ads.component.css'],

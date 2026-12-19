@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { filter, Observable, switchMap } from 'rxjs';
 import { games } from '../../../assets/data/games';
@@ -39,10 +38,11 @@ import {
   since,
   sourceLabel,
 } from '../admin-format';
+import { PageSkeletonComponent } from '../../shared/components/page-skeleton/page-skeleton.component';
 
 @Component({
   selector: 'app-admin-player',
-  imports: [RouterLink, MatProgressSpinnerModule],
+  imports: [RouterLink, PageSkeletonComponent],
   templateUrl: './admin-player.component.html',
   styleUrls: ['../admin-shared.css', './admin-player.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
