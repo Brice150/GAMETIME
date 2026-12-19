@@ -8,6 +8,7 @@ import {
   doc,
   docData,
   Firestore,
+  getDocFromServer,
   getDocs,
   query,
   setDoc,
@@ -41,6 +42,18 @@ export class RoomService {
   getRoom(roomId: string): Observable<Room> {
     const roomDoc = doc(this.firestore, `rooms/${roomId}`);
     return docData(roomDoc, { idField: 'id' }) as Observable<Room>;
+  }
+
+  /**
+   * Existence confirmee par le serveur : une ecoute peut annoncer a tort un
+   * document absent quand le cache local ne l'a pas encore. Hors ligne,
+   * l'erreur remonte et l'appelant ne conclut rien.
+   */
+  roomExistsOnServer(roomId: string): Observable<boolean> {
+    const roomDoc = doc(this.firestore, `rooms/${roomId}`);
+    return from(getDocFromServer(roomDoc)).pipe(
+      map((snapshot) => snapshot.exists()),
+    );
   }
 
   getRoomsByCode(roomCode: string): Observable<Room[]> {

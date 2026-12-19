@@ -6,11 +6,12 @@ const BASE_URL = 'https://game-time-64133.web.app';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-// Pages publiques : l'accueil et les documents légaux. Tout le reste est
+// Pages publiques : l'accueil, la connexion et les documents légaux. Tout le reste est
 // derrière un garde d'authentification et n'aurait rien à montrer à un robot ;
 // ces routes-là sont refusées dans robots.txt.
 const INDEXED_ROUTES = [
   { path: '', changefreq: 'weekly' },
+  { path: '/connexion', changefreq: 'monthly' },
   { path: '/infos/mentions-legales', changefreq: 'yearly' },
   { path: '/infos/cgu', changefreq: 'yearly' },
   { path: '/infos/confidentialite', changefreq: 'yearly' },

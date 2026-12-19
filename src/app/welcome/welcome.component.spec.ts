@@ -1,17 +1,8 @@
 import { EnvironmentProviders, PLATFORM_ID, Provider } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  appTestProviders,
-  overrideProvider as override,
-} from '../../testing/test-providers';
-import { UserService } from '../core/services/user.service';
-import { WelcomeComponent } from './welcome.component';
-
-const credential = (isAnonymous = false) => ({
-  user: { email: 'joueur@example.com', isAnonymous },
-});
+import { appTestProviders } from '../../testing/test-providers';
+import { SCROLL_TOP_THRESHOLD, WelcomeComponent } from './welcome.component';
 
 /**
  * `IntersectionObserver` de jsdom n'observe rien : celui-ci retient son
@@ -87,13 +78,6 @@ describe('WelcomeComponent', () => {
     expect(await build()).toBeTruthy();
   });
 
-  it('prepare la fenetre de connexion des l ouverture', async () => {
-    const warmUp = vi.fn();
-    await build([override(UserService, { warmUpSignInPopup: warmUp })]);
-
-    expect(warmUp).toHaveBeenCalled();
-  });
-
   describe('apparition au defilement', () => {
     it('observe chaque bloc a reveler', async () => {
       const component = await build();
@@ -124,145 +108,84 @@ describe('WelcomeComponent', () => {
     });
 
     it('n observe rien au prerendu', async () => {
-      const warmUp = vi.fn();
-      await build([
-        { provide: PLATFORM_ID, useValue: 'server' },
-        override(UserService, { warmUpSignInPopup: warmUp }),
-      ]);
+      await build([{ provide: PLATFORM_ID, useValue: 'server' }]);
 
       expect(CapturingObserver.reveal).toBeUndefined();
-      expect(warmUp).not.toHaveBeenCalled();
     });
   });
 
-  describe('connexion', () => {
-    it('entre avec Google et souhaite la bienvenue', async () => {
-      const component = await build([
-        override(UserService, { signInWithGoogle: () => of(credential()) }),
-      ]);
-      const navigate = vi
-        .spyOn(component.router, 'navigateByUrl')
-        .mockResolvedValue(true);
-      const info = vi.spyOn(component.toastrHelper, 'info');
+  describe('contenu', () => {
+    it('mene a la page de connexion depuis le hero et l appel final', async () => {
+      const fixture = await buildFixture();
+      const element = fixture.nativeElement as HTMLElement;
 
-      component.continueWithGoogle();
-
-      expect(component.userService.currentUserSig()).toEqual({
-        email: 'test@example.com',
-        isAnonymous: false,
-      });
-      expect(navigate).toHaveBeenCalledWith('/accueil');
-      expect(info).toHaveBeenCalledWith('Bienvenue sur Game Time', 'Game Time');
-      expect(component.loading()).toBe(false);
+      const ctas = Array.from(
+        element.querySelectorAll('main a.btn.primary'),
+      ).map((link) => link.getAttribute('href'));
+      expect(ctas).toEqual(['/connexion', '/connexion']);
     });
 
-    it('entre avec GitHub', async () => {
-      const component = await build([
-        override(UserService, { signInWithGithub: () => of(credential()) }),
-      ]);
-      vi.spyOn(component.router, 'navigateByUrl').mockResolvedValue(true);
-      const info = vi.spyOn(component.toastrHelper, 'info');
+    it('presente chaque jeu avec son exemple', async () => {
+      const fixture = await buildFixture();
+      const element = fixture.nativeElement as HTMLElement;
 
-      component.continueWithGithub();
-
-      expect(info).toHaveBeenCalledWith('Bienvenue sur Game Time', 'Game Time');
-    });
-
-    it('nomme « Compte invité » une fiche sans adresse', async () => {
-      const component = await build([
-        override(UserService, { signInWithGoogle: () => of(credential()) }),
-      ]);
-      vi.spyOn(component.router, 'navigateByUrl').mockResolvedValue(true);
-      vi.spyOn(component.playerService, 'addPlayer').mockReturnValue(
-        of(undefined as unknown as string),
+      expect(element.querySelectorAll('.game-card').length).toBe(6);
+      expect(element.querySelectorAll('.faq-item').length).toBe(
+        fixture.componentInstance.faq.length,
       );
-
-      component.continueWithGoogle();
-
-      expect(component.userService.currentUserSig()).toEqual({
-        email: 'Compte invité',
-        isAnonymous: false,
-      });
+      expect(element.querySelectorAll('.step').length).toBe(3);
     });
 
-    it('revient sur le lien demande avant la connexion', async () => {
-      const component = await build([
-        override(UserService, {
-          signInWithGoogle: () => of(credential()),
-          redirectUrl: '/room/r1',
-        }),
-      ]);
-      const navigate = vi
-        .spyOn(component.router, 'navigateByUrl')
-        .mockResolvedValue(true);
+    it('pose les ancres reprises par la barre du haut', async () => {
+      const element = (await buildFixture()).nativeElement as HTMLElement;
 
-      component.continueWithGoogle();
-
-      expect(navigate).toHaveBeenCalledWith('/room/r1');
-      // Consomme : une connexion suivante repart sur l'accueil.
-      expect(component.userService.redirectUrl).toBeNull();
-    });
-
-    it('signale un echec de connexion', async () => {
-      const component = await build([
-        override(UserService, {
-          signInWithGoogle: () => throwError(() => new Error('refus')),
-        }),
-      ]);
-      const handleError = vi.spyOn(component.toastrHelper, 'handleError');
-
-      component.continueWithGoogle();
-
-      expect(handleError).toHaveBeenCalled();
-      expect(component.loading()).toBe(false);
+      for (const id of ['jeux', 'fonctionnalites', 'comment', 'questions']) {
+        expect(element.querySelector(`#${id}`), id).toBeTruthy();
+      }
     });
   });
 
-  describe('mode invite', () => {
-    it('entre en invite', async () => {
-      const component = await build([
-        override(UserService, { signInAsGuest: () => of(credential(true)) }),
-      ]);
-      const navigate = vi
-        .spyOn(component.router, 'navigateByUrl')
-        .mockResolvedValue(true);
-      const info = vi.spyOn(component.toastrHelper, 'info');
-
-      component.continueAsGuest();
-
-      expect(component.userService.currentUserSig()).toEqual({
-        email: 'Compte invité',
-        isAnonymous: true,
+  describe('retour en haut', () => {
+    afterEach(() => {
+      Object.defineProperty(window, 'scrollY', {
+        value: 0,
+        configurable: true,
       });
-      expect(navigate).toHaveBeenCalledWith('/accueil');
-      expect(info).toHaveBeenCalledWith(
-        'Connecté en invité. Tu pourras lier ton compte plus tard.',
-        'Mode invité',
-      );
     });
 
-    it('signale un echec de connexion invite', async () => {
-      const component = await build([
-        override(UserService, {
-          signInAsGuest: () => throwError(() => new Error('refus')),
-        }),
-      ]);
-      const handleError = vi.spyOn(component.toastrHelper, 'handleError');
+    it('n apparait qu apres un long defilement', async () => {
+      const fixture = await buildFixture();
+      const component = fixture.componentInstance;
 
-      component.continueAsGuest();
+      Object.defineProperty(window, 'scrollY', {
+        value: SCROLL_TOP_THRESHOLD + 1,
+        configurable: true,
+      });
+      window.dispatchEvent(new Event('scroll'));
+      fixture.detectChanges();
 
-      expect(handleError).toHaveBeenCalled();
-      expect(component.loading()).toBe(false);
+      expect(component.showScrollTop()).toBe(true);
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector('.scroll-top'),
+      ).toBeTruthy();
+
+      Object.defineProperty(window, 'scrollY', {
+        value: 0,
+        configurable: true,
+      });
+      component.onScroll();
+      expect(component.showScrollTop()).toBe(false);
     });
-  });
 
-  it('affiche un chargement pendant la connexion', async () => {
-    const fixture = await buildFixture();
-    fixture.componentInstance.loading.set(true);
-    fixture.detectChanges();
+    it('remonte en douceur', async () => {
+      const component = await build();
+      const scrollTo = vi
+        .spyOn(window, 'scrollTo')
+        .mockImplementation(() => undefined);
 
-    expect(
-      (fixture.nativeElement as HTMLElement).querySelector('mat-spinner'),
-    ).toBeTruthy();
+      component.scrollToTop();
+
+      expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+    });
   });
 });

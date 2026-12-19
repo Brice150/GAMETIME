@@ -1,0 +1,66 @@
+<div class="param-card">
+  <p class="param-text">
+    Exportez en JSON toutes les données de votre compte (profil, médailles,
+    amis, avis, suggestions) pour les garder sur votre appareil. L’import
+    restaure ce qui manque <strong>sans rien supprimer</strong> : profil,
+    apparence, avis et demandes d’ami à vos anciens amis. Médailles et parties
+    restent tenues par le serveur.
+  </p>
+
+  @if (!isAdmin()) {
+    <div class="param-rows">
+      <div class="param-row">
+        <span class="param-row-text">
+          <span class="param-row-label"
+            >Mettre à jour les éléments existants</span
+          >
+          <span class="param-row-hint">
+            {{
+              updateExisting()
+                ? 'Votre profil et votre avis actuels sont remplacés par ceux du fichier'
+                : 'Votre profil et votre avis actuels sont conservés tels quels'
+            }}
+          </span>
+        </span>
+        <mat-slide-toggle
+          aria-label="Mettre à jour les éléments existants à l’import"
+          [checked]="updateExisting()"
+          (change)="updateExisting.set($event.checked)"
+        ></mat-slide-toggle>
+      </div>
+    </div>
+  }
+
+  <div class="param-actions">
+    <button
+      type="button"
+      class="btn primary"
+      [disabled]="busy()"
+      (click)="export()"
+      title="Exporter mes données"
+    >
+      <i class="bx bxs-download" aria-hidden="true"></i>
+      <span>{{ exporting() ? 'Préparation…' : 'Exporter' }}</span>
+    </button>
+    @if (!isAdmin()) {
+      <button
+        type="button"
+        class="btn"
+        [disabled]="busy()"
+        (click)="fileInput.click()"
+        title="Importer une sauvegarde"
+      >
+        <i class="bx bx-upload" aria-hidden="true"></i>
+        <span>{{ importing() ? 'Import…' : 'Importer' }}</span>
+      </button>
+      <input
+        #fileInput
+        type="file"
+        aria-label="Importer une sauvegarde au format JSON"
+        accept="application/json,.json"
+        hidden
+        (change)="onFileSelected($event)"
+      />
+    }
+  </div>
+</div>

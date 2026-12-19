@@ -6,26 +6,37 @@
   width: 100%;
 }
 
-.gt-tabs a {
+.support-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.support-head h2 {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0 16px;
-  border-radius: var(--r-pill);
+  gap: 10px;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.support-head h2 i {
+  font-size: 24px;
+  color: var(--accent-bright);
+}
+
+.support-head p {
+  margin: 0;
+  font-size: 14px;
   color: var(--text-2);
-  font-size: 15px;
-  font-weight: 500;
-  text-decoration: none;
 }
 
-.gt-tabs a i {
-  font-size: 18px;
-}
-
-.gt-tabs a.active {
-  background: var(--accent-gradient);
-  color: var(--on-accent);
+.gt-tabs {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 router-outlet + * {

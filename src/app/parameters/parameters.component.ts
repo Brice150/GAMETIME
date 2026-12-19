@@ -1,238 +1,162 @@
-import { CommonModule } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
+  computed,
   inject,
-  signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatDialog } from '@angular/material/dialog';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Router, RouterModule } from '@angular/router';
-import { catchError, filter, map, of, switchMap, take } from 'rxjs';
-import { FriendService } from '../core/services/friend.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { map } from 'rxjs';
+import { PlayerBadgesService } from '../core/services/player-badges.service';
 import { PlayerService } from '../core/services/player.service';
-import { GameApiService } from '../core/services/game-api.service';
-import { LocalStorageService } from '../core/services/local-storage.service';
 import { UserService } from '../core/services/user.service';
-import { ToastrHelperService } from '../core/services/toastr-helper.service';
-import { ConfirmationDialogComponent } from '../shared/components/confirmation-dialog/confirmation-dialog.component';
+import { AccountCardComponent } from './account-card/account-card.component';
+import { ApplicationCardComponent } from './application-card/application-card.component';
+import { BackupCardComponent } from './backup-card/backup-card.component';
+import { BadgesCardComponent } from './badges-card/badges-card.component';
 import { FriendsComponent } from './friends/friends.component';
 import { NotificationsCardComponent } from './notifications-card/notifications-card.component';
-import { PrivacyCardComponent } from './privacy-card/privacy-card.component';
-import { ReviewCardComponent } from './review-card/review-card.component';
+import { ProfileCardComponent } from './profile-card/profile-card.component';
 import { ThemeCardComponent } from './theme-card/theme-card.component';
-import { UserComponent } from './user/user.component';
-import { UserDialogComponent } from '../shared/components/user-dialog/user-dialog.component';
-import { Player } from '../core/interfaces/player';
-import {
-  normalizeUsername,
-  suggestAvailableUsername,
-} from '../core/utils/username.util';
-import { AnalyticsService } from '../core/services/analytics.service';
+import { TransferCardComponent } from './transfer-card/transfer-card.component';
 
+export type ParamSectionKey =
+  | 'application'
+  | 'transfert'
+  | 'profil'
+  | 'compte'
+  | 'apparence'
+  | 'notifications'
+  | 'amis'
+  | 'badges'
+  | 'sauvegarde';
+
+export interface ParamSection {
+  key: ParamSectionKey;
+  title: string;
+  icon: string;
+  /** Pastille rouge : quelque chose attend le joueur. */
+  alert?: number;
+  /** Compteur discret : la taille de la rubrique. */
+  count?: number | string;
+}
+
+/** Rubriques utiles au compte admin, qui ne joue pas. */
+export const ADMIN_PARAM_SECTIONS: ParamSectionKey[] = [
+  'application',
+  'transfert',
+  'profil',
+  'compte',
+  'apparence',
+  'notifications',
+];
+
+/** Rubriques reservees au compte admin. */
+const ADMIN_ONLY: ParamSectionKey[] = ['application', 'transfert'];
+
+/**
+ * Parametres : un menu de rubriques a gauche (en bandeau defilant sur
+ * telephone), la rubrique ouverte a droite. La rubrique vit dans l'URL
+ * (`?rubrique=profil`) : l'entete y mene directement, et un lien partage ou
+ * un retour arriere rouvre la bonne.
+ */
 @Component({
   selector: 'app-parameters',
   imports: [
-    CommonModule,
-    RouterModule,
     MatProgressSpinnerModule,
-    UserComponent,
+    AccountCardComponent,
+    ApplicationCardComponent,
+    BackupCardComponent,
+    BadgesCardComponent,
     FriendsComponent,
     NotificationsCardComponent,
-    PrivacyCardComponent,
+    ProfileCardComponent,
     ThemeCardComponent,
-    ReviewCardComponent,
+    TransferCardComponent,
   ],
+  providers: [PlayerBadgesService],
   templateUrl: './parameters.component.html',
   styleUrl: './parameters.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ParametersComponent {
-  toastrHelper = inject(ToastrHelperService);
-  userService = inject(UserService);
-  playerService = inject(PlayerService);
-  gameApi = inject(GameApiService);
-  localStorageService = inject(LocalStorageService);
-  friendService = inject(FriendService);
-  dialog = inject(MatDialog);
-  router = inject(Router);
-  destroyRef = inject(DestroyRef);
-  private readonly analytics = inject(AnalyticsService);
-  readonly loading = signal(false);
-  readonly tab = signal<'compte' | 'amis'>('compte');
+  private readonly playerService = inject(PlayerService);
+  private readonly userService = inject(UserService);
+  private readonly badgesService = inject(PlayerBadgesService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
-  constructor() {
-    // Lier un compte invite passe par la meme fenetre que la connexion :
-    // elle a besoin de la meme avance.
-    if (this.isTemporaryAccount()) {
-      this.userService.warmUpSignInPopup();
-    }
-  }
+  readonly player = this.playerService.currentPlayerSig;
+  readonly isAdmin = computed(() => !!this.player()?.isAdmin);
+  readonly isGuest = computed(
+    () =>
+      !!this.userService.currentUserSig()?.isAnonymous ||
+      !!this.userService.auth.currentUser?.isAnonymous,
+  );
+  readonly email = computed(() =>
+    this.isGuest()
+      ? 'Compte invité'
+      : (this.userService.currentUserSig()?.email ?? ''),
+  );
+  readonly earnedBadges = this.badgesService.earned;
 
-  get pendingRequestsNumber(): number {
-    return this.playerService.currentPlayerSig()?.friendRequestIds?.length ?? 0;
-  }
+  private readonly requested = toSignal(
+    this.route.queryParamMap.pipe(map((params) => params.get('rubrique'))),
+    { initialValue: this.route.snapshot.queryParamMap.get('rubrique') },
+  );
 
-  isTemporaryAccount(): boolean {
-    return !!this.userService.auth.currentUser?.isAnonymous;
-  }
+  readonly sections = computed<ParamSection[]>(() => {
+    const player = this.player();
+    const admin = this.isAdmin();
+    const badges = this.badgesService.badges();
+    const earned = badges.filter((badge) => badge.earned).length;
+    const friends = player?.friendIds?.length ?? 0;
+    const requests = player?.friendRequestIds?.length ?? 0;
 
-  // Premier pseudo libre a partir de celui demande : `wanted` lui-meme s'il
-  // est disponible.
-  private availableUsername(players: Player[], wanted: string): string {
-    const currentUserId = this.playerService.currentPlayerSig()?.userId;
-    const takenKeys = new Set(
-      players
-        .filter((player) => player.userId !== currentUserId)
-        .map((player) => normalizeUsername(player.username)),
+    const all: ParamSection[] = [
+      { key: 'application', title: 'Application', icon: 'bxs-cog' },
+      { key: 'transfert', title: 'Transfert admin', icon: 'bx-transfer' },
+      { key: 'profil', title: 'Mon profil', icon: 'bxs-user-circle' },
+      { key: 'compte', title: 'Compte et sécurité', icon: 'bxs-lock-alt' },
+      { key: 'apparence', title: 'Apparence', icon: 'bxs-palette' },
+      { key: 'notifications', title: 'Notifications push', icon: 'bxs-bell' },
+      {
+        key: 'amis',
+        title: 'Amis',
+        icon: 'bxs-group',
+        count: friends || undefined,
+        alert: requests || undefined,
+      },
+      {
+        key: 'badges',
+        title: 'Badges',
+        icon: 'bxs-award',
+        count: `${earned}/${badges.length}`,
+      },
+      { key: 'sauvegarde', title: 'Sauvegarde des données', icon: 'bxs-save' },
+    ];
+
+    return all.filter((section) =>
+      admin
+        ? ADMIN_PARAM_SECTIONS.includes(section.key)
+        : !ADMIN_ONLY.includes(section.key),
     );
+  });
 
-    return suggestAvailableUsername(wanted, takenKeys);
-  }
+  readonly activeSection = computed<ParamSection>(() => {
+    const sections = this.sections();
+    const requested = this.requested();
+    // Sans rubrique : la premiere, Application pour l'admin, Mon profil
+    // pour un joueur.
+    return sections.find((section) => section.key === requested) ?? sections[0];
+  });
 
-  openUserDialog(prefilledUsername?: string): void {
-    const currentPlayer = this.playerService.currentPlayerSig()!;
-
-    const dialogRef = this.dialog.open(UserDialogComponent, {
-      data: prefilledUsername
-        ? { ...currentPlayer, username: prefilledUsername }
-        : currentPlayer,
+  selectSection(key: ParamSectionKey): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { rubrique: key },
+      replaceUrl: true,
     });
-
-    dialogRef
-      .afterClosed()
-      .pipe(
-        filter((res) => !!res),
-        switchMap((formValue: Player) => {
-          this.loading.set(true);
-          // Le pseudo est la clé de recherche des amis : deux homonymes le
-          // rendraient inutilisable.
-          return this.playerService.getAllPlayers().pipe(
-            take(1),
-            map((players) => ({
-              formValue,
-              suggestion: this.availableUsername(players, formValue.username),
-            })),
-          );
-        }),
-        switchMap(({ formValue, suggestion }) => {
-          if (
-            normalizeUsername(suggestion) !==
-            normalizeUsername(formValue.username)
-          ) {
-            return of(suggestion);
-          }
-
-          const player = this.playerService.currentPlayerSig()!;
-          player.username = formValue.username;
-          player.animal = formValue.animal;
-
-          return this.playerService.updatePlayer(player).pipe(map(() => null));
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: (suggestion) => {
-          this.loading.set(false);
-
-          if (suggestion) {
-            this.toastrHelper.error(
-              `Ce nom est déjà pris. Essayez « ${suggestion} »`,
-            );
-            // Rouvrir prerempli evite de tout retaper.
-            this.openUserDialog(suggestion);
-            return;
-          }
-
-          this.toastrHelper.info('Profil modifié', 'Profil');
-        },
-        error: (error: HttpErrorResponse) => {
-          this.loading.set(false);
-          this.toastrHelper.handleError(error);
-        },
-      });
-  }
-
-  openDialog(): void {
-    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      data: 'supprimer définitivement votre compte et toutes vos données',
-    });
-
-    dialogRef
-      .afterClosed()
-      .pipe(
-        filter((res: boolean) => res),
-        switchMap(() => {
-          this.loading.set(true);
-          return this.gameApi.deleteAccount();
-        }),
-        // Le compte n'existe plus : la deconnexion ne fait que vider la
-        // session locale, son echec ne change rien.
-        switchMap(() => {
-          this.localStorageService.clearLocalStorage();
-          return this.userService
-            .logout()
-            .pipe(catchError(() => of(undefined)));
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: () => {
-          this.loading.set(false);
-          this.router.navigate(['/']);
-          this.toastrHelper.info('Compte et données supprimés', 'Compte');
-        },
-        error: (error: HttpErrorResponse) => {
-          this.loading.set(false);
-          this.toastrHelper.handleError(error);
-        },
-      });
-  }
-
-  linkTemporaryWithGoogle(): void {
-    this.loading.set(true);
-    this.userService
-      .linkAnonymousAccountWithGoogle()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (userCredential) => {
-          this.loading.set(false);
-          this.userService.currentUserSig.set({
-            email: userCredential.user.email ?? 'Compte invité',
-            isAnonymous: false,
-          });
-          this.analytics.track('guest_linked');
-          this.toastrHelper.info('Compte lié avec Google', 'Compte');
-        },
-        error: (error: HttpErrorResponse) => {
-          this.loading.set(false);
-          this.toastrHelper.handleError(error);
-        },
-      });
-  }
-
-  linkTemporaryWithGithub(): void {
-    this.loading.set(true);
-    this.userService
-      .linkAnonymousAccountWithGithub()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (userCredential) => {
-          this.loading.set(false);
-          this.userService.currentUserSig.set({
-            email: userCredential.user.email ?? 'Compte invité',
-            isAnonymous: false,
-          });
-          this.analytics.track('guest_linked');
-          this.toastrHelper.info('Compte lié avec GitHub', 'Compte');
-        },
-        error: (error: HttpErrorResponse) => {
-          this.loading.set(false);
-          this.toastrHelper.handleError(error);
-        },
-      });
   }
 }

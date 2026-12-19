@@ -11,17 +11,28 @@ const routeFor = (path: string): Route =>
   routes.find((route) => route.path === path)!;
 
 describe('routes', () => {
-  it('reserve l accueil de connexion aux visiteurs', () => {
+  it('reserve l accueil et la connexion aux visiteurs', () => {
     expect(routeFor('').canActivate).toEqual([noUserGuard]);
+    expect(routeFor('connexion').canActivate).toEqual([noUserGuard]);
   });
 
   it('demande un compte pour les pages de jeu', () => {
-    for (const path of ['accueil', 'parametres', 'classement', 'suggestions']) {
+    for (const path of ['accueil', 'classement']) {
       expect(routeFor(path).canActivate, path).toEqual([
         userGuard,
         playerAreaGuard,
       ]);
     }
+  });
+
+  it('ouvre les parametres au compte admin', () => {
+    expect(routeFor('parametres').canActivate).toEqual([userGuard]);
+  });
+
+  it('renvoie les suggestions vers les parametres', () => {
+    expect(routeFor('suggestions').redirectTo).toBe(
+      '/parametres?rubrique=badges',
+    );
   });
 
   it('ouvre les rooms au compte admin, qui les rejoint depuis l administration', () => {
@@ -67,7 +78,7 @@ describe('routes', () => {
       .map((route) => route.loadComponent)
       .filter((load): load is () => Promise<Type<unknown>> => !!load);
 
-    expect(loaders.length).toBe(11);
+    expect(loaders.length).toBe(9);
     for (const load of loaders) {
       expect(await load()).toBeTruthy();
     }

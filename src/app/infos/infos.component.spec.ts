@@ -1,4 +1,4 @@
-import { provideZonelessChangeDetection } from '@angular/core';
+import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import {
@@ -10,6 +10,7 @@ import {
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ConsentService } from '../core/services/consent.service';
+import { UserService } from '../core/services/user.service';
 import { InfosComponent } from './infos.component';
 
 describe('InfosComponent', () => {
@@ -20,6 +21,7 @@ describe('InfosComponent', () => {
     infoType: string | null,
     adsRequired = false,
     usesGoogleCmp = false,
+    loggedIn = false,
   ) {
     params = new BehaviorSubject(
       convertToParamMap(infoType === null ? {} : { infoType }),
@@ -37,6 +39,14 @@ describe('InfosComponent', () => {
             required: () => adsRequired,
             usesGoogleCmp: () => usesGoogleCmp,
             openPreferences: () => undefined,
+          },
+        },
+        {
+          provide: UserService,
+          useValue: {
+            currentUserSig: signal(
+              loggedIn ? { email: 'a@b.c', isAnonymous: false } : null,
+            ),
           },
         },
       ],
@@ -124,5 +134,25 @@ describe('InfosComponent', () => {
 
     expect(cookies.textContent).toContain('aucune publicité');
     expect(cookies.textContent).not.toContain('__gads');
+  });
+
+  function actions(element: HTMLElement): (string | null)[] {
+    return Array.from(element.querySelectorAll('.actions a')).map((link) =>
+      link.getAttribute('href'),
+    );
+  }
+
+  it('propose a un visiteur de revenir a l accueil ou de jouer', async () => {
+    const element = await build('cgu');
+
+    expect(actions(element)).toEqual(['/', '/connexion']);
+    expect(element.querySelector('app-public-topbar .topbar')).toBeTruthy();
+  });
+
+  it('ramene au jeu un joueur connecte, sans la barre publique', async () => {
+    const element = await build('cgu', false, false, true);
+
+    expect(actions(element)).toEqual(['/parametres', '/accueil']);
+    expect(element.querySelector('app-public-topbar .topbar')).toBeNull();
   });
 });

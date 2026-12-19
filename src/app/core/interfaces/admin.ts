@@ -66,16 +66,6 @@ export interface PlayerDetails {
     isStarted: boolean;
     isHost: boolean;
   }[];
-  audit: AuditEntry[];
-}
-
-export interface AuditEntry {
-  id: string;
-  uid: string;
-  action: string;
-  target: string | null;
-  params?: Record<string, unknown>;
-  createdAt?: string;
 }
 
 export interface CohortRow {

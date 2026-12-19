@@ -1,0 +1,72 @@
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="brand" routerLink="/" title="Game Time">
+        <img
+          src="assets/images/Logo.webp"
+          alt=""
+          aria-hidden="true"
+          width="32"
+          height="32"
+          loading="lazy"
+        />
+        <span class="brand-text">Game <span class="accent">Time</span></span>
+      </a>
+      <p>
+        Six jeux de réflexion à partager entre amis : trouvez le mot en six
+        essais, dans un salon privé, avec un classement en direct. Gratuit et
+        sans installation.
+      </p>
+      @if (loggedIn()) {
+        <a class="cta" routerLink="/accueil" title="Retour au jeu">
+          <i class="bx bx-play" aria-hidden="true"></i>
+          <span>Retour au jeu</span>
+        </a>
+      } @else {
+        <a class="cta" routerLink="/connexion" title="Jouer maintenant">
+          <i class="bx bx-play" aria-hidden="true"></i>
+          <span>Jouer maintenant</span>
+        </a>
+      }
+    </div>
+
+    <nav class="footer-col" aria-label="Le jeu">
+      <span class="footer-title">Le jeu</span>
+      @for (section of sections; track section.id) {
+        <a routerLink="/" [fragment]="section.id">{{ section.label }}</a>
+      }
+    </nav>
+
+    <nav class="footer-col" aria-label="Compte">
+      <span class="footer-title">Compte</span>
+      @if (loggedIn()) {
+        <a routerLink="/accueil">Accueil du jeu</a>
+        <a routerLink="/parametres">Paramètres</a>
+      } @else {
+        <a routerLink="/connexion">Se connecter</a>
+        <a routerLink="/connexion">Jouer en invité</a>
+      }
+      <a [href]="'mailto:' + contactEmail">Nous écrire</a>
+    </nav>
+
+    <nav class="footer-col" aria-label="Informations légales">
+      <span class="footer-title">Informations</span>
+      @for (document of documents; track document.key) {
+        <a [routerLink]="'/infos/' + document.key">{{ document.shortTitle }}</a>
+      }
+      @if (consent.required()) {
+        <button type="button" (click)="consent.openPreferences()">
+          Gérer les cookies
+        </button>
+      }
+    </nav>
+  </div>
+
+  <div class="footer-legal">
+    <span>© {{ year }} Game Time · Service gratuit</span>
+    <span>
+      En jouant, vous acceptez les
+      <a routerLink="/infos/cgu">conditions d’utilisation</a>.
+    </span>
+  </div>
+</footer>

@@ -1,0 +1,5 @@
+@for (tile of tiles(); track $index) {
+  <span class="tile" [style.--i]="tile.index" aria-hidden="true">{{
+    tile.letter
+  }}</span>
+}

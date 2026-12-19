@@ -279,8 +279,11 @@ describe('AdminReviewsComponent', () => {
     page.setStatus(review(), 'published');
     page.setStatus(review(), 'rejected');
     expect(setStatus).toHaveBeenCalledWith('u2', 'published');
-    expect(toastr.info).toHaveBeenCalledWith('Avis publié', 'Avis');
-    expect(toastr.info).toHaveBeenCalledWith('Avis refusé', 'Avis');
+    expect(toastr.info).toHaveBeenCalledWith(
+      'Avis publié sur l’accueil',
+      'Avis',
+    );
+    expect(toastr.info).toHaveBeenCalledWith('Avis écarté', 'Avis');
 
     answer(page.dialog, true);
     page.remove(review());

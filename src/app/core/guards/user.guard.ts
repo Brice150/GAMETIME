@@ -19,7 +19,7 @@ export const userGuard: CanActivateFn = (route, state) => {
       // Le lien demande est memorise : la page de connexion y renvoie
       // une fois le compte pret.
       userService.redirectUrl = state.url === '/' ? null : state.url;
-      router.navigate(['/']);
+      router.navigate(['/connexion']);
       return false;
     }),
   );

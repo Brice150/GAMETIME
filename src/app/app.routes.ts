@@ -12,6 +12,14 @@ export const routes: Routes = [
     canActivate: [noUserGuard],
   },
   {
+    path: 'connexion',
+    loadComponent: () =>
+      import('./connexion/connexion.component').then(
+        (m) => m.ConnexionComponent,
+      ),
+    canActivate: [noUserGuard],
+  },
+  {
     path: 'accueil',
     loadComponent: () =>
       import('./home/home.component').then((m) => m.HomeComponent),
@@ -23,7 +31,9 @@ export const routes: Routes = [
       import('./parameters/parameters.component').then(
         (m) => m.ParametersComponent,
       ),
-    canActivate: [userGuard, playerAreaGuard],
+    // Ouverte au compte admin : ses reglages (application, transfert,
+    // apparence...) vivent ici, comme ceux des joueurs.
+    canActivate: [userGuard],
   },
   {
     path: 'classement',
@@ -46,13 +56,11 @@ export const routes: Routes = [
       import('./admin/admin.routes').then((m) => m.ADMIN_ROUTES),
     canActivate: [adminGuard],
   },
+  // Les suggestions se proposent et se votent depuis Parametres > Badges.
   {
     path: 'suggestions',
-    loadComponent: () =>
-      import('./suggestions/suggestions.component').then(
-        (m) => m.SuggestionsComponent,
-      ),
-    canActivate: [userGuard, playerAreaGuard],
+    redirectTo: '/parametres?rubrique=badges',
+    pathMatch: 'full',
   },
   // Sans garde : les documents legaux doivent rester lisibles par tous,
   // connectes ou non.

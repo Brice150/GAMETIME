@@ -28,7 +28,6 @@ import { ToastrHelperService } from '../../core/services/toastr-helper.service';
 import { ConfirmationDialogComponent } from '../../shared/components/confirmation-dialog/confirmation-dialog.component';
 import { UserAdminDialogComponent } from '../../shared/components/user-admin-dialog/user-admin-dialog.component';
 import {
-  auditLabel,
   callableMessage,
   count,
   dateTime,
@@ -130,8 +129,6 @@ export class AdminPlayerComponent implements OnInit {
   reviewStatus(status: string): string {
     return REVIEW_STATUS_LABELS[status as ReviewStatus] ?? status;
   }
-
-  readonly auditLabel = auditLabel;
 
   /** Dates renvoyees au format ISO par les fonctions. */
   iso(value: string | undefined): string {

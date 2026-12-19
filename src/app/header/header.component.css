@@ -105,6 +105,17 @@ header {
   border: 1px solid var(--border-1);
   border-radius: var(--r-pill);
   background: var(--surface-1);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background var(--speed) var(--ease),
+    border-color var(--speed) var(--ease);
+}
+
+.profile:hover,
+.profile:focus-visible {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
 }
 
 .avatar {
@@ -251,6 +262,24 @@ header {
   gap: 12px;
   padding: 4px 4px 16px;
   border-bottom: 1px solid var(--border-1);
+}
+
+.drawer-profile {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 4px;
+  border-radius: var(--r-md);
+  color: inherit;
+  text-decoration: none;
+  transition: background var(--speed) var(--ease);
+}
+
+.drawer-profile:hover,
+.drawer-profile:focus-visible {
+  background: var(--surface-2);
 }
 
 .drawer-head .profile-text {
@@ -434,7 +463,7 @@ header {
   }
 }
 
-/* Huit sections admin : libelles compacts. */
+/* Sept entrees admin : libelles compacts. */
 @media screen and (min-width: 1400px) {
   .nav-desktop.admin {
     gap: 2px;

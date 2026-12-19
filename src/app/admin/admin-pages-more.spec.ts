@@ -17,7 +17,8 @@ import { AdminAnalyticsComponent } from './admin-analytics/admin-analytics.compo
 import { AdminHealthComponent } from './admin-health/admin-health.component';
 import { AdminMarketingComponent } from './admin-marketing/admin-marketing.component';
 import { AdminPlayersComponent } from './admin-players/admin-players.component';
-import { AdminSystemComponent } from './admin-system/admin-system.component';
+import { ApplicationCardComponent } from '../parameters/application-card/application-card.component';
+import { TransferCardComponent } from '../parameters/transfer-card/transfer-card.component';
 
 const toastr = { info: vi.fn(), error: vi.fn(), handleError: vi.fn() };
 
@@ -213,27 +214,22 @@ describe('AdminHealthComponent', () => {
     { id: 'e3', message: 'Vieux', createdAt: null },
   ];
 
-  it('compte et regroupe les erreurs', async () => {
+  it('liste chaque erreur avec ses logs', async () => {
     const fixture = await render(AdminHealthComponent, {
       errors: () => of(logs),
     });
     const page = fixture.componentInstance;
-    expect(page.stats()).toEqual({
-      total: 3,
-      last24h: 1,
-      last7d: 2,
-      distinct: 3,
-    });
-
-    page.toggle(page.groups()[0]);
-    fixture.detectChanges();
-    expect(page.expanded()).toBe('Boom');
-    expect(fixture.nativeElement.textContent).toContain('Firefox');
-    page.toggle(page.groups()[0]);
-    expect(page.expanded()).toBeNull();
+    const text = fixture.nativeElement.textContent as string;
+    expect(
+      fixture.nativeElement.querySelectorAll('article.error'),
+    ).toHaveLength(3);
+    expect(text).toContain('Boom');
+    expect(text).toContain('Firefox');
+    expect(text).toContain('Voir le joueur');
+    expect(page.when(logs[2])).toBe('Date inconnue');
   });
 
-  it('efface un groupe puis tout le journal', async () => {
+  it('supprime une erreur puis tout le journal', async () => {
     const deleteErrors = vi.fn(() => of(undefined));
     const fixture = await render(AdminHealthComponent, {
       errors: () => of(logs),
@@ -242,7 +238,7 @@ describe('AdminHealthComponent', () => {
     const page = fixture.componentInstance;
     answer(page.dialog, true);
 
-    page.resolve(page.groups()[0], new Event('click'));
+    page.remove(logs[0]);
     expect(deleteErrors).toHaveBeenCalledWith(['e1']);
     expect(page.logs()).toHaveLength(2);
 
@@ -328,7 +324,7 @@ describe('AdminPlayersComponent', () => {
   });
 });
 
-describe('AdminSystemComponent', () => {
+describe('ApplicationCardComponent', () => {
   it('reprend la configuration en vigueur', async () => {
     await TestBed.configureTestingModule({ providers: appTestProviders() });
     TestBed.inject(AppConfigService).set({
@@ -336,7 +332,7 @@ describe('AdminSystemComponent', () => {
       banner: null,
       maintenanceEndsAt: Date.now() + 3_600_000,
     });
-    const fixture = TestBed.createComponent(AdminSystemComponent);
+    const fixture = TestBed.createComponent(ApplicationCardComponent);
     fixture.detectChanges();
     expect(fixture.componentInstance.mode()).toBe('maintenance');
     expect(fixture.componentInstance.endsAt()).not.toBe('');
@@ -344,7 +340,7 @@ describe('AdminSystemComponent', () => {
 
   it('demande confirmation avant une maintenance', async () => {
     const setAppConfig = vi.fn(() => of(undefined));
-    const fixture = await render(AdminSystemComponent, { setAppConfig });
+    const fixture = await render(ApplicationCardComponent, { setAppConfig });
     const page = fixture.componentInstance;
     page.mode.set('maintenance');
     fixture.detectChanges();
@@ -372,7 +368,7 @@ describe('AdminSystemComponent', () => {
 
   it('enregistre le mode normal et signale un refus', async () => {
     const setAppConfig = vi.fn(() => throwError(() => new Error('refus')));
-    const fixture = await render(AdminSystemComponent, { setAppConfig });
+    const fixture = await render(ApplicationCardComponent, { setAppConfig });
     const page = fixture.componentInstance;
     page.save();
     expect(setAppConfig).toHaveBeenCalledWith({
@@ -383,10 +379,12 @@ describe('AdminSystemComponent', () => {
     expect(page.saving()).toBe(false);
     expect(toastr.error).toHaveBeenCalledWith('refus');
   });
+});
 
+describe('TransferCardComponent', () => {
   it('transfere les droits admin apres confirmation', async () => {
     const transferAdmin = vi.fn(() => of({ email: 'new@example.com' }));
-    const fixture = await render(AdminSystemComponent, { transferAdmin });
+    const fixture = await render(TransferCardComponent, { transferAdmin });
     const page = fixture.componentInstance;
     const navigate = vi
       .spyOn(TestBed.inject(Router), 'navigate')
@@ -395,43 +393,26 @@ describe('AdminSystemComponent', () => {
     page.transfer();
     expect(transferAdmin).not.toHaveBeenCalled();
 
-    page.transferEmail = ' new@example.com ';
+    page.email.set(' new@example.com ');
+    expect(page.isValid()).toBe(true);
     answer(page.dialog, true);
     page.transfer();
     expect(transferAdmin).toHaveBeenCalledWith('new@example.com');
     expect(navigate).toHaveBeenCalledWith(['/accueil']);
   });
 
-  it('signale un transfert refuse et un journal illisible', async () => {
-    const fixture = await render(AdminSystemComponent, {
+  it('refuse une adresse invalide et signale un transfert refuse', async () => {
+    const fixture = await render(TransferCardComponent, {
       transferAdmin: () => throwError(() => new Error('Compte introuvable')),
-      audit: () => throwError(() => new Error('refus')),
     });
     const page = fixture.componentInstance;
-    expect(toastr.handleError).toHaveBeenCalled();
-    page.transferEmail = 'x@example.com';
+    page.email.set('pas-un-mail');
+    expect(page.isValid()).toBe(false);
+
+    page.email.set('x@example.com');
     answer(page.dialog, true);
     page.transfer();
     expect(page.transferring()).toBe(false);
     expect(toastr.error).toHaveBeenCalledWith('Compte introuvable');
-  });
-
-  it('affiche le journal des actions', async () => {
-    const fixture = await render(AdminSystemComponent, {
-      audit: () =>
-        of([
-          {
-            id: 'a',
-            uid: 'u1',
-            action: 'setAdsConfig',
-            target: 'config/ads',
-            createdAt: '2026-01-01T00:00:00.000Z',
-          },
-          { id: 'b', uid: 'u1', action: 'x', target: null },
-        ]),
-    });
-    const text = fixture.nativeElement.textContent as string;
-    expect(text).toContain('Configuration publicitaire');
-    expect(fixture.componentInstance.iso(undefined)).toBe('—');
   });
 });

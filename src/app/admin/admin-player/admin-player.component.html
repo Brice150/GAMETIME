@@ -218,22 +218,6 @@
           <p class="muted">Aucune erreur.</p>
         }
       </div>
-
-      <div class="panel">
-        <h3><i class="bx bx-history"></i>Actions admin</h3>
-        @if (details.audit.length) {
-          <ul class="list">
-            @for (entry of details.audit; track entry.id) {
-              <li>
-                <span class="grow">{{ auditLabel(entry.action) }}</span>
-                <span class="muted small">{{ iso(entry.createdAt) }}</span>
-              </li>
-            }
-          </ul>
-        } @else {
-          <p class="muted">Aucune action.</p>
-        }
-      </div>
     </div>
   } @else {
     <p class="empty">Compte introuvable</p>

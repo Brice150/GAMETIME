@@ -1,0 +1,33 @@
+@if (visible()) {
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" routerLink="/" title="Game Time">
+        <img
+          src="assets/images/Logo.webp"
+          alt=""
+          aria-hidden="true"
+          width="34"
+          height="34"
+        />
+        <span class="brand-text">Game <span class="accent">Time</span></span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Sections de l’accueil">
+        @for (section of sections; track section.id) {
+          <a routerLink="/" [fragment]="section.id">{{ section.label }}</a>
+        }
+      </nav>
+
+      <div class="topbar-actions">
+        <a class="btn ghost" routerLink="/connexion" title="Se connecter">
+          <i class="bx bxs-user-circle" aria-hidden="true"></i>
+          <span class="label">Se connecter</span>
+        </a>
+        <a class="btn primary" routerLink="/connexion" title="Jouer maintenant">
+          <i class="bx bx-play" aria-hidden="true"></i>
+          <span>Jouer</span>
+        </a>
+      </div>
+    </div>
+  </header>
+}

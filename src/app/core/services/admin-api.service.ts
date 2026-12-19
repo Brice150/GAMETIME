@@ -16,7 +16,6 @@ import { from, map, Observable } from 'rxjs';
 import {
   AdsReport,
   AnalyticsDay,
-  AuditEntry,
   MarketingStats,
   PlayerDetails,
   PlayerRow,
@@ -150,29 +149,6 @@ export class AdminApiService {
       Promise.all(
         ids.map((id) => deleteDoc(doc(this.firestore, `errors/${id}`))),
       ).then(() => undefined),
-    );
-  }
-
-  audit(max = 50): Observable<AuditEntry[]> {
-    return from(
-      getDocs(
-        query(
-          collection(this.firestore, 'adminAudit'),
-          orderBy('createdAt', 'desc'),
-          limit(max),
-        ),
-      ),
-    ).pipe(
-      map((snapshot) =>
-        snapshot.docs.map((document) => {
-          const data = document.data();
-          return {
-            ...data,
-            id: document.id,
-            createdAt: data['createdAt']?.toDate?.().toISOString(),
-          } as AuditEntry;
-        }),
-      ),
     );
   }
 }

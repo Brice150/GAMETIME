@@ -1,6 +1,4 @@
 <div class="review">
-  <h2>Votre avis</h2>
-
   @if (editing() || !review()) {
     <div class="stars" role="radiogroup" aria-label="Note sur 5">
       @for (value of scale; track value) {

@@ -223,6 +223,7 @@ describe('AppComponent', () => {
     expect(isOpenDuringMaintenance('/')).toBe(true);
     expect(isOpenDuringMaintenance('/?utm_source=x')).toBe(true);
     expect(isOpenDuringMaintenance('/infos/cgu')).toBe(true);
+    expect(isOpenDuringMaintenance('/connexion')).toBe(true);
     expect(isOpenDuringMaintenance('/accueil')).toBe(false);
   });
 

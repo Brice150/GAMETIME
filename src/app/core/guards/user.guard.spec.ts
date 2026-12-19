@@ -38,7 +38,7 @@ describe('userGuard', () => {
   it('renvoie a la connexion et memorise la page demandee', async () => {
     expect(await setup(null)).toEqual(false);
 
-    expect(navigate).toHaveBeenCalledWith(['/']);
+    expect(navigate).toHaveBeenCalledWith(['/connexion']);
     expect(userService.redirectUrl).toBe('/classement');
   });
 

@@ -118,7 +118,6 @@ describe('HeaderComponent', () => {
       expect(component.navLinks().map((link) => link.path)).toEqual([
         '/accueil',
         '/classement',
-        '/suggestions',
         '/parametres',
       ]);
     });
@@ -132,7 +131,6 @@ describe('HeaderComponent', () => {
         '/accueil',
         '/classement',
         '/room/r1',
-        '/suggestions',
         '/parametres',
       ]);
     });
@@ -153,13 +151,12 @@ describe('HeaderComponent', () => {
 
       expect(component.navLinks().map((link) => link.path)).toEqual([
         '/admin/joueurs',
-        '/admin/parties',
         '/admin/analytics',
         '/admin/marketing',
         '/admin/publicite',
         '/admin/support',
         '/admin/sante',
-        '/admin/systeme',
+        '/parametres',
       ]);
       expect(component.pendingSupport()).toBe(2);
       expect(

@@ -14,8 +14,22 @@ import {
   toObservable,
   toSignal,
 } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterModule } from '@angular/router';
-import { catchError, combineLatest, filter, map, of, switchMap } from 'rxjs';
+import {
+  IsActiveMatchOptions,
+  NavigationEnd,
+  Router,
+  RouterModule,
+} from '@angular/router';
+import {
+  catchError,
+  combineLatest,
+  distinctUntilChanged,
+  EMPTY,
+  filter,
+  map,
+  of,
+  switchMap,
+} from 'rxjs';
 import { gameMap } from '../../assets/data/games';
 import { ADMIN_SECTIONS } from '../admin/admin-sections';
 import { NavLink } from '../core/interfaces/nav-link';
@@ -23,6 +37,7 @@ import { Player } from '../core/interfaces/player';
 import { LocalStorageService } from '../core/services/local-storage.service';
 import { RoomService } from '../core/services/room.service';
 import { SupportService } from '../core/services/support.service';
+import { ToastrHelperService } from '../core/services/toastr-helper.service';
 import { MedalsNumberPipe } from '../shared/pipes/medals-number.pipe';
 
 @Component({
@@ -39,6 +54,7 @@ export class HeaderComponent implements OnInit {
   localStorageService = inject(LocalStorageService);
   destroyRef = inject(DestroyRef);
   private readonly support = inject(SupportService);
+  private readonly toastrHelper = inject(ToastrHelperService);
   player = input.required<Player>();
   readonly logoutEvent = output<void>();
 
@@ -87,16 +103,20 @@ export class HeaderComponent implements OnInit {
     () => !!this.room() && this.currentUrl().startsWith('/room'),
   );
 
+  /** Le profil de l'entete ouvre directement sa rubrique des parametres. */
+  readonly profileQuery = { rubrique: 'profil' };
+
   // Les titres sont ecrits en dur : l'URL est sans accent.
   private readonly titlesByPath: Record<string, string> = {
     '/accueil': 'Accueil',
     '/parametres': 'Paramètres',
     '/classement': 'Classement',
-    '/suggestions': 'Suggestions',
   };
 
   readonly pageTitle = computed(() => {
-    const url = this.currentUrl();
+    // La rubrique des parametres passe en parametre d'URL : sans effet sur
+    // le titre.
+    const url = this.currentUrl().split('?')[0];
 
     if (this.isRoomPage()) {
       const room = this.room()!;
@@ -129,13 +149,23 @@ export class HeaderComponent implements OnInit {
   readonly navLinks = computed<NavLink[]>(() => {
     if (this.isAdmin()) {
       const pendingSupport = this.pendingSupport();
-      return ADMIN_SECTIONS.map((section) => ({
-        path: `/admin/${section.path}`,
-        label: section.label,
-        icon: section.icon,
-        exact: false,
-        ...(section.path === 'support' ? { badge: pendingSupport } : {}),
-      }));
+      return [
+        ...ADMIN_SECTIONS.map((section) => ({
+          path: `/admin/${section.path}`,
+          label: section.label,
+          icon: section.icon,
+          exact: false,
+          ...(section.path === 'support' ? { badge: pendingSupport } : {}),
+        })),
+        // Comme pour un joueur : les reglages ferment la navigation, juste
+        // avant la deconnexion.
+        {
+          path: '/parametres',
+          label: 'Paramètres',
+          icon: 'bxs-cog',
+          exact: true,
+        },
+      ];
     }
 
     const pendingRequests = this.pendingRequestsNumber();
@@ -160,13 +190,6 @@ export class HeaderComponent implements OnInit {
       });
     }
 
-    links.push({
-      path: '/suggestions',
-      label: 'Suggestions',
-      icon: 'bxs-bulb',
-      exact: true,
-    });
-
     // Ajoute en dernier : « Paramètres » se retrouve juste avant
     // « Déconnexion », les deux entrees de compte restant cote a cote.
     links.push({
@@ -179,6 +202,70 @@ export class HeaderComponent implements OnInit {
 
     return links;
   });
+
+  /**
+   * Une entree « exacte » ignore les parametres d'URL : Parametres reste
+   * actif quelle que soit la rubrique ouverte.
+   */
+  matchOptions(link: NavLink): IsActiveMatchOptions {
+    return {
+      paths: link.exact ? 'exact' : 'subset',
+      queryParams: 'ignored',
+      fragment: 'ignored',
+      matrixParams: 'ignored',
+    };
+  }
+
+  /**
+   * Room memorisee pendant qu'on navigue ailleurs. Sur sa page, la room
+   * surveille deja son propre sort : seule l'URL compte ici, la room n'etant
+   * pas encore chargee juste apres y etre entre.
+   */
+  private readonly watchedRoomId = computed(() =>
+    this.currentUrl().startsWith('/room') ? null : this.storedRoomId(),
+  );
+
+  constructor() {
+    // Si l'hote supprime la room, ou nous en exclut, pendant qu'on est sur
+    // une autre page, l'entree Room disparait aussitot de la navigation,
+    // sans attendre un clic qui ne menerait plus nulle part.
+    toObservable(this.watchedRoomId)
+      .pipe(
+        distinctUntilChanged(),
+        switchMap((roomId) =>
+          roomId
+            ? this.roomService.getRoom(roomId).pipe(
+                switchMap((room) => {
+                  if (room) {
+                    const uid = this.player().userId;
+                    return of(
+                      uid && room.playerIds && !room.playerIds.includes(uid)
+                        ? ('kicked' as const)
+                        : null,
+                    );
+                  }
+                  return this.roomService.roomExistsOnServer(roomId).pipe(
+                    map((exists) => (exists ? null : ('deleted' as const))),
+                    catchError(() => of(null)),
+                  );
+                }),
+                filter((outcome) => !!outcome),
+                catchError(() => EMPTY),
+              )
+            : EMPTY,
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((outcome) => {
+        this.localStorageService.clearLocalStorage();
+        this.storedRoomId.set(null);
+        this.toastrHelper.error(
+          outcome === 'kicked'
+            ? 'Vous avez été exclu de la room'
+            : "L'hôte a supprimé la room",
+        );
+      });
+  }
 
   ngOnInit(): void {
     this.router.events

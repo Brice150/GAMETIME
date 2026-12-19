@@ -1,12 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   OnInit,
   signal,
 } from '@angular/core';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { NotificationService } from '../../core/services/notification.service';
+import { PlayerService } from '../../core/services/player.service';
 import { ToastrHelperService } from '../../core/services/toastr-helper.service';
 
 // L'etat exact compte : « activer » ne suffit pas a recevoir un push si le
@@ -22,6 +24,11 @@ import { ToastrHelperService } from '../../core/services/toastr-helper.service';
 export class NotificationsCardComponent implements OnInit {
   notificationService = inject(NotificationService);
   toastrHelper = inject(ToastrHelperService);
+  private readonly playerService = inject(PlayerService);
+  /** L'admin ne recoit pas d'invitations, mais les alertes du support. */
+  readonly isAdmin = computed(
+    () => !!this.playerService.currentPlayerSig()?.isAdmin,
+  );
   readonly enabled = signal(false);
   readonly pushAvailable = signal(false);
   readonly busy = signal(false);

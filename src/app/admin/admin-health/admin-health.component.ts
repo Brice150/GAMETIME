@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   DestroyRef,
   inject,
   OnInit,
@@ -18,11 +17,12 @@ import {
 } from '../../core/services/admin-api.service';
 import { ToastrHelperService } from '../../core/services/toastr-helper.service';
 import { ConfirmationDialogComponent } from '../../shared/components/confirmation-dialog/confirmation-dialog.component';
-import { count, dateTime, since } from '../admin-format';
-import { ErrorGroup, groupErrors } from './error-groups';
+import { dateTime } from '../admin-format';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
+/**
+ * Sante technique : les erreurs remontees par les navigateurs, une carte par
+ * erreur avec ses logs, de la plus recente a la plus ancienne.
+ */
 @Component({
   selector: 'app-admin-health',
   imports: [MatProgressSpinnerModule, RouterLink],
@@ -36,27 +36,8 @@ export class AdminHealthComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   readonly dialog = inject(MatDialog);
 
-  readonly count = count;
-  readonly since = since;
-  readonly dateTime = dateTime;
-
   readonly loading = signal(true);
   readonly logs = signal<ErrorLog[]>([]);
-  readonly expanded = signal<string | null>(null);
-  readonly groups = computed(() => groupErrors(this.logs()));
-
-  readonly stats = computed(() => {
-    const now = Date.now();
-    const times = this.logs().map(
-      (log) => log.createdAt?.toDate?.().getTime() ?? 0,
-    );
-    return {
-      total: this.logs().length,
-      last24h: times.filter((time) => now - time <= DAY_MS).length,
-      last7d: times.filter((time) => now - time <= 7 * DAY_MS).length,
-      distinct: this.groups().length,
-    };
-  });
 
   ngOnInit(): void {
     this.load();
@@ -79,15 +60,13 @@ export class AdminHealthComponent implements OnInit {
       });
   }
 
-  toggle(group: ErrorGroup): void {
-    this.expanded.update((current) =>
-      current === group.message ? null : group.message,
-    );
+  when(error: ErrorLog): string {
+    const date = error.createdAt?.toDate?.();
+    return date ? dateTime(date.getTime()) : 'Date inconnue';
   }
 
-  resolve(group: ErrorGroup, event: Event): void {
-    event.stopPropagation();
-    this.delete(group.ids, `effacer ces ${group.count} erreur(s)`);
+  remove(error: ErrorLog): void {
+    this.delete([error.id], 'supprimer cette erreur');
   }
 
   clearAll(): void {
@@ -112,7 +91,10 @@ export class AdminHealthComponent implements OnInit {
           this.logs.update((logs) =>
             logs.filter((log) => !removed.has(log.id)),
           );
-          this.toastr.info('Erreurs effacées', 'Santé');
+          this.toastr.info(
+            ids.length > 1 ? 'Erreurs effacées' : 'Erreur supprimée',
+            'Santé',
+          );
         },
         error: (error) => this.toastr.handleError(error, true),
       });

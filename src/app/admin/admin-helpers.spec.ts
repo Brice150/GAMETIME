@@ -1,23 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { PlayerRow } from '../core/interfaces/admin';
-import { ErrorLog } from '../core/services/admin-api.service';
 import { adsConfigErrors } from './admin-ads/admin-ads.component';
 import { dailySeries, totalOf } from './admin-analytics/analytics-series';
 import {
-  auditLabel,
   barWidth,
   percent,
   since,
   sourceLabel,
   sumCounters,
 } from './admin-format';
-import { groupErrors } from './admin-health/error-groups';
 import { buildUtmUrl, slugify } from './admin-marketing/utm-link';
 import { sortRows } from './admin-players/admin-players.component';
 import {
   buildAppConfig,
   toLocalInput,
-} from './admin-system/admin-system.component';
+} from '../parameters/application-card/application-card.component';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -29,7 +26,6 @@ describe('admin-format', () => {
     expect(since(1000, 1000 + 3 * DAY)).toBe('il y a 3 j');
     expect(sourceLabel('room_link')).toBe('Lien de room');
     expect(sourceLabel('inconnu')).toBe('inconnu');
-    expect(auditLabel('disablePlayer')).toBe('Compte bloqué');
   });
 
   it('additionne des compteurs sur plusieurs jours', () => {
@@ -92,40 +88,6 @@ describe('sortRows', () => {
     expect(sortRows(rows, 'recent').map((r) => r.uid)).toEqual(['a', 'b']);
     expect(sortRows(rows, 'medals').map((r) => r.uid)).toEqual(['b', 'a']);
     expect(sortRows(rows, 'name').map((r) => r.uid)).toEqual(['a', 'b']);
-  });
-});
-
-describe('groupErrors', () => {
-  const at = (time: number) => ({ toDate: () => new Date(time) });
-
-  it('regroupe par message, joueurs et pages distincts', () => {
-    const logs: ErrorLog[] = [
-      {
-        id: '1',
-        message: 'Boom',
-        userId: 'u1',
-        url: 'https://x/room/1',
-        createdAt: at(10),
-      },
-      {
-        id: '2',
-        message: 'Boom',
-        userId: 'u2',
-        url: 'https://x/room/1',
-        createdAt: at(30),
-      },
-      { id: '3', message: 'Autre', userId: 'u1', createdAt: at(20) },
-    ];
-    const groups = groupErrors(logs);
-    expect(groups.map((group) => group.message)).toEqual(['Boom', 'Autre']);
-    expect(groups[0]).toMatchObject({
-      count: 2,
-      users: 2,
-      ids: ['1', '2'],
-      firstAt: 10,
-      lastAt: 30,
-      urls: ['/room/1'],
-    });
   });
 });
 

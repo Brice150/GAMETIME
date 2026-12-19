@@ -7,13 +7,14 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 import { AccountProvider, PlayerRow } from '../../core/interfaces/admin';
 import { AdminApiService } from '../../core/services/admin-api.service';
 import { ToastrHelperService } from '../../core/services/toastr-helper.service';
@@ -25,6 +26,10 @@ import {
   since,
   sourceLabel,
 } from '../admin-format';
+import { AdminGamesComponent } from '../admin-games/admin-games.component';
+
+/** Sous-onglets de Joueurs : la liste des comptes, ou les rooms en cours. */
+export type PlayersView = 'joueurs' | 'parties';
 
 export type PlayerSort = 'recent' | 'active' | 'games' | 'medals' | 'name';
 export type PlayerFilter = 'all' | AccountProvider | 'disabled' | 'inactive';
@@ -40,6 +45,8 @@ const PAGE_SIZE = 50;
     MatInputModule,
     MatSelectModule,
     MatProgressSpinnerModule,
+    RouterLink,
+    AdminGamesComponent,
   ],
   templateUrl: './admin-players.component.html',
   styleUrls: ['../admin-shared.css', './admin-players.component.css'],
@@ -50,6 +57,17 @@ export class AdminPlayersComponent implements OnInit {
   private readonly toastr = inject(ToastrHelperService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
+
+  /** Lu dans l'URL : un lien ou le retour arriere rouvre le bon onglet. */
+  readonly view = toSignal(
+    this.route.queryParamMap.pipe(
+      map((params): PlayersView =>
+        params.get('vue') === 'parties' ? 'parties' : 'joueurs',
+      ),
+    ),
+    { initialValue: 'joueurs' as PlayersView },
+  );
 
   readonly providerLabels = PROVIDER_LABELS;
   readonly providerIcons = PROVIDER_ICONS;

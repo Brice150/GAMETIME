@@ -5,7 +5,7 @@ import {
   provideZonelessChangeDetection,
   signal,
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { EMPTY, of } from 'rxjs';
@@ -89,7 +89,14 @@ export function appTestProviders(
     provideZonelessChangeDetection(),
     provideNoopAnimations(),
     provideRouter([]),
-    { provide: ActivatedRoute, useValue: { params: of({ id: 'r1' }) } },
+    {
+      provide: ActivatedRoute,
+      useValue: {
+        params: of({ id: 'r1' }),
+        queryParamMap: of(convertToParamMap({})),
+        snapshot: { queryParamMap: convertToParamMap({}) },
+      },
+    },
     {
       provide: PlayerService,
       useValue: {
@@ -111,6 +118,7 @@ export function appTestProviders(
       useValue: {
         currentRoomSig: signal<Room | null | undefined>(undefined),
         getRoom: () => EMPTY,
+        roomExistsOnServer: () => of(true),
         getRooms: () => of([]),
         getRoomsByCode: () => of([]),
         getRoomsForPlayers: () => of([]),
@@ -254,6 +262,7 @@ export function appTestProviders(
       provide: SupportService,
       useValue: {
         playerTickets: () => of([]),
+        myTickets: () => of([]),
         allTickets: () => of([]),
         createTicket: () => of({ id: 't1' }),
         toggleVote: () => of(undefined),
@@ -284,7 +293,6 @@ export function appTestProviders(
         analytics: () => of([]),
         errors: () => of([]),
         deleteErrors: () => of(undefined),
-        audit: () => of([]),
       },
     },
     ...extra,

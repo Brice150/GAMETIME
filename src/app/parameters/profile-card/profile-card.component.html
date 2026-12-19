@@ -1,0 +1,39 @@
+<div class="param-card">
+  <div class="param-rows">
+    <div class="param-row">
+      <span class="param-row-text">
+        <span class="param-row-label">Nom</span>
+        <span class="param-row-hint">
+          @if (player().isAdmin) {
+            Le compte administrateur garde son nom.
+          } @else {
+            Visible au classement, dans les rooms et par vos amis.
+          }
+        </span>
+      </span>
+      <span class="param-row-value">{{ player().username }}</span>
+    </div>
+    <div class="param-row">
+      <span class="param-row-text">
+        <span class="param-row-label">Avatar</span>
+        <span class="param-row-hint">Affiché à côté de votre nom.</span>
+      </span>
+      <span class="param-row-value big" aria-hidden="true">{{
+        player().animal || '🎮'
+      }}</span>
+    </div>
+  </div>
+  <div class="param-actions">
+    <button
+      type="button"
+      class="btn primary"
+      [disabled]="saving()"
+      (click)="edit()"
+    >
+      <i class="bx bxs-edit-alt" aria-hidden="true"></i>
+      <span>{{
+        player().isAdmin ? 'Changer mon avatar' : 'Modifier mon profil'
+      }}</span>
+    </button>
+  </div>
+</div>

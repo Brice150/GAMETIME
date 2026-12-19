@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { AnalyticsDay } from '../core/interfaces/admin';
-import { ErrorLog } from '../core/services/admin-api.service';
 import { metricOf, totalOf } from './admin-analytics/analytics-series';
 import {
   barWidth,
@@ -17,7 +16,6 @@ import {
   sourceLabel,
   sumCounters,
 } from './admin-format';
-import { groupErrors } from './admin-health/error-groups';
 import { buildUtmUrl } from './admin-marketing/utm-link';
 
 describe('admin-format, cas limites', () => {
@@ -91,39 +89,6 @@ describe('analytics-series, cas limites', () => {
     } as unknown as AnalyticsDay;
     expect(totalOf([empty, full], 'active')).toBe(3);
     expect(metricOf(full, 'visits')).toBe(5);
-  });
-});
-
-describe('groupErrors, cas limites', () => {
-  const at = (time: number) => ({ toDate: () => new Date(time) });
-
-  it('garde la date la plus ancienne et une adresse illisible tronquee', () => {
-    const logs = [
-      { id: '1', message: '', url: 'pas une url', createdAt: at(30) },
-      { id: '2', message: '', createdAt: at(10) },
-      { id: '3', message: '' },
-      { id: '4', message: '', url: 'pas une url', createdAt: at(20) },
-    ] as ErrorLog[];
-    const [group] = groupErrors(logs);
-    expect(group).toMatchObject({
-      message: 'Erreur sans message',
-      count: 4,
-      users: 0,
-      firstAt: 10,
-      lastAt: 30,
-      urls: ['pas une url'],
-    });
-  });
-
-  it('accepte un premier journal sans date', () => {
-    const logs = [
-      { id: '1', message: 'A' },
-      { id: '2', message: 'A', createdAt: at(5) },
-      { id: '3', message: 'B', createdAt: at(9) },
-    ] as ErrorLog[];
-    const groups = groupErrors(logs);
-    expect(groups[0]).toMatchObject({ message: 'B' });
-    expect(groups[1]).toMatchObject({ firstAt: 5, lastAt: 5 });
   });
 });
 

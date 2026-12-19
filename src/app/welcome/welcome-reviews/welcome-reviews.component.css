@@ -6,15 +6,24 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  width: min(1100px, 92%);
-  margin: 20px auto;
+  gap: 12px;
+  width: 100%;
+  margin: 0 auto 72px;
+  scroll-margin-top: 84px;
 }
 
-h3 {
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-bright);
+}
+
+h2 {
   margin: 0;
-  font-size: 26px;
-  font-weight: 700;
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 600;
   color: var(--text-1);
   text-align: center;
 }

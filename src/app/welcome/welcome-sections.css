@@ -1,0 +1,449 @@
+/* Sections de l'accueil : jeux, etapes, questions et appel final. Les
+   regles d'ecran sont en fin de fichier : chargees apres, elles l'emportent
+   sur les regles de base. */
+
+/* -------------------------------------------------------------- Jeux --- */
+
+.games {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+  transition:
+    opacity 0.8s var(--ease) var(--reveal-delay, 0s),
+    transform 0.8s var(--ease) var(--reveal-delay, 0s),
+    translate var(--speed) var(--ease),
+    border-color var(--speed) var(--ease),
+    background var(--speed) var(--ease),
+    box-shadow var(--speed) var(--ease);
+}
+
+/* `translate` et non `transform` : celui-ci porte deja l'apparition, et son
+   decalage d'echelonnement retarderait la fin du survol. */
+.game-card:hover {
+  translate: 0 -4px;
+  border-color: var(--accent-border);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-2);
+}
+
+.game-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.game-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+  font-size: 23px;
+  transition: transform var(--speed) var(--ease);
+}
+
+.game-card:hover .game-icon {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+.game-universe {
+  padding: 4px 11px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.game-card h3 {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.game-card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.game-example {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding: 14px;
+  border-radius: var(--r-md);
+  background: var(--bg-base);
+}
+
+.game-clue {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-1);
+}
+
+.game-clue-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.game-answer,
+.game-answer-placeholder {
+  font-size: 30px;
+}
+
+.game-answer-placeholder {
+  display: block;
+  height: 1.12em;
+}
+
+/* ------------------------------------------------------------ Etapes --- */
+
+.steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Fil qui relie les trois etapes, trace une fois le bloc revele. */
+.steps::before {
+  content: '';
+  position: absolute;
+  top: 50px;
+  left: 16%;
+  right: 16%;
+  z-index: -1;
+  height: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--accent-border) 0 8px,
+    transparent 8px 16px
+  );
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.2s var(--ease) 0.3s;
+}
+
+.steps.visible::before {
+  transform: scaleX(1);
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 26px 20px 24px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-lg);
+  background: var(--surface-solid);
+  text-align: center;
+  transition:
+    transform var(--speed) var(--ease),
+    border-color var(--speed) var(--ease),
+    box-shadow var(--speed) var(--ease);
+}
+
+.step:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-1);
+}
+
+.steps.visible .step {
+  animation: welcome-in 0.6s var(--ease) backwards;
+  animation-delay: calc(0.15s + var(--i, 0) * 0.15s);
+}
+
+.step-number {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+.step-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--accent-gradient);
+  color: var(--on-accent);
+  font-size: 25px;
+  box-shadow: var(--shadow-glow);
+}
+
+.step-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.step-text {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+/* --------------------------------------------------------------- FAQ --- */
+
+.faq-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 32px;
+}
+
+.faq-contact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 22px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+}
+
+.faq-contact-icon,
+.faq-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+  font-size: 20px;
+}
+
+.faq-contact-title {
+  margin-top: 4px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.faq-contact-text {
+  margin-bottom: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.faq-item {
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+  transition:
+    border-color var(--speed) var(--ease),
+    background var(--speed) var(--ease);
+}
+
+.faq-item:hover {
+  border-color: var(--border-2);
+}
+
+.faq-item[open] {
+  border-color: var(--accent-border);
+  background: var(--surface-2);
+}
+
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-question {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-1);
+}
+
+.faq-chevron {
+  font-size: 22px;
+  color: var(--text-3);
+  transition: transform var(--speed) var(--ease);
+}
+
+.faq-item[open] .faq-chevron {
+  transform: rotate(180deg);
+  color: var(--accent-bright);
+}
+
+.faq-item p {
+  margin: 0;
+  padding: 0 18px 18px 70px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-2);
+}
+
+.faq-item[open] p {
+  animation: welcome-in 0.4s var(--ease);
+}
+
+/* ---------------------------------------------------- Appel final --- */
+
+.cta-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 56px 28px;
+  overflow: hidden;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(70% 90% at 50% 0%, var(--accent-tint), transparent 70%),
+    var(--surface-1);
+  box-shadow: var(--shadow-2);
+  text-align: center;
+}
+
+.cta-card h2 {
+  max-width: 620px;
+  margin: 0;
+  font-size: clamp(24px, 3.4vw, 34px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-1);
+}
+
+.cta-card p {
+  max-width: 520px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text-2);
+}
+
+.cta-card .hero-cta {
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.cta-letters {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.cta-letters span {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 52px;
+  border: 1px solid var(--border-1);
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--text-3);
+  font-size: 24px;
+  font-weight: 800;
+  opacity: 0.7;
+  animation: welcome-float 9s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+
+@media screen and (max-width: 980px) {
+  .games {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .faq-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 720px) {
+  .steps {
+    grid-template-columns: 1fr;
+  }
+
+  .steps::before {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .games {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 550px) {
+  .faq-item p {
+    padding-left: 18px;
+  }
+
+  .cta-card {
+    padding: 44px 20px;
+  }
+
+  .cta-letters span {
+    width: 34px;
+    height: 40px;
+    font-size: 18px;
+  }
+}

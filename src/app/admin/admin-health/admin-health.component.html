@@ -1,107 +1,75 @@
 <div class="page">
-  @if (loading()) {
-    <div class="loading"><mat-spinner></mat-spinner></div>
-  } @else {
-    <div class="overview gt-rise">
-      <div class="stat" [class.danger]="stats().last24h">
-        <i class="bx bxs-error"></i>
-        <span class="value">{{ count(stats().last24h) }}</span>
-        <span class="label">Erreurs (24 h)</span>
-      </div>
-      <div class="stat">
-        <i class="bx bxs-calendar-week"></i>
-        <span class="value">{{ count(stats().last7d) }}</span>
-        <span class="label">Erreurs (7 j)</span>
-      </div>
-      <div class="stat">
-        <i class="bx bxs-layer"></i>
-        <span class="value">{{ count(stats().distinct) }}</span>
-        <span class="label">Messages distincts</span>
-      </div>
-      <div class="stat accent">
-        <i class="bx bxs-bell-ring"></i>
-        <span class="value small">Push</span>
-        <span class="label">Alerte à chaque nouvelle erreur</span>
+  <div class="block">
+    <div class="block-head">
+      <h2><i class="bx bxs-first-aid"></i>Santé technique</h2>
+      <div class="tools">
+        <button
+          type="button"
+          class="pill icon"
+          title="Actualiser"
+          aria-label="Actualiser"
+          (click)="load()"
+        >
+          <i class="bx bx-refresh"></i>
+        </button>
+        @if (logs().length > 1) {
+          <button type="button" class="pill danger" (click)="clearAll()">
+            <i class="bx bxs-trash"></i>Tout effacer
+          </button>
+        }
       </div>
     </div>
+    <p class="block-intro">
+      Erreurs remontées par les navigateurs, avec leurs logs. Vous êtes prévenu
+      par notification à chaque nouvelle erreur ; elles sont purgées d’office au
+      bout de six mois.
+    </p>
 
-    <div class="block">
-      <div class="block-head">
-        <h2><i class="bx bxs-first-aid"></i>Journal des erreurs</h2>
-        <div class="tools">
-          <button
-            type="button"
-            class="pill icon"
-            title="Actualiser"
-            aria-label="Actualiser"
-            (click)="load()"
-          >
-            <i class="bx bx-refresh"></i>
-          </button>
-          @if (logs().length) {
-            <button type="button" class="pill danger" (click)="clearAll()">
-              <i class="bx bxs-trash"></i>Tout effacer
-            </button>
-          }
-        </div>
-      </div>
-      <p class="block-intro">
-        Les 300 dernières erreurs remontées par les navigateurs, regroupées par
-        message. Elles sont purgées d’office au bout de six mois.
-      </p>
-
-      @for (group of groups(); track group.message) {
-        <div
-          class="panel group"
-          role="button"
-          tabindex="0"
-          [attr.aria-expanded]="expanded() === group.message"
-          (click)="toggle(group)"
-          (keydown.enter)="toggle(group)"
-        >
-          <div class="group-head">
-            <span class="chip danger">{{ group.count }}×</span>
-            <span class="message">{{ group.message }}</span>
+    @if (loading()) {
+      <div class="loading"><mat-spinner></mat-spinner></div>
+    } @else {
+      @for (error of logs(); track error.id) {
+        <article class="panel error gt-rise">
+          <div class="error-head">
+            <code class="message">{{ error.message }}</code>
             <button
               type="button"
-              class="pill"
-              title="Marquer comme résolue"
-              (click)="resolve(group, $event)"
+              class="pill icon danger"
+              title="Supprimer l’erreur"
+              aria-label="Supprimer l’erreur"
+              (click)="remove(error)"
             >
-              <i class="bx bx-check"></i>Résolue
+              <i class="bx bxs-trash"></i>
             </button>
           </div>
-          <div class="group-meta muted">
-            {{ since(group.lastAt) }} · {{ group.users }} joueur(s)
-            @if (group.urls.length) {
-              · {{ group.urls.join(', ') }}
-            }
-          </div>
-          @if (expanded() === group.message) {
-            <div class="details">
-              <span
-                >Première : {{ dateTime(group.firstAt) }} · dernière :
-                {{ dateTime(group.lastAt) }}</span
+          <span class="meta">
+            {{ when(error) }}
+            @if (error.userId) {
+              ·
+              <a [routerLink]="['/admin/joueurs', error.userId]"
+                >Voir le joueur</a
               >
-              @if (group.sample.userId) {
-                <a
-                  [routerLink]="['/admin/joueurs', group.sample.userId]"
-                  (click)="$event.stopPropagation()"
-                  >Voir le dernier joueur touché</a
-                >
-              }
-              @if (group.sample.userAgent) {
-                <span class="muted">{{ group.sample.userAgent }}</span>
-              }
-              @if (group.sample.stack) {
-                <pre>{{ group.sample.stack }}</pre>
-              }
-            </div>
+            }
+          </span>
+          @if (error.url) {
+            <span class="meta ellipsis">{{ error.url }}</span>
           }
-        </div>
+          @if (error.userAgent) {
+            <span class="meta">{{ error.userAgent }}</span>
+          }
+          @if (error.stack) {
+            <details>
+              <summary class="meta">Logs</summary>
+              <pre>{{ error.stack }}</pre>
+            </details>
+          }
+        </article>
       } @empty {
-        <p class="empty">Aucune erreur. Tout va bien 🎉</p>
+        <p class="empty">
+          <i class="bx bx-check-shield" aria-hidden="true"></i>
+          Aucune erreur
+        </p>
       }
-    </div>
-  }
+    }
+  </div>
 </div>

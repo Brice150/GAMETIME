@@ -1,3 +1,8 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
 section {
   display: flex;
   justify-content: flex-start;
@@ -74,11 +79,6 @@ section {
   color: var(--text-1);
 }
 
-.block-head form {
-  display: flex;
-  width: min(300px, 100%);
-}
-
 .block-head .purge {
   display: inline-flex;
   align-items: center;
@@ -108,31 +108,9 @@ section {
   color: inherit;
 }
 
-mat-form-field {
-  width: 100%;
-}
-
 .block-head i {
   font-size: 20px;
   color: var(--accent-bright);
-}
-
-.players-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
-  width: 100%;
-}
-
-.no-results {
-  margin: 0;
-  padding: 18px;
-  border: 1px dashed var(--border-2);
-  border-radius: var(--r-md);
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--text-3);
-  text-align: center;
 }
 
 mat-spinner {
@@ -140,10 +118,4 @@ mat-spinner {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-}
-
-/* Le champ de recherche vit dans un bandeau : il ne doit pas pousser le
-   titre vers le haut avec sa zone de message d'erreur. */
-:host ::ng-deep .block-head .mat-mdc-form-field-subscript-wrapper {
-  display: none;
 }

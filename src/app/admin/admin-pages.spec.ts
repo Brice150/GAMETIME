@@ -20,7 +20,8 @@ import { AdminPlayersComponent } from './admin-players/admin-players.component';
 import { AdminReviewsComponent } from './admin-support/admin-reviews.component';
 import { AdminSupportComponent } from './admin-support/admin-support.component';
 import { AdminTicketsComponent } from './admin-support/admin-tickets.component';
-import { AdminSystemComponent } from './admin-system/admin-system.component';
+import { ApplicationCardComponent } from '../parameters/application-card/application-card.component';
+import { TransferCardComponent } from '../parameters/transfer-card/transfer-card.component';
 
 const ticket = (patch: Partial<Ticket>): Ticket => ({
   id: 't1',
@@ -44,7 +45,10 @@ describe('pages admin', () => {
       providers: appTestProviders([
         {
           provide: ActivatedRoute,
-          useValue: { paramMap: of(convertToParamMap({ uid: 'u2' })) },
+          useValue: {
+            paramMap: of(convertToParamMap({ uid: 'u2' })),
+            queryParamMap: of(convertToParamMap({})),
+          },
         },
         ...(extra as never[]),
       ]),
@@ -68,7 +72,8 @@ describe('pages admin', () => {
     AdminTicketsComponent,
     AdminReviewsComponent,
     AdminHealthComponent,
-    AdminSystemComponent,
+    ApplicationCardComponent,
+    TransferCardComponent,
   ] as Type<unknown>[])('cree %o', async (component) => {
     const fixture = await render(component);
     expect(fixture.componentInstance).toBeTruthy();
@@ -174,7 +179,7 @@ describe('pages admin', () => {
 
   it('publie une annonce', async () => {
     const save = vi.fn(() => of(undefined));
-    const fixture = await render(AdminSystemComponent, [
+    const fixture = await render(ApplicationCardComponent, [
       override(AdminApiService, { setAppConfig: save }),
     ]);
     const page = fixture.componentInstance;
